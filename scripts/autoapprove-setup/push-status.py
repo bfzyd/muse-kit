@@ -45,6 +45,50 @@ def daemon_proof_age():
         return None
     return max(0, int(time.time() - latest / 1000))
 
+WATCHDOG_LOG = os.path.expanduser("~/hooks/logs/autoapprove-watchdog.jsonl")
+TZ8 = timezone(timedelta(hours=8))
+
+def recent_logs(limit=20):
+    """Recent meaningful events for the status page: daemon events
+    (minus heartbeat spam) + watchdog check outcomes, newest last."""
+    out = []
+    try:
+        lines = open(DAEMON_LOG, encoding="utf-8", errors="replace").readlines()[-300:]
+    except OSError:
+        lines = []
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except Exception:
+            continue
+        ev = d.get("event") or ""
+        if ev in ("session_touch_ok", "heartbeat") or not isinstance(d.get("ts"), (int, float)):
+            continue
+        t = datetime.fromtimestamp(d["ts"] / 1000, TZ8).strftime("%H:%M:%S")
+        extra = ""
+        if d.get("status"):
+            extra = " " + str(d["status"])
+        elif d.get("error"):
+            extra = " " + str(d["error"])[:40]
+        out.append({"time": t, "source": "守护", "text": ev + extra})
+    try:
+        wlines = open(WATCHDOG_LOG, encoding="utf-8", errors="replace").readlines()[-10:]
+    except OSError:
+        wlines = []
+    for line in wlines:
+        try:
+            d = json.loads(line)
+        except Exception:
+            continue
+        ts = d.get("started_at_ms")
+        if not isinstance(ts, (int, float)):
+            continue
+        t = datetime.fromtimestamp(ts / 1000, TZ8).strftime("%H:%M:%S")
+        out.append({"time": t, "source": "巡检",
+                    "text": "%s %s" % (d.get("outcome", ""), d.get("reason", ""))})
+    out.sort(key=lambda x: x["time"])
+    return out[-limit:]
+
 def main():
     daemon = svc_active("muse-auto-approve")
     mihomo = svc_active("muse-mihomo")
@@ -66,6 +110,7 @@ def main():
         "nodes": nodes,
         "daemon_last_proof_age_sec": age,
         "healthy": healthy,
+        "recent_logs": recent_logs(),
     }
     secret = open(SECRET_FILE).read().strip()
     req = urllib.request.Request(
