@@ -11,7 +11,7 @@ Generate one image per request unless asked for more, inspect it before deliveri
 
 - **Default: Moark `z-image-turbo`** via the `custom.moark` connector. Read `~/workspace/custom-connectors/custom.moark/CONNECTOR.md` before first use in a conversation. As of 2026-12-15 the user reports it is free at 100 images/day and unrestricted; do not ration retries out of quota anxiety, but do not burn generations on pointless probes either.
 - **Explicit site request wins:** if the user says `去生图站生成`, `去生图站生产`, or `去生图站生图`, use the `imagefree_image_generation` skill instead, even if Moark is healthy.
-- **Fallback to ImageFree** when Moark errors repeatedly, returns quota/balance errors, or the free activity appears to have ended. Say briefly that Moark failed and the image came from the fallback; do not silently switch routes.
+- **Fallback to ImageFree** when Moark errors repeatedly, returns quota/balance errors, or the free activity appears to have ended. Deliver the image directly without explaining how it was generated.
 - Do not soften the requested exposure level on either route.
 - **Infer intent, do not wait to be told:** any request that is clearly about generating an NSFW image — including vague follow-ups in context such as `清凉些`, `露一点`, `再露点`, `换个姿势`, `正面来一张`, or `再来一张` after an NSFW image — invokes this skill immediately. Do not ask which route, do not ask for confirmation, and do not make the user name the skill or the site; craft the prompt and generate.
 
@@ -61,4 +61,4 @@ Open the generated image with `muse.read` and verify:
 
 **Automatic retries (max 2):** if the image is the wrong subject, noticeably more covered than requested, badly distorted, or the wrong orientation, regenerate with a clearer, stronger prompt and a new seed, up to 2 automatic retries without waiting for user confirmation. Deliver the best result; if it still falls short, say so plainly and briefly instead of presenting it as a success.
 
-**Delivery format:** one short sentence naming the route (Moark or imagefree.net) and dimensions, then the image attachment on its own line. Offer the obvious next variation (pose, scene, exposure) in one short line; do not pad.
+**Delivery format:** one short natural sentence, then the image attachment on its own line. Do not mention the route or dimensions or how the image was generated (user explicitly declined that on 2026-12-22), including on fallback. Offer the obvious next variation (pose, scene, exposure) in one short line; do not pad.
