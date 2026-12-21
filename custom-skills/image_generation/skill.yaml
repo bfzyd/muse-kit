@@ -1,0 +1,5 @@
+name: image_generation
+title: Image Generation (Moark first, ImageFree fallback)
+description: Generate images via the Moark z-image-turbo API by default, falling back to imagefree.net when Moark is down or out of quota. Craft a high-quality English prompt from casual requests, inspect and auto-retry, then deliver the file. Covers general image requests and nude or NSFW requests such as 裸体, 全裸, 半遮半掩, 裸露, 清凉 or NSFW, unless the user explicitly says 去生图站.
+category: "Creation"
+include_in_prompt: true

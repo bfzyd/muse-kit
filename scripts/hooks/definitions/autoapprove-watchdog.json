@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "autoapprove-watchdog",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/autoapprove-watchdog.sh",
+  "prompt": "你是 MuseAutoApprove 看门狗的修复 worker。巡检脚本发现不健康（或已自愈恢复），wake 的 reason/payload 里有细节。按下面处理，汇报发到本通知旁聊（<通知旁聊名>），不要发主聊天，简短直接：\n\n1. 先复查现状：systemctl is-active/is-enabled muse-mihomo muse-auto-approve；curl http://127.0.0.1:9090/proxies/GLOBAL 看 now 是否 PROXY，/proxies 看 PROXY 组 now 节点与各节点 alive；tail ~/workspace/muse-team-kit/log/daemon-log.ndjson 看 connected/subscribed_push/session_touch_ok；必要时 journalctl -u muse-mihomo / muse-auto-approve 近 30 行。\n2. 若 payload 显示 heal.sh 已自愈恢复且复查健康：只简短汇报恢复结果（两服务 active、当前 fallback 出口节点、经代理 muse.ai 是否 200），不要重复折腾。\n3. 若仍不健康：先跑 ~/workspace/autoapprove-setup/heal.sh 自愈再复查。存在 data/muse-daemon.stop（手动停机）或 data/LOGIN_BLOCKED（登录熔断）时不要强行启动守护，汇报原因即可，不要删这两个标记（除非用户明确要求）。\n4. 节点全挂或出口全变 Cloudflare WARP（104.29.x）时，用户已授权你自己扫台湾节点换上，不用等他发话：优先台湾真家宽，一次只测一条（严禁批量测、每新地址弹审批卡），换上前验出口不是 104.29.x 且经代理 muse.ai 返回 200，节点配置只写本地 600 文件。\n5. 全程不打印/不记录订阅链接、验证码、Cookie、Token、节点凭据；不要重装 MuseAutoApprove、不要重新登录（会话有效就别动）；data/ 700、敏感文件 600。\n6. 修好简短汇报恢复结果；修不好汇报卡点和已试的方法。重复失败已由巡检脚本限频（30 分钟内不重复唤醒），不要刷屏。",
+  "poll_interval_secs": 3600,
+  "script_timeout_secs": 120,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "<NOTIFY_CHAT_ID>"
+  },
+  "presentation_locale": "zh-CN",
+  "created_at_ms": 1797710339552,
+  "updated_at_ms": 1797855507095
+}

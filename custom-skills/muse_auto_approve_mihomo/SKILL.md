@@ -1,0 +1,93 @@
+# Muse Auto Approve Mihomo
+
+## Inspect before changing anything
+
+- Start read only. Check whether `~/workspace/muse-team-kit` exists, which modules are installed, the existing systemd unit names and states, and whether a saved session is still valid.
+
+- Keep the unit names already in use on that account. Do not rename services just to match another account or a prompt written for one.
+
+- Leave a working install alone. When MuseAutoApprove is installed and its session is valid, repair only the proxy and persistence layers instead of reinstalling or logging in again.
+
+- Back up the mihomo config with 600 permissions before editing it, and keep subscription originals and node configs in local 600 files under a 700 data directory. Keep credentials, subscription links, cookies and one time codes out of chat, memory and reports.
+
+- Take the user's own DoH address and node details from their local config or memory. Do not invent a resolver, and do not print the address back unless the user asks for it.
+
+## Diagnose one layer at a time
+
+- Check DNS first when domain named nodes time out while IP literal nodes still connect. The sandbox system resolver was observed on 2026-12-20 returning fake-ip answers in 198.18.x for node domains, so mihomo dialed a fake address and every domain node looked dead while the nodes themselves were fine.
+
+- Treat the sandbox direct route to muse.ai as a separate layer. Its outbound proxy returned a hard 403 on CONNECT even after the DNS fix, so the daemon still needs the local mihomo proxy and a clean external exit to connect back.
+
+- Do not present an unverified exit theory as the cause. A claim that WARP exits get TLS resets was repeated on 2026-12-20 without a local test and turned out to be a misread of the DNS failure, so verify the exit and the target response yourself before naming a cause.
+
+- Test nodes one at a time and wait for each result. Every new destination can raise its own approval card, so scanning or bulk testing nodes floods the user with cards even when an auto approver is running.
+
+- Read a failed mihomo delay check together with a real request through that node. A slow node was marked not alive by the health check on 2026-12-20 while an actual request through it still returned 200, so delay alone does not prove a node is dead.
+
+- Verify the exit after any change. Report the exit address and its location, whether it falls in a WARP range such as 104.29.x, and whether muse.ai returns 200 through the proxy.
+
+## Configure DNS and the proxy group
+
+- Point all three mihomo DNS lists at the user's DoH resolver as plain DoH URLs, covering `nameserver`, `proxy-server-nameserver` and `direct-nameserver`.
+
+- Leave `#PROXY` off those entries. Sending `proxy-server-nameserver` through the PROXY group creates a circular dependency, since node domains must resolve before the group can connect, and a group of domain nodes that are all down then deadlocks.
+
+- Retest direct DoH before concluding it cannot work. A first failure may only mean that hostname had not been approved yet, and one approved connection can make plain DoH work from then on.
+
+- Leave out `default-nameserver` plain UDP entries unless a test shows they help. Plain UDP port 53 timed out in the sandbox on 2026-12-20 and can stall DoH hostname bootstrap, while the config worked without it.
+
+- Set `dns.enhanced-mode` to `redir-host` with no fake-ip range for this global mode setup, and keep `profile.store-selected` true with `store-fake-ip` false. This config proxies one destination and needs no domain splitting, so fake-ip only adds confusion.
+
+- Keep IPv6 on at both levels, `ipv6: true` and `dns.ipv6: true`, unless the user directs otherwise for that account.
+
+- Run mihomo in global mode on a loopback mixed port with a loopback external controller, a fallback PROXY group health checked against https://muse.ai/, and a single `MATCH,PROXY` rule. Point the shared proxy setting at the local mixed port.
+
+- Switch GLOBAL to PROXY after every reload and verify it, since GLOBAL can fall back to DIRECT and silently send the daemon out the blocked direct route.
+
+- Validate with `mihomo -t` against the real config path before restarting, then recheck node state, the exit, and both services.
+
+## Verify a config format before rewriting it
+
+- Check the receiving tool's own docs, source or a working example from the user before declaring a field format wrong. A confident claim on 2026-12-20 that a SOCKS5 field had to drop its scheme prefix was wrong, and rewriting the user's config on that theory wasted a round trip.
+
+- Separate a hypothesis from a finding in the report. Say what was tested, what the logs show, and what is still a guess, instead of announcing a found cause that no test supports.
+
+- Change one field at a time and retest the actual connection. When the user says stop or not to fix it, stop at once, restore what was changed, and hand over the exact value so they can apply it themselves.
+
+## Keep it alive across VM replacement
+
+- Keep the mihomo binary in a persistent workspace directory and point the unit `ExecStart` at it. A VM replacement clears system directories, so restoring the unit alone still leaves nothing to run.
+
+- Set `WantedBy=default.target` on both units. The sandbox was observed on 2026-12-20 to boot only to default.target, so units wanted by multi-user.target never start after a restart.
+
+- Keep unit copies and an idempotent heal script in the workspace. The script restores missing or changed units, reloads systemd, enables them, starts mihomo first, switches GLOBAL to PROXY and verifies, then starts the daemon.
+
+- Respect stop markers. When a manual stop or login blocked marker exists, do not force the daemon up, and report the marker instead of deleting it.
+
+- Add an `ExecStartPost` step to the mihomo unit that switches GLOBAL to PROXY through the controller with retries, so a lone mihomo restart does not fall back to DIRECT.
+
+- Run the watchdog at the interval the user set, checking both services, GLOBAL and at least one alive node. Stay silent while healthy, heal first when unhealthy, and send repair reports only to the destination the user named.
+
+## Accept and report
+
+- Confirm the daemon with its own checks in order, a config check, a dry run that connects, then the resident log showing connected and subscribed to approval pushes.
+
+- Prove approval with a real external TCP connection that raises an approval request and watch the log move from `pending_found` to `decided` with an approved result. A direct muse.ai attempt returns the hard 403 and raises no request, so it cannot serve as the acceptance test.
+
+- Report briefly what changed, each node state, the current fallback exit and its location, whether muse.ai returned 200, and whether both services are active.
+
+## Available connectors
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+
+## Websites
+
+- [muse-team-kit](https://github.com/he1pu/muse-team-kit) for the install manual and module layout. Read its start file before a fresh install, and verify the local copy and version before running anything from it.
+
+## Alternatives for better results
+
+- Test a single raw host and port with the direct network probe skill when the question is plain reachability rather than the proxy chain.
+
+- Ask the user for a fresh node or subscription when every node is down and no standing authorization covers finding replacements, instead of scanning on your own.

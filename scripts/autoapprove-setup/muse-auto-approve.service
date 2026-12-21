@@ -1,0 +1,17 @@
+[Unit]
+Description=MuseAutoApprove Daemon
+After=network-online.target muse-mihomo.service
+Wants=network-online.target muse-mihomo.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/muse-team-kit
+Environment=PATH=/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ConditionPathExists=!/home/hatch/workspace/muse-team-kit/data/muse-daemon.stop
+ExecStart=/usr/bin/node /home/hatch/workspace/muse-team-kit/MuseAutoApprove/muse-daemon.cjs --always --fallback-once
+Restart=on-failure
+RestartSec=10
+RestartPreventExitStatus=2 75
+
+[Install]
+WantedBy=default.target

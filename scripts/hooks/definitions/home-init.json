@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "home-init",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/home-init.sh",
+  "prompt": "开机钩子 home-init：脚本每次启动只跑一次 ~/init.sh（内部是 heal.sh 自愈），正常永远 silent、不唤醒。若意外被唤醒，简短中文汇报 wake 原因和两服务（muse-mihomo、muse-auto-approve）当前状态，不要重装、不要重新登录、不要打印任何密钥或节点凭据。",
+  "poll_interval_secs": 100,
+  "script_timeout_secs": 300,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "<NOTIFY_CHAT_ID>"
+  },
+  "presentation_locale": "zh-CN",
+  "created_at_ms": 1797854737813,
+  "updated_at_ms": 1797855006986
+}

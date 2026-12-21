@@ -1,0 +1,8 @@
+name: direct_network_probe
+title: Direct Network Probe
+description: Directly test whether TCP or UDP targets are reachable from the Muse sandbox, used when the user asks to 直测 a node or address, check 节点连通性, or verify a raw TCP or UDP port without going through a proxy or browser.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active

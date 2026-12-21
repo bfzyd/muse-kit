@@ -1,0 +1,6 @@
+id: "custom.cloudflare-main"
+title: "Cloudflare Main"
+description: "Call the Cloudflare API for the user's main account (<your-email@example.com>) with the stored Global API Key: manage Workers, DNS, D1 and KV on example.com, example.org and the other main-account zones."
+include_in_prompt: true
+require_auth: true
+aliases: ["Cloudflare 大号"]

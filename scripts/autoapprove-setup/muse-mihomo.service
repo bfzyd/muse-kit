@@ -1,0 +1,15 @@
+[Unit]
+Description=Mihomo proxy for MuseAutoApprove
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/muse-team-kit
+ExecStart=/home/hatch/workspace/muse-team-kit/bin/mihomo -d /home/hatch/workspace/muse-team-kit/data/mihomo -f /home/hatch/workspace/muse-team-kit/data/mihomo/config.yaml
+ExecStartPost=/bin/sh -c 'for i in $(seq 1 15); do curl -sS -m 3 -X PUT -H "Content-Type: application/json" -d "{\"name\":\"PROXY\"}" http://127.0.0.1:9090/proxies/GLOBAL && exit 0; sleep 1; done; exit 0'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

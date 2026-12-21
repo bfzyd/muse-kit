@@ -1,0 +1,8 @@
+name: side_chat_deletion
+title: Side Chat Deletion
+description: Permanently delete the exact side chat the user named and verify it is gone, used whenever the user asks to delete a side chat now or at a later time.
+category: Learning and customization
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active

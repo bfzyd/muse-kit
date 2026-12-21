@@ -1,0 +1,13 @@
+# Never commit credentials, subscriptions or node configs
+.env
+*.env
+*secret*
+*credentials*
+cookies.json
+subscription.yaml
+state.json
+data/
+__pycache__/
+.write-lock
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*

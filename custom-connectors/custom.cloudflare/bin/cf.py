@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Call the Cloudflare API (api.cloudflare.com) with the stored Global API Key.
+
+Auth is the account email (X-Auth-Email, a non-secret identifier) plus the
+stored key (X-Auth-Key). The key lives in the registered connection
+``custom.cloudflare`` and reaches the request only as an authd surrogate;
+it is never printed, stored in a file, or passed on the command line.
+
+Usage:
+  python3 cf.py GET /client/v4/accounts
+  python3 cf.py GET /client/v4/accounts/<id>/workers/scripts/<your-worker>
+  python3 cf.py PUT /client/v4/accounts/<id>/workers/scripts/<your-worker>/content \
+      --file ~/workspace/<your-worker>/worker.js --metadata '{"main_module":"worker.js"}'
+  python3 cf.py POST /client/v4/zones/<zone_id>/workers/routes \
+      --json '{"pattern":"sub.example.com/*","script":"<your-worker>"}'
+
+Prints the response body (JSON when possible). Exits non-zero on HTTP error.
+"""
+import argparse
+import json
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+from dynamic_credentials import add_surrogate_to_request
+
+BASE = "https://api.cloudflare.com"
+AUTH_EMAIL = "<your-email@example.com>"  # Cloudflare account email (identifier, not a secret)
+ALLOWED_HOSTS = ["api.cloudflare.com"]
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        raise RuntimeError("redirect refused, verify the endpoint")
+
+
+def build_multipart(metadata, file_path):
+    boundary = "----cfmultipart7d4a3f9b2c1e"
+    parts = []
+    parts.append(
+        b"--" + boundary.encode() + b"\r\n"
+        b'Content-Disposition: form-data; name="metadata"\r\n'
+        b"Content-Type: application/json\r\n\r\n"
+        + json.dumps(metadata).encode()
+        + b"\r\n"
+    )
+    with open(file_path, "rb") as f:
+        data = f.read()
+    # Cloudflare treats the upload as an ES module only when the part is
+    # typed application/javascript+module. Any other type fails validation
+    # with "Main module must be an ES module".
+    ctype = "application/javascript+module"
+    parts.append(
+        b"--" + boundary.encode() + b"\r\n"
+        b'Content-Disposition: form-data; name="worker.js"; filename="worker.js"\r\n'
+        b"Content-Type: " + ctype.encode() + b"\r\n\r\n"
+        + data + b"\r\n"
+    )
+    parts.append(b"--" + boundary.encode() + b"--\r\n")
+    return b"".join(parts), f"multipart/form-data; boundary={boundary}"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("method", help="GET, POST, PUT, PATCH, DELETE")
+    parser.add_argument("path", help="API path, e.g. /client/v4/accounts")
+    parser.add_argument("--json", dest="json_body", default=None,
+                        help="JSON request body")
+    parser.add_argument("--file", default=None,
+                        help="file to upload as multipart worker.js part")
+    parser.add_argument("--metadata", default=None,
+                        help="JSON metadata for multipart upload")
+    args = parser.parse_args()
+
+    url = BASE + args.path
+    body = None
+    headers = {"X-Auth-Email": AUTH_EMAIL}
+    if args.file:
+        metadata = json.loads(args.metadata or "{}")
+        body, ctype = build_multipart(metadata, args.file)
+        headers["Content-Type"] = ctype
+    elif args.json_body is not None:
+        body = args.json_body.encode()
+        headers["Content-Type"] = "application/json"
+
+    request = urllib.request.Request(url, data=body, method=args.method.upper(),
+                                     headers=headers)
+    add_surrogate_to_request(request, "custom.cloudflare",
+                             allowed_hosts=ALLOWED_HOSTS)
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(request, timeout=60) as r:
+            raw = r.read()
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        sys.stderr.write(f"HTTP {e.code}\n")
+        sys.stdout.write(raw.decode("utf-8", errors="replace"))
+        return 1
+    try:
+        print(json.dumps(json.loads(raw), indent=2, ensure_ascii=False))
+    except ValueError:
+        sys.stdout.write(raw.decode("utf-8", errors="replace"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
