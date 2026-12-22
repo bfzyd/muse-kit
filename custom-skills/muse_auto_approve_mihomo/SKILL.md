@@ -26,6 +26,8 @@
 
 - Verify the exit after any change. Report the exit address and its location, whether it falls in a WARP range such as 104.29.x, and whether muse.ai returns 200 through the proxy.
 
+- Suspect this sandbox's own egress when every node fails here at once while the same nodes work from the user's other accounts. That pattern held on 2026-12-22, when all four nodes were unreachable from this account, the other accounts were fine on the same nodes, and a VM restart restored the daemon. Check that cross account signal before replacing nodes or rewriting the config.
+
 ## Configure DNS and the proxy group
 
 - Point all three mihomo DNS lists at the user's DoH resolver as plain DoH URLs, covering `nameserver`, `proxy-server-nameserver` and `direct-nameserver`.
@@ -83,6 +85,18 @@
 - Verify the rendered page, not only the data pull. Open or refresh the Space and confirm each section you claim exists is actually visible, including recent logs, before telling the user it is done or that they need to scroll further.
 
 - Keep push secrets and the status URL in local 600 files and out of chat and repositories. Sync the push script and relay source to the user's backup repository when they keep one, and say that the Space itself is a display layer that can be rebuilt from those scripts.
+
+- Give each account its own push path and its own push secret when several accounts share one page, with the relay merging them on read. One account going stale or being compromised then does not overwrite or expose the others, and the page can show each account's own freshness.
+
+- Deliver each account's push secret as a file the user uploads to that account, not as text through a Muse Network connection. Both other accounts refused secrets sent through the connection on 2026-12-22, and the setup only completed once the user placed the files himself.
+
+- Freeze the heartbeat at push time and label it as the last push, instead of recomputing age when the page opens. An hourly push otherwise reads as expired the moment someone opens the page between pushes, which the user flagged as a false alarm on 2026-12-22.
+
+- Label a refresh control for what it actually does. Pulling the latest hourly push from the relay is not a live check, so name it that way and never ship a manual detection button that only re-reads stored data. A real on demand check needs a command channel back to each machine, which the user weighed and shelved on 2026-12-22 in favour of hourly data in the Space.
+
+- Keep the data channel unchanged through a redesign. When the user brings an external design he likes, adopt the layout and theme and wire it to the same relay JSON, since a pretty page over stale or missing fields is worse than the plain one it replaced.
+
+- Diagnose a stale account section from its push history before touching the page. A lagging section on 2026-12-22 traced to that account's VM and daemon having stopped and its patrol not running, and it recovered with a manual push plus the hourly schedule resuming, with no page change needed.
 
 ## Accept and report
 

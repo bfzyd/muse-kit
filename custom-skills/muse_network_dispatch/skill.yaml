@@ -1,0 +1,8 @@
+name: muse_network_dispatch
+title: Muse Network Dispatch
+description: Dispatch work to the user's other Muse accounts over the Muse Network and bring the verified result back to the chat that asked, used when the user says 派给副手, 派给执行号, 让小号去弄, 喊他们来一张 or asks to sync 派活口径 between accounts.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active

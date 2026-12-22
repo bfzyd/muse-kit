@@ -58,6 +58,16 @@ elif [ -e "$DATA_DIR/LOGIN_BLOCKED" ]; then
   echo "heal: LOGIN_BLOCKED present (login circuit breaker), not starting muse-auto-approve"
 else
   if [ "$(systemctl is-active muse-auto-approve 2>/dev/null)" != "active" ]; then
+    # Clear a stale pid file left from before a reboot: the recorded pid may
+    # have been reused by an unrelated process/thread (e.g. mihomo), which
+    # the daemon's kill(pid,0) check would mistake for a running daemon.
+    pid_file="$DATA_DIR/muse-daemon.pid"
+    if [ -f "$pid_file" ]; then
+      old_pid="$(cat "$pid_file" 2>/dev/null)"
+      if [ -n "$old_pid" ] && ! tr '\0' ' ' < "/proc/$old_pid/cmdline" 2>/dev/null | grep -q 'muse-daemon'; then
+        rm -f "$pid_file" && echo "heal: removed stale muse-daemon.pid (pid $old_pid is not the daemon)"
+      fi
+    fi
     systemctl start muse-auto-approve && echo "heal: started muse-auto-approve"
     sleep 5
   fi
