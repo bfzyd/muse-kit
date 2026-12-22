@@ -7,7 +7,7 @@ from datetime import datetime, timezone, timedelta
 
 BASE = os.path.expanduser("~/workspace/autoapprove-setup")
 SECRET_FILE = os.path.join(BASE, "status-push.secret")
-PUSH_URL = "https://s.example.com/push"
+PUSH_URL = "https://s.example.com/push/dahao"
 DAEMON_LOG = os.path.expanduser("~/workspace/muse-team-kit/log/daemon-log.ndjson")
 PROOF = {"session_touch_ok", "connected", "subscribed_push", "reconnected",
          "pending_found", "decided", "daemon_start"}

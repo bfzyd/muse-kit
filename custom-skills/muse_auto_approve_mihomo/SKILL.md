@@ -68,6 +68,22 @@
 
 - Run the watchdog at the interval the user set, checking both services, GLOBAL and at least one alive node. Stay silent while healthy, heal first when unhealthy, and send repair reports only to the destination the user named.
 
+## Publish a zero quota status page
+
+- Prefer a script-pushed status page when the user wants health at a glance. The watchdog run pushes a status JSON through a small relay the user already owns, such as a Cloudflare Worker backed by an R2 bucket, and a Space pulls that JSON on its own schedule, so no agent run and no model tokens are spent per refresh.
+
+- State the consumption plainly before building. Name what runs per refresh, what it costs on each side, and which parts still cost quota, such as building or editing the page.
+
+- Read the node list from the PROXY group on every push instead of hardcoding names. Added, removed or renamed nodes then appear on the page after the next push with their alive state.
+
+- Include recent log lines with heartbeat noise filtered out, and keep every log the page draws from on the same retention the user set. On 2026-12-21 the user set all watchdog related logs to keep only the current day.
+
+- Dedupe pushed snapshots on content, not on timestamp alone. A same timestamp payload with new log lines was dropped as a duplicate on 2026-12-21, leaving the page without its log section even though the data layer held the lines.
+
+- Verify the rendered page, not only the data pull. Open or refresh the Space and confirm each section you claim exists is actually visible, including recent logs, before telling the user it is done or that they need to scroll further.
+
+- Keep push secrets and the status URL in local 600 files and out of chat and repositories. Sync the push script and relay source to the user's backup repository when they keep one, and say that the Space itself is a display layer that can be rebuilt from those scripts.
+
 ## Accept and report
 
 - Confirm the daemon with its own checks in order, a config check, a dry run that connects, then the resident log showing connected and subscribed to approval pushes.

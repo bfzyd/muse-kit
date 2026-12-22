@@ -1,5 +1,14 @@
-// status relay: POST /push (secret header) stores JSON in R2;
-// GET /status/<token> returns it. Everything else 404.
+// status relay (multi-account): POST /push/<account> (per-account secret
+// header) stores JSON in R2 as status-<account>.json; legacy POST /push
+// is the dahao account. GET /status/<token> returns all accounts combined:
+// { accounts: { dahao: {...}|null, fushou: {...}|null, zhixing: {...}|null } }
+// Everything else 404.
+const ACCOUNTS = {
+  dahao: "PUSH_SECRET",
+  fushou: "PUSH_SECRET_FUSHOU",
+  zhixing: "PUSH_SECRET_ZHIXING",
+};
+
 function timingSafeEqual(a, b) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
   let diff = 0;
@@ -10,8 +19,10 @@ function timingSafeEqual(a, b) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === "POST" && url.pathname === "/push") {
-      if (!timingSafeEqual(request.headers.get("x-push-secret") || "", env.PUSH_SECRET || "")) {
+    if (request.method === "POST" && (url.pathname === "/push" || url.pathname.startsWith("/push/"))) {
+      const account = url.pathname === "/push" ? "dahao" : url.pathname.slice("/push/".length);
+      const secretName = ACCOUNTS[account];
+      if (!secretName || !timingSafeEqual(request.headers.get("x-push-secret") || "", env[secretName] || "")) {
         return new Response("not found", { status: 404 });
       }
       let body;
@@ -20,10 +31,11 @@ export default {
       } catch {
         return new Response("bad json", { status: 400 });
       }
-      await env.STATUS_R2.put("status.json", JSON.stringify(body), {
+      body.account = account;
+      await env.STATUS_R2.put(`status-${account}.json`, JSON.stringify(body), {
         httpMetadata: { contentType: "application/json" },
       });
-      return new Response(JSON.stringify({ ok: true }), {
+      return new Response(JSON.stringify({ ok: true, account }), {
         headers: { "content-type": "application/json" },
       });
     }
@@ -32,9 +44,21 @@ export default {
       if (!timingSafeEqual(token, env.STATUS_TOKEN || "")) {
         return new Response("not found", { status: 404 });
       }
-      const obj = await env.STATUS_R2.get("status.json");
-      if (!obj) return new Response("{}", { headers: { "content-type": "application/json" } });
-      return new Response(obj.body, {
+      const accounts = {};
+      for (const account of Object.keys(ACCOUNTS)) {
+        let obj = await env.STATUS_R2.get(`status-${account}.json`);
+        if (!obj && account === "dahao") obj = await env.STATUS_R2.get("status.json");
+        if (!obj) {
+          accounts[account] = null;
+          continue;
+        }
+        try {
+          accounts[account] = JSON.parse(await obj.text());
+        } catch {
+          accounts[account] = null;
+        }
+      }
+      return new Response(JSON.stringify({ accounts }), {
         headers: { "content-type": "application/json", "cache-control": "no-store" },
       });
     }
