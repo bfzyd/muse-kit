@@ -1,0 +1,3171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Muse 自动审批看门狗三账号运行状态与节点延迟监测页（纯静态中转快照）" />
+  <title>Muse 看门狗状态 · 驻守与轨迹</title>
+  <style>
+    /* Theme palettes applied on body only when standalone or explicitly toggled (never touching :root) */
+    body[data-app-theme="light"] {
+      --background: #f4f6f9;
+      --content: #ffffff;
+      --card: #ffffff;
+      --border: #e3e7ee;
+      --card-border: #dce1ea;
+      --foreground: #111827;
+      --muted-foreground: #5c667a;
+      --primary: #0f62fe;
+      --primary-foreground: #ffffff;
+      --secondary: #eef1f6;
+      --secondary-foreground: #1f2937;
+      --success: #0d8a5f;
+      --warning: #b86e00;
+      --error: #c92a2a;
+      --chart-1: #0f62fe;
+      --chart-2: #0d8a5f;
+      --chart-3: #d97706;
+      color-scheme: light;
+    }
+
+    body[data-app-theme="dark"] {
+      --background: #0b0f15;
+      --content: #111620;
+      --card: #131a26;
+      --border: #232d3f;
+      --card-border: #263145;
+      --foreground: #edf2f7;
+      --muted-foreground: #8f9bb0;
+      --primary: #4c9aff;
+      --primary-foreground: #071221;
+      --secondary: #1b2434;
+      --secondary-foreground: #dce4f0;
+      --success: #2ec486;
+      --warning: #f5a623;
+      --error: #f16363;
+      --chart-1: #4c9aff;
+      --chart-2: #2ec486;
+      --chart-3: #f5a623;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .mono {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 12px 56px;
+    }
+
+    @media (min-width: 640px) {
+      .shell {
+        padding: 20px 24px 64px;
+      }
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .controls-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      background: var(--secondary);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 9px;
+      background: var(--primary);
+      border: 1px solid transparent;
+      color: var(--primary-foreground);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    /* Overview Surface */
+    .overview-panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .overview-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .overview-status-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .health-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .dot-lg {
+      width: 11px;
+      height: 11px;
+    }
+
+    .dot-success { background: var(--success); }
+    .dot-warning { background: var(--warning); }
+    .dot-error { background: var(--error); }
+    .dot-muted { background: var(--muted-foreground); opacity: 0.55; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+    }
+
+    .badge-success {
+      color: var(--success);
+      background: color-mix(in srgb, var(--success) 13%, transparent);
+      border-color: color-mix(in srgb, var(--success) 28%, transparent);
+    }
+
+    .badge-warning {
+      color: var(--warning);
+      background: color-mix(in srgb, var(--warning) 14%, transparent);
+      border-color: color-mix(in srgb, var(--warning) 30%, transparent);
+    }
+
+    .badge-error {
+      color: var(--error);
+      background: color-mix(in srgb, var(--error) 13%, transparent);
+      border-color: color-mix(in srgb, var(--error) 28%, transparent);
+    }
+
+    .badge-primary {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 26%, transparent);
+    }
+
+    .badge-muted {
+      color: var(--muted-foreground);
+      background: color-mix(in srgb, var(--muted-foreground) 10%, transparent);
+      border-color: var(--border);
+    }
+
+    .overview-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* 3-account glance matrix inside overview panel */
+    .glance-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 768px) {
+      .glance-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .glance-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 16px;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+      min-width: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .glance-item:first-child {
+      border-top: 0;
+    }
+
+    @media (min-width: 768px) {
+      .glance-item {
+        border-top: 0;
+        border-left: 1px solid var(--border);
+      }
+      .glance-item:first-child {
+        border-left: 0;
+      }
+    }
+
+    .glance-item:hover {
+      background: color-mix(in srgb, var(--foreground) 3%, transparent);
+    }
+
+    .glance-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .glance-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 14px;
+      min-width: 0;
+    }
+
+    .glance-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      font-weight: 400;
+    }
+
+    .glance-route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .glance-node {
+      color: var(--foreground);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .glance-latency {
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .mini-strip {
+      display: flex;
+      gap: 2px;
+      height: 5px;
+      margin-top: 2px;
+    }
+
+    .mini-strip-cell {
+      flex: 1;
+      border-radius: 2px;
+      min-width: 0;
+    }
+
+    .mini-strip-cell.slot-gap {
+      border: 0;
+      background: color-mix(in srgb, var(--muted-foreground) 18%, transparent);
+    }
+
+    /* Sticky Tab Navigation */
+    .tab-bar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--background);
+      padding: 6px 0 12px;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 4px;
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+    }
+
+    @media (min-width: 640px) {
+      .tab-bar {
+        display: inline-grid;
+        min-width: 340px;
+      }
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--foreground);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--card);
+      color: var(--foreground);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    .tab-count {
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--muted-foreground);
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tab-btn[aria-selected="true"] .tab-count {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    /* Account Cards Grid */
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 1080px) {
+      .accounts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+      }
+    }
+
+    .account-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-width: 0;
+      transition: border-color 0.2s ease;
+    }
+
+    .account-card.flash-focus {
+      border-color: var(--primary);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-identity {
+      min-width: 0;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card-slug {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .ver-pill {
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--secondary);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+
+    .card-checked-line {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .stale-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 16px;
+      font-size: 12px;
+      color: var(--warning);
+      background: color-mix(in srgb, var(--warning) 12%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--warning) 26%, transparent);
+    }
+
+    .stale-banner svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .card-section {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-section:last-child {
+      border-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .section-title {
+      font-weight: 600;
+      color: var(--foreground);
+      font-size: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    /* 24-slot Health Strip inside each card */
+    .health-strip {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      gap: 3px;
+      align-items: center;
+    }
+
+    .strip-slot {
+      height: 22px;
+      border-radius: 3px;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .strip-slot:hover,
+    .strip-slot.is-selected {
+      transform: scaleY(1.16);
+      outline: 2px solid var(--foreground);
+      outline-offset: 1px;
+    }
+
+    .slot-ok { background: var(--success); }
+    .slot-warn { background: var(--warning); }
+    .slot-err { background: var(--error); }
+    .slot-gap {
+      background: transparent;
+      border: 1px dashed var(--border);
+    }
+
+    .strip-readout {
+      margin-top: 8px;
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Key-value runtime matrix (flat hairlines, no nested cards) */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+    }
+
+    .kv-item {
+      min-width: 0;
+    }
+
+    .kv-label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-bottom: 3px;
+    }
+
+    .kv-value {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .kv-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    /* 4-cell decision KPI hairline grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 480px) and (max-width: 1079px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-cell {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .kpi-cell:nth-child(1),
+    .kpi-cell:nth-child(2) {
+      border-top: 0;
+    }
+
+    .kpi-cell:nth-child(even) {
+      border-left: 1px solid var(--border);
+    }
+
+    @media (min-width: 480px) and (max-width: 1079px) {
+      .kpi-cell {
+        border-top: 0;
+        border-left: 1px solid var(--border);
+      }
+      .kpi-cell:first-child {
+        border-left: 0;
+      }
+    }
+
+    .kpi-num {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    /* Network & Nodes */
+    .route-highlight {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--secondary);
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+
+    .route-exit {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+
+    .route-exit-name {
+      font-weight: 600;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .probe-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .node-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .node-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 10px;
+      align-items: center;
+      padding: 6px 0;
+      border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+    }
+
+    .node-row:first-child {
+      border-top: 0;
+    }
+
+    .node-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .node-name {
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .node-row.is-active .node-name {
+      font-weight: 600;
+    }
+
+    .node-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .delay-bar-track {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--secondary);
+      overflow: hidden;
+      display: none;
+    }
+
+    @media (min-width: 380px) {
+      .delay-bar-track {
+        display: block;
+      }
+    }
+
+    .delay-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .delay-val {
+      min-width: 62px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-error { color: var(--error); }
+    .text-muted { color: var(--muted-foreground); }
+
+    /* Anomalies & Logs sub-tabs inside card */
+    .subtabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .subtab-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .subtab-btn.is-active {
+      background: var(--secondary);
+      color: var(--foreground);
+      border-color: var(--card-border);
+      font-weight: 600;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 9px;
+      align-items: baseline;
+      font-size: 12px;
+      padding: 5px 0;
+      border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+    }
+
+    .timeline-item:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .timeline-time {
+      color: var(--muted-foreground);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .timeline-body {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 6px;
+    }
+
+    .kind-tag {
+      font-size: 12px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .kind-tag.kind-err {
+      color: var(--error);
+      background: color-mix(in srgb, var(--error) 12%, transparent);
+      border-color: color-mix(in srgb, var(--error) 26%, transparent);
+    }
+
+    .kind-tag.kind-warn {
+      color: var(--warning);
+      background: color-mix(in srgb, var(--warning) 12%, transparent);
+      border-color: color-mix(in srgb, var(--warning) 26%, transparent);
+    }
+
+    .kind-tag.kind-ok {
+      color: var(--success);
+      background: color-mix(in srgb, var(--success) 12%, transparent);
+      border-color: color-mix(in srgb, var(--success) 26%, transparent);
+    }
+
+    .expand-btn {
+      width: 100%;
+      margin-top: 8px;
+      min-height: 34px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 12px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .expand-btn:hover {
+      background: var(--secondary);
+      color: var(--foreground);
+    }
+
+    /* Empty state for unpushed account */
+    .empty-state {
+      margin: 16px;
+      padding: 24px 16px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      text-align: center;
+      color: var(--muted-foreground);
+    }
+
+    .empty-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 12px;
+      line-height: 1.6;
+      max-width: 30ch;
+      margin: 0 auto;
+    }
+
+    /* Tab 2: Checks & History */
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .pull-panel {
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+    }
+
+    .pull-info {
+      min-width: 0;
+      flex: 1 1 300px;
+    }
+
+    .pull-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pull-note {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.55;
+    }
+
+    .pull-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .source-drawer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      display: grid;
+      gap: 12px;
+    }
+
+    .source-drawer[hidden] {
+      display: none;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--foreground);
+      border-color: var(--muted-foreground);
+    }
+
+    .pill-btn.is-active {
+      background: color-mix(in srgb, var(--primary) 13%, transparent);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+      font-weight: 600;
+    }
+
+    .relay-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .relay-input {
+      flex: 1 1 240px;
+      min-width: 0;
+      min-height: 38px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 12px;
+    }
+
+    .relay-input:focus {
+      outline: 2px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      border-color: var(--primary);
+    }
+
+    /* Latency Chart */
+    .chart-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-body {
+      padding: 14px 16px 16px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      font-size: 12px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .legend-item.is-hidden {
+      opacity: 0.42;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .chart-inspect-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--secondary);
+      font-size: 12px;
+      margin-bottom: 10px;
+      min-height: 36px;
+    }
+
+    .inspect-values {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      user-select: none;
+    }
+
+    .chart-svg text {
+      font-size: 12px;
+      fill: var(--muted-foreground);
+    }
+
+    /* History Table (desktop) & Responsive Rows (mobile) */
+    .history-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-list-mobile {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-table-wrap {
+      display: none;
+    }
+
+    @media (min-width: 760px) {
+      .history-list-mobile {
+        display: none;
+      }
+      .history-table-wrap {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .history-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      background: var(--content);
+    }
+
+    .history-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      vertical-align: middle;
+    }
+
+    .history-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .history-table tr:hover td {
+      background: color-mix(in srgb, var(--foreground) 2.5%, transparent);
+    }
+
+    .h-mobile-row {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .h-mobile-row:last-child {
+      border-bottom: 0;
+    }
+
+    .h-mobile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .h-mobile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px 8px;
+      font-size: 12px;
+    }
+
+    .h-acc-cell {
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .h-acc-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .h-acc-meta {
+      color: var(--muted-foreground);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .single-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .spin {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    // Apply theme immediately before render without ever writing to :root
+    (function initThemeEarly() {
+      var hasHostTheme = Boolean(getComputedStyle(document.documentElement).getPropertyValue('--background').trim());
+      window.__HAS_HOST_THEME__ = hasHostTheme;
+      if (!hasHostTheme) {
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.body.setAttribute('data-app-theme', dark ? 'dark' : 'light');
+      }
+    })();
+  </script>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1 class="brand-title">Muse 看门狗状态</h1>
+          <div class="brand-sub">
+            <span id="dataModeLabel">示例快照 · 三账号守望</span>
+            <span>·</span>
+            <span>北京时间 (UTC+8)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-cluster">
+        <button id="scenarioQuickBtn" class="btn-ghost" type="button" title="切换演示场景或中转数据源">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span id="scenarioBtnText">场景：常规运行</span>
+        </button>
+        <button id="themeToggleBtn" class="btn-ghost" type="button" title="切换浅色 / 深色外观">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <span id="themeToggleText">主题：自动</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="overview-panel" aria-label="全局状态总览">
+      <div class="overview-head">
+        <div class="overview-status-group" id="overviewSummary"></div>
+        <div class="overview-meta" id="overviewMeta"></div>
+      </div>
+      <div class="glance-grid" id="glanceGrid"></div>
+    </section>
+
+    <div class="tab-bar-wrap">
+      <nav class="tab-bar" role="tablist" aria-label="状态视图切换">
+        <button class="tab-btn" id="tabBtnWatch" role="tab" aria-selected="true" aria-controls="panelWatch" type="button">
+          <span>驻守与轨迹</span>
+          <span class="tab-count mono" id="watchTabBadge">3 账号</span>
+        </button>
+        <button class="tab-btn" id="tabBtnHistory" role="tab" aria-selected="false" aria-controls="panelHistory" type="button">
+          <span>检测与历史</span>
+          <span class="tab-count mono" id="historyTabBadge">24 条</span>
+        </button>
+      </nav>
+    </div>
+
+    <main>
+      <!-- Tab 1: 驻守与轨迹 -->
+      <section id="panelWatch" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnWatch">
+        <div class="accounts-grid" id="accountsGrid"></div>
+      </section>
+
+      <!-- Tab 2: 检测与历史 -->
+      <section id="panelHistory" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnHistory" hidden>
+        <div class="panel-card">
+          <div class="pull-panel">
+            <div class="pull-info">
+              <h2 class="pull-title">
+                <span>中转快照拉取</span>
+                <span class="badge badge-muted" id="relaySourceBadge">示例 JSON 演示</span>
+              </h2>
+              <p class="pull-note">
+                仅向 Cloudflare Worker 中转请求最新已上报快照（<span class="mono">GET /status/&lt;token&gt;</span>）。看门狗无下行控制通道，不会触发机器现场检测。
+              </p>
+              <p class="pull-note mono" id="lastPullReadout" style="margin-top: 5px;"></p>
+            </div>
+            <div class="pull-actions">
+              <button id="toggleSourceDrawerBtn" class="btn-ghost" type="button">切换场景 / 中转地址</button>
+              <button id="pullLatestBtn" class="btn-primary" type="button">
+                <svg id="pullBtnIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                  <polyline points="21 3 21 9 15 9"/>
+                </svg>
+                <span>拉取最新推送</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="source-drawer" id="sourceDrawer" hidden>
+            <div>
+              <div class="kv-label" style="margin-bottom: 6px;">演示场景预设（用于检验健康、滞后 &gt;65m、异常断线及未推送空状态）</div>
+              <div class="preset-row" id="presetRow">
+                <button class="pill-btn is-active" data-scenario="normal" type="button">3/3 健康（含轻微波动）</button>
+                <button class="pill-btn" data-scenario="incident" type="button">异常与滞后（&gt;65 分钟标黄）</button>
+                <button class="pill-btn" data-scenario="sparse" type="button">含未推送空账号</button>
+              </div>
+            </div>
+            <div>
+              <div class="kv-label" style="margin-bottom: 6px;">可选：接入真实 Worker 中转地址（仅保存在当前会话内存，不写入源码）</div>
+              <form class="relay-form" id="relayForm">
+                <input id="relayUrlInput" class="relay-input mono" type="url" placeholder="https://your-worker.example.com/status/YOUR_TOKEN" autocomplete="off" />
+                <button class="btn-ghost" type="submit">连接并拉取</button>
+                <button class="btn-ghost" id="resetDemoBtn" type="button">切回示例数据</button>
+              </form>
+              <div id="relayErrorMsg" class="kv-sub text-error" style="margin-top: 6px;" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 延迟趋势折线图 -->
+        <div class="panel-card">
+          <div class="chart-header">
+            <div>
+              <h2 class="pull-title" style="margin-bottom: 2px;">
+                <span>延迟趋势折线图</span>
+                <span class="badge badge-muted">缺数据断线不补</span>
+              </h2>
+              <div class="kv-sub" style="margin: 0;">按北京时间（UTC+8）对齐近 24 次整点推送快照</div>
+            </div>
+            <div class="chart-controls">
+              <button class="pill-btn is-active" data-chart-mode="muse" type="button">Muse 探针</button>
+              <button class="pill-btn" data-chart-mode="node" type="button">出口节点延迟</button>
+              <button class="pill-btn" data-chart-mode="single" type="button">单账号对比</button>
+              <select id="singleChartAccount" class="btn-ghost" aria-label="选择单账号" hidden>
+                <option value="dahao">大号 (dahao)</option>
+                <option value="fushou">副手 (fushou)</option>
+                <option value="zhixing">执行号 (zhixing)</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="chart-legend" id="chartLegend"></div>
+            <div class="chart-inspect-bar" id="chartInspectBar"></div>
+            <div class="svg-wrap" id="chartWrap"></div>
+          </div>
+        </div>
+
+        <!-- 最近 24 条历史检测记录列表 -->
+        <div class="panel-card">
+          <div class="history-head">
+            <div>
+              <h2 class="pull-title" style="margin-bottom: 2px;">最近 24 条历史推送记录</h2>
+              <div class="kv-sub" style="margin: 0;">最新推送排在最前 · 缺席或字段为空如实显示「—」</div>
+            </div>
+            <div class="preset-row" id="historyFilterRow">
+              <button class="pill-btn is-active" data-hfilter="all" type="button">三账号对比</button>
+              <button class="pill-btn" data-hfilter="dahao" type="button">大号</button>
+              <button class="pill-btn" data-hfilter="fushou" type="button">副手</button>
+              <button class="pill-btn" data-hfilter="zhixing" type="button">执行号</button>
+            </div>
+          </div>
+          <div id="historyContent"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var ACCOUNTS_META = [
+        { key: "dahao", label: "大号", colorVar: "--chart-1" },
+        { key: "fushou", label: "副手", colorVar: "--chart-2" },
+        { key: "zhixing", label: "执行号", colorVar: "--chart-3" }
+      ];
+      var STALE_THRESHOLD_MS = 65 * 60 * 1000;
+      var HEARTBEAT_WARN_SEC = 12 * 60;
+
+      var state = {
+        activeTab: "watch",
+        themeMode: "auto", // auto | light | dark
+        scenario: "normal", // normal | incident | sparse
+        relayUrl: "",
+        usingRelay: false,
+        pulling: false,
+        lastPulledAt: Date.now(),
+        payload: null, // { accounts: { dahao, fushou, zhixing } }
+        history: {}, // { dahao: [24 items], fushou: [24 items], zhixing: [24 items] } oldest -> newest
+        cardSubTab: { dahao: "anomalies", fushou: "anomalies", zhixing: "anomalies" },
+        logsExpanded: { dahao: false, fushou: false, zhixing: false },
+        selectedSlotIndex: { dahao: null, fushou: null, zhixing: null },
+        chartMode: "muse", // muse | node | single
+        singleChartAccount: "dahao",
+        hiddenSeries: {},
+        chartHoverIdx: null,
+        historyFilter: "all"
+      };
+
+      // ---------- Time Helpers (Strict Beijing Time UTC+8) ----------
+      function toBJParts(ms) {
+        var fmt = new Intl.DateTimeFormat("zh-CN", {
+          timeZone: "Asia/Shanghai",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+        var parts = {};
+        fmt.formatToParts(new Date(ms)).forEach(function (p) {
+          if (p.type !== "literal") parts[p.type] = p.value;
+        });
+        if (parts.hour === "24") parts.hour = "00";
+        return parts;
+      }
+
+      function formatBJFull(ms) {
+        if (!Number.isFinite(ms)) return "—";
+        var p = toBJParts(ms);
+        return p.year + "-" + p.month + "-" + p.day + " " + p.hour + ":" + p.minute + ":" + p.second;
+      }
+
+      function formatBJHM(ms) {
+        if (!Number.isFinite(ms)) return "—";
+        var p = toBJParts(ms);
+        return p.hour + ":" + p.minute;
+      }
+
+      function formatBJHMS(ms) {
+        if (!Number.isFinite(ms)) return "—";
+        var p = toBJParts(ms);
+        return p.hour + ":" + p.minute + ":" + p.second;
+      }
+
+      // Parse "2026-12-22 19:16:25" (naive BJ from push-status.py), ISO+08:00, or systemd "Tue 2026-12-22 19:16:19 CST"
+      function parseTimestampBJ(str) {
+        if (str === null || str === undefined) return null;
+        var s = String(str).trim();
+        if (!s) return null;
+        // Naive YYYY-MM-DD HH:MM:SS -> treat as +08:00
+        var mNaive = s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})$/);
+        if (mNaive) {
+          var t = Date.parse(mNaive[1] + "-" + mNaive[2] + "-" + mNaive[3] + "T" + mNaive[4] + ":" + mNaive[5] + ":" + mNaive[6] + "+08:00");
+          return Number.isFinite(t) ? t : null;
+        }
+        // Systemd ActiveEnterTimestamp e.g. "Tue 2026-12-22 19:16:19 CST"
+        var mSys = s.match(/(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})\s*(CST|UTC|GMT|\+0800|\+08:00)?/i);
+        if (mSys) {
+          var tz = (!mSys[3] || mSys[3].toUpperCase() === "CST") ? "+08:00" : (mSys[3].toUpperCase() === "UTC" || mSys[3].toUpperCase() === "GMT" ? "Z" : mSys[3]);
+          var t2 = Date.parse(mSys[1] + "T" + mSys[2] + tz);
+          return Number.isFinite(t2) ? t2 : null;
+        }
+        var tIso = Date.parse(s);
+        return Number.isFinite(tIso) ? tIso : null;
+      }
+
+      function formatAgeShort(sec) {
+        if (typeof sec !== "number" || !Number.isFinite(sec) || sec < 0) return "—";
+        var s = Math.floor(sec);
+        if (s < 60) return s + "s";
+        var m = Math.floor(s / 60);
+        if (m < 60) return m + "m " + (s % 60) + "s";
+        var h = Math.floor(m / 60);
+        if (h < 24) return h + "h " + (m % 60) + "m";
+        var d = Math.floor(h / 24);
+        return d + "d " + (h % 24) + "h";
+      }
+
+      function formatAgeMinutes(msDiff) {
+        if (!Number.isFinite(msDiff) || msDiff < 0) return "—";
+        var mins = Math.floor(msDiff / 60000);
+        if (mins < 1) return "刚刚";
+        if (mins < 60) return mins + " 分钟前";
+        var h = Math.floor(mins / 60);
+        var rm = mins % 60;
+        return h + " 小时 " + rm + " 分前";
+      }
+
+      // ---------- Safe Formatting & Schema Normalization ----------
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function fmtMs(v) {
+        return typeof v === "number" && Number.isFinite(v) ? Math.round(v).toLocaleString("en-US") + " ms" : "—";
+      }
+
+      function fmtNum(v) {
+        return typeof v === "number" && Number.isFinite(v) ? Math.round(v).toLocaleString("en-US") : "—";
+      }
+
+      function fmtText(v) {
+        return v !== null && v !== undefined && String(v).trim() !== "" ? String(v) : "—";
+      }
+
+      // Normalize both { accounts: { dahao, fushou, zhixing } } and { dahao, fushou, zhixing }
+      function normalizeRelayPayload(raw) {
+        var src = raw && typeof raw === "object" && raw.accounts && typeof raw.accounts === "object" ? raw.accounts : raw;
+        var out = { accounts: {} };
+        ACCOUNTS_META.forEach(function (meta) {
+          out.accounts[meta.key] = src && src[meta.key] && typeof src[meta.key] === "object" ? src[meta.key] : null;
+        });
+        return out;
+      }
+
+      function activeNodeDelay(acc) {
+        if (!acc || !Array.isArray(acc.nodes) || !acc.proxy_now) return null;
+        for (var i = 0; i < acc.nodes.length; i++) {
+          if (acc.nodes[i] && acc.nodes[i].name === acc.proxy_now) {
+            return typeof acc.nodes[i].delay_ms === "number" ? acc.nodes[i].delay_ms : null;
+          }
+        }
+        return null;
+      }
+
+      function accountState(acc, nowMs) {
+        if (!acc) {
+          return { kind: "empty", label: "未推送", badgeClass: "badge-muted", dotClass: "dot-muted", stale: false, ageMs: null, checkedMs: null };
+        }
+        var checkedMs = parseTimestampBJ(acc.checked_at);
+        var ageMs = checkedMs !== null ? Math.max(0, nowMs - checkedMs) : null;
+        var stale = ageMs !== null && ageMs > STALE_THRESHOLD_MS;
+        if (acc.healthy === false) {
+          return {
+            kind: "error",
+            label: stale ? "异常 · 已滞后" : "异常",
+            badgeClass: "badge-error",
+            dotClass: "dot-error",
+            stale: stale,
+            ageMs: ageMs,
+            checkedMs: checkedMs
+          };
+        }
+        if (stale) {
+          var mins = Math.floor(ageMs / 60000);
+          return {
+            kind: "warning",
+            label: "推送滞后 · " + mins + "m",
+            badgeClass: "badge-warning",
+            dotClass: "dot-warning",
+            stale: true,
+            ageMs: ageMs,
+            checkedMs: checkedMs
+          };
+        }
+        if (acc.healthy === true) {
+          return {
+            kind: "ok",
+            label: "健康",
+            badgeClass: "badge-success",
+            dotClass: "dot-success",
+            stale: false,
+            ageMs: ageMs,
+            checkedMs: checkedMs
+          };
+        }
+        return { kind: "unknown", label: "未知", badgeClass: "badge-muted", dotClass: "dot-muted", stale: stale, ageMs: ageMs, checkedMs: checkedMs };
+      }
+
+      // ---------- Realistic Demo Generator (Beijing Time anchored to current clock) ----------
+      function buildDemoData(scenario) {
+        var now = Date.now();
+        var sec = 1000;
+        var min = 60 * sec;
+        var hr = 60 * min;
+
+        function makeLogs(baseMs, extraLogs) {
+          var items = [
+            { time: formatBJHMS(baseMs - 14 * min), source: "守护", text: "session_touch_ok" },
+            { time: formatBJHMS(baseMs - 12 * min), source: "巡检", text: "silent healthy" },
+            { time: formatBJHMS(baseMs - 9 * min), source: "守护", text: "pending_found" },
+            { time: formatBJHMS(baseMs - 9 * min + 1800), source: "守护", text: "decided 200" },
+            { time: formatBJHMS(baseMs - 6 * min), source: "守护", text: "pending_found" },
+            { time: formatBJHMS(baseMs - 6 * min + 1650), source: "守护", text: "decided 200" },
+            { time: formatBJHMS(baseMs - 3 * min), source: "巡检", text: "silent healthy" },
+            { time: formatBJHMS(baseMs - 45 * sec), source: "守护", text: "subscribed_push" }
+          ];
+          return (extraLogs || []).concat(items).slice(-20);
+        }
+
+        function makeHistorySeries(baseCheckedMs, cfg) {
+          var arr = [];
+          for (var i = 23; i >= 0; i--) {
+            var slotMs = baseCheckedMs - i * hr;
+            var idx = 23 - i;
+            if (cfg.gapIndices && cfg.gapIndices.indexOf(idx) !== -1) {
+              arr.push({
+                tsMs: slotMs,
+                checked_at: formatBJFull(slotMs),
+                missing: true,
+                healthy: null,
+                stale: false,
+                proxy_now: null,
+                node_delay_ms: null,
+                muse_ms: null,
+                muse_status: null,
+                pending_count: null,
+                today_decisions: null,
+                proof_age_sec: null
+              });
+              continue;
+            }
+            var wave = Math.round(Math.sin((idx + cfg.phase) * 0.7) * cfg.amp + Math.cos(idx * 1.3) * (cfg.amp * 0.35));
+            var museMs = cfg.probeNullIdx && cfg.probeNullIdx.indexOf(idx) !== -1 ? null : Math.max(380, cfg.baseMuse + wave);
+            var nodeMs = cfg.nodeNullIdx && cfg.nodeNullIdx.indexOf(idx) !== -1 ? null : Math.max(420, cfg.baseNode + Math.round(wave * 1.15));
+            var isErr = cfg.errIndices && cfg.errIndices.indexOf(idx) !== -1;
+            var isWarn = cfg.warnIndices && cfg.warnIndices.indexOf(idx) !== -1;
+            arr.push({
+              tsMs: slotMs,
+              checked_at: formatBJFull(slotMs),
+              missing: false,
+              healthy: isErr ? false : true,
+              stale: isWarn,
+              proxy_now: cfg.proxy_now,
+              node_delay_ms: nodeMs,
+              muse_ms: museMs,
+              muse_status: museMs === null ? null : (isErr ? 502 : 200),
+              pending_count: isErr ? 3 : 0,
+              today_decisions: Math.max(0, Math.round((cfg.todayMax || 96) * ((idx + 1) / 24))),
+              proof_age_sec: isErr ? 845 : 35 + (idx % 4) * 9
+            });
+          }
+          return arr;
+        }
+
+        if (scenario === "normal") {
+          var tD = now - 4 * min;
+          var tF = now - 11 * min;
+          var tZ = now - 18 * min;
+
+          var dahao = {
+            account: "dahao",
+            checked_at: formatBJFull(tD),
+            healthy: true,
+            daemon_active: true,
+            mihomo_active: true,
+            daemon_started_at: formatBJFull(now - 38 * hr) + " CST",
+            script_version: "238110b",
+            connection: { connected: true, subscribed: true, last_connected_at: formatBJHMS(tD - 35 * sec) },
+            global_now: "PROXY",
+            proxy_now: "🇭🇰 香港家宽-muse专用",
+            nodes: [
+              { name: "🇭🇰 香港家宽-muse专用", alive: true, delay_ms: 1502 },
+              { name: "香港家宽", alive: true, delay_ms: 1460 },
+              { name: "KR韩国家庭-双倍计量", alive: true, delay_ms: 1675 },
+              { name: "台湾家宽", alive: true, delay_ms: 3540 }
+            ],
+            muse_probe: { ok: true, ms: 1133, status: 200 },
+            daemon_last_proof_age_sec: 42,
+            pending_count: 0,
+            last_decision_ms: 1889,
+            today_decisions: 96,
+            today_avg_decision_ms: 1821,
+            anomalies: [
+              { time: formatBJHMS(now - 210 * min), kind: "stream_reconnect", text: "stream_reconnect fetch failed" },
+              { time: formatBJHMS(now - 209 * min), kind: "reconnected", text: "reconnected ok" }
+            ],
+            recent_logs: makeLogs(tD, [
+              { time: formatBJHMS(now - 210 * min), source: "守护", text: "stream_reconnect fetch failed" },
+              { time: formatBJHMS(now - 209 * min), source: "守护", text: "reconnected" },
+              { time: formatBJHMS(now - 64 * min), source: "巡检", text: "silent healthy" },
+              { time: formatBJHMS(now - 42 * min), source: "守护", text: "decided 200" },
+              { time: formatBJHMS(now - 31 * min), source: "守护", text: "decided 200" },
+              { time: formatBJHMS(now - 24 * min), source: "守护", text: "pending_found" },
+              { time: formatBJHMS(now - 23 * min), source: "守护", text: "decided 200" }
+            ])
+          };
+
+          var fushou = {
+            account: "fushou",
+            checked_at: formatBJFull(tF),
+            healthy: true,
+            daemon_active: true,
+            mihomo_active: true,
+            daemon_started_at: formatBJFull(now - 52 * hr) + " CST",
+            script_version: "238110b",
+            connection: { connected: true, subscribed: true, last_connected_at: formatBJHMS(tF - 18 * sec) },
+            global_now: "PROXY",
+            proxy_now: "🇸🇬 新加坡家宽-直连",
+            nodes: [
+              { name: "🇸🇬 新加坡家宽-直连", alive: true, delay_ms: 918 },
+              { name: "🇯🇵 日本东京家宽", alive: true, delay_ms: 1120 },
+              { name: "🇭🇰 香港CN2-备用", alive: true, delay_ms: 1385 },
+              { name: "🇺🇸 美国圣何塞-节点B", alive: false, delay_ms: null }
+            ],
+            muse_probe: { ok: true, ms: 842, status: 200 },
+            daemon_last_proof_age_sec: 27,
+            pending_count: 1,
+            last_decision_ms: 1410,
+            today_decisions: 54,
+            today_avg_decision_ms: 1495,
+            anomalies: [],
+            recent_logs: makeLogs(tF, [
+              { time: formatBJHMS(now - 95 * min), source: "巡检", text: "silent healthy" },
+              { time: formatBJHMS(now - 49 * min), source: "守护", text: "decided 200" },
+              { time: formatBJHMS(now - 28 * min), source: "守护", text: "pending_found" }
+            ])
+          };
+
+          var zhixing = {
+            account: "zhixing",
+            checked_at: formatBJFull(tZ),
+            healthy: true,
+            daemon_active: true,
+            mihomo_active: true,
+            daemon_started_at: formatBJFull(now - 14 * hr) + " CST",
+            script_version: "238110b",
+            connection: { connected: true, subscribed: true, last_connected_at: formatBJHMS(tZ - 50 * sec) },
+            global_now: "PROXY",
+            proxy_now: "🇯🇵 日本东京家宽-02",
+            nodes: [
+              { name: "🇯🇵 日本东京家宽-02", alive: true, delay_ms: 1690 },
+              { name: "🇯🇵 日本大阪备用", alive: true, delay_ms: 1840 },
+              { name: "🇹🇼 台湾中华家宽", alive: true, delay_ms: 2150 }
+            ],
+            muse_probe: { ok: true, ms: 1490, status: 200 },
+            daemon_last_proof_age_sec: 68,
+            pending_count: 0,
+            last_decision_ms: 1540,
+            today_decisions: 142,
+            today_avg_decision_ms: 1625,
+            anomalies: [
+              { time: formatBJHMS(now - 5 * hr), kind: "connect_retry", text: "connect_retry x3 ETIMEDOUT" },
+              { time: formatBJHMS(now - 5 * hr + 35 * sec), kind: "reconnected", text: "reconnected" },
+              { time: formatBJHMS(now - 14 * hr), kind: "daemon_start", text: "daemon_start" }
+            ],
+            recent_logs: makeLogs(tZ, [
+              { time: formatBJHMS(now - 5 * hr), source: "守护", text: "connect_retry ETIMEDOUT" },
+              { time: formatBJHMS(now - 5 * hr + 35 * sec), source: "守护", text: "reconnected" },
+              { time: formatBJHMS(now - 72 * min), source: "守护", text: "decided 200" }
+            ])
+          };
+
+          var hD = makeHistorySeries(tD, { baseMuse: 1120, baseNode: 1480, amp: 240, phase: 0.4, errIndices: [9], proxy_now: dahao.proxy_now, todayMax: 96 });
+          var hF = makeHistorySeries(tF, { baseMuse: 860, baseNode: 940, amp: 180, phase: 1.9, gapIndices: [6, 7], proxy_now: fushou.proxy_now, todayMax: 54 });
+          var hZ = makeHistorySeries(tZ, { baseMuse: 1460, baseNode: 1710, amp: 310, phase: 3.1, probeNullIdx: [13], errIndices: [13], proxy_now: zhixing.proxy_now, todayMax: 142 });
+          // Pin latest snapshot values cleanly
+          hD[23].muse_ms = dahao.muse_probe.ms; hD[23].node_delay_ms = 1502; hD[23].healthy = true;
+          hF[23].muse_ms = fushou.muse_probe.ms; hF[23].node_delay_ms = 918; hF[23].healthy = true;
+          hZ[23].muse_ms = zhixing.muse_probe.ms; hZ[23].node_delay_ms = 1690; hZ[23].healthy = true;
+
+          return {
+            payload: { accounts: { dahao: dahao, fushou: fushou, zhixing: zhixing } },
+            history: { dahao: hD, fushou: hF, zhixing: hZ }
+          };
+        }
+
+        if (scenario === "incident") {
+          var tD2 = now - 6 * min;
+          var tF2 = now - 78 * min; // > 65 min stale!
+          var tZ2 = now - 3 * min;
+
+          var dahao2 = {
+            account: "dahao",
+            checked_at: formatBJFull(tD2),
+            healthy: true,
+            daemon_active: true,
+            mihomo_active: true,
+            daemon_started_at: formatBJFull(now - 46 * hr) + " CST",
+            script_version: "238110b",
+            connection: { connected: true, subscribed: true, last_connected_at: formatBJHMS(tD2 - 19 * sec) },
+            global_now: "PROXY",
+            proxy_now: "🇭🇰 香港家宽-muse专用",
+            nodes: [
+              { name: "🇭🇰 香港家宽-muse专用", alive: true, delay_ms: 1380 },
+              { name: "香港家宽", alive: true, delay_ms: 1520 },
+              { name: "台湾家宽", alive: true, delay_ms: 2980 }
+            ],
+            muse_probe: { ok: true, ms: 1054, status: 200 },
+            daemon_last_proof_age_sec: 31,
+            pending_count: 0,
+            last_decision_ms: 1710,
+            today_decisions: 88,
+            today_avg_decision_ms: 1760,
+            anomalies: [],
+            recent_logs: makeLogs(tD2)
+          };
+
+          var fushou2 = {
+            account: "fushou",
+            checked_at: formatBJFull(tF2),
+            healthy: true,
+            daemon_active: true,
+            mihomo_active: true,
+            daemon_started_at: formatBJFull(now - 29 * hr) + " CST",
+            script_version: null,
+            connection: { connected: true, subscribed: true, last_connected_at: formatBJHMS(tF2 - 42 * sec) },
+            global_now: "PROXY",
+            proxy_now: "🇸🇬 新加坡家宽-直连",
+            nodes: [
+              { name: "🇸🇬 新加坡家宽-直连", alive: true, delay_ms: 2680 },
+              { name: "🇭🇰 香港CN2-备用", alive: false, delay_ms: null }
+            ],
+            muse_probe: { ok: true, ms: 2410, status: 200 },
+            daemon_last_proof_age_sec: 115,
+            pending_count: 0,
+            last_decision_ms: null,
+            today_decisions: 31,
+            today_avg_decision_ms: null,
+            anomalies: [
+              { time: formatBJHMS(tF2 - 15 * min), kind: "stream_reconnect", text: "stream_reconnect EOF" }
+            ],
+            recent_logs: makeLogs(tF2)
+          };
+
+          var zhixing2 = {
+            account: "zhixing",
+            checked_at: formatBJFull(tZ2),
+            healthy: false,
+            daemon_active: true,
+            mihomo_active: false,
+            daemon_started_at: formatBJFull(now - 22 * min) + " CST",
+            script_version: "238110b",
+            connection: { connected: false, subscribed: false, last_connected_at: formatBJHMS(now - 34 * min) },
+            global_now: "DIRECT",
+            proxy_now: "🇯🇵 日本东京家宽-02",
+            nodes: [
+              { name: "🇯🇵 日本东京家宽-02", alive: false, delay_ms: null },
+              { name: "🇯🇵 日本大阪备用", alive: false, delay_ms: null }
+            ],
+            muse_probe: { ok: false, ms: null, status: null },
+            daemon_last_proof_age_sec: 912,
+            pending_count: 4,
+            last_decision_ms: null,
+            today_decisions: 109,
+            today_avg_decision_ms: 2340,
+            anomalies: [
+              { time: formatBJHMS(now - 26 * min), kind: "decide_error", text: "decide_error HTTP 502" },
+              { time: formatBJHMS(now - 24 * min), kind: "connect_retry", text: "connect_retry x7 proxy unreachable" },
+              { time: formatBJHMS(now - 22 * min), kind: "watchdog", text: "restarted mihomo_down" },
+              { time: formatBJHMS(now - 21 * min), kind: "daemon_start", text: "daemon_start" }
+            ],
+            recent_logs: [
+              { time: formatBJHMS(now - 26 * min), source: "守护", text: "decide_error 502" },
+              { time: formatBJHMS(now - 24 * min), source: "守护", text: "connect_retry proxy unreachable" },
+              { time: formatBJHMS(now - 22 * min), source: "巡检", text: "restart_daemon mihomo inactive" },
+              { time: formatBJHMS(now - 21 * min), source: "守护", text: "daemon_start" },
+              { time: formatBJHMS(now - 10 * min), source: "守护", text: "connect_retry timeout" },
+              { time: formatBJHMS(now - 4 * min), source: "巡检", text: "alert_sent proxy_down" }
+            ]
+          };
+
+          var hD2 = makeHistorySeries(tD2, { baseMuse: 1080, baseNode: 1410, amp: 190, phase: 0.3, proxy_now: dahao2.proxy_now, todayMax: 88 });
+          var hF2 = makeHistorySeries(tF2, { baseMuse: 1620, baseNode: 1850, amp: 420, phase: 1.5, gapIndices: [22], warnIndices: [23], proxy_now: fushou2.proxy_now, todayMax: 31 });
+          var hZ2 = makeHistorySeries(tZ2, { baseMuse: 1750, baseNode: 1980, amp: 520, phase: 2.2, probeNullIdx: [21, 22, 23], nodeNullIdx: [22, 23], errIndices: [20, 21, 22, 23], proxy_now: zhixing2.proxy_now, todayMax: 109 });
+          hD2[23].muse_ms = 1054; hD2[23].node_delay_ms = 1380;
+          hF2[23].muse_ms = 2410; hF2[23].node_delay_ms = 2680; hF2[23].stale = true;
+          hZ2[23].healthy = false; hZ2[23].muse_ms = null; hZ2[23].node_delay_ms = null;
+
+          return {
+            payload: { accounts: { dahao: dahao2, fushou: fushou2, zhixing: zhixing2 } },
+            history: { dahao: hD2, fushou: hF2, zhixing: hZ2 }
+          };
+        }
+
+        // Scenario: sparse (unpushed account + empty anomalies)
+        var tD3 = now - 8 * min;
+        var tZ3 = now - 15 * min;
+        var dahao3 = {
+          account: "dahao",
+          checked_at: formatBJFull(tD3),
+          healthy: true,
+          daemon_active: true,
+          mihomo_active: true,
+          daemon_started_at: formatBJFull(now - 10 * hr) + " CST",
+          script_version: "238110b",
+          connection: { connected: true, subscribed: true, last_connected_at: formatBJHMS(tD3 - 20 * sec) },
+          global_now: "PROXY",
+          proxy_now: "🇭🇰 香港家宽-muse专用",
+          nodes: [
+            { name: "🇭🇰 香港家宽-muse专用", alive: true, delay_ms: 1210 },
+            { name: "香港家宽", alive: true, delay_ms: 1345 }
+          ],
+          muse_probe: { ok: true, ms: 990, status: 200 },
+          daemon_last_proof_age_sec: 19,
+          pending_count: 0,
+          last_decision_ms: 1620,
+          today_decisions: 41,
+          today_avg_decision_ms: 1680,
+          anomalies: [],
+          recent_logs: makeLogs(tD3)
+        };
+        var zhixing3 = {
+          account: "zhixing",
+          checked_at: formatBJFull(tZ3),
+          healthy: true,
+          daemon_active: true,
+          mihomo_active: true,
+          daemon_started_at: null,
+          script_version: null,
+          connection: { connected: true, subscribed: true, last_connected_at: null },
+          global_now: "PROXY",
+          proxy_now: "🇹🇼 台湾家宽",
+          nodes: [],
+          muse_probe: { ok: true, ms: 1780, status: 200 },
+          daemon_last_proof_age_sec: 55,
+          pending_count: 0,
+          last_decision_ms: null,
+          today_decisions: 0,
+          today_avg_decision_ms: null,
+          anomalies: [],
+          recent_logs: [{ time: formatBJHMS(tZ3), event: "subscribed_push" }]
+        };
+        var emptyHist = [];
+        for (var k = 23; k >= 0; k--) {
+          emptyHist.push({
+            tsMs: now - k * hr,
+            checked_at: formatBJFull(now - k * hr),
+            missing: true,
+            healthy: null,
+            stale: false,
+            proxy_now: null,
+            node_delay_ms: null,
+            muse_ms: null,
+            muse_status: null,
+            pending_count: null,
+            today_decisions: null,
+            proof_age_sec: null
+          });
+        }
+        var hD3 = makeHistorySeries(tD3, { baseMuse: 1020, baseNode: 1240, amp: 140, phase: 0.7, proxy_now: dahao3.proxy_now, todayMax: 41 });
+        var hZ3 = makeHistorySeries(tZ3, { baseMuse: 1760, baseNode: null, amp: 210, phase: 2.0, gapIndices: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18], nodeNullIdx: [19,20,21,22,23], proxy_now: zhixing3.proxy_now, todayMax: 0 });
+        hD3[23].muse_ms = dahao3.muse_probe.ms; hD3[23].node_delay_ms = 1210;
+        hZ3[23].muse_ms = zhixing3.muse_probe.ms;
+        return {
+          payload: { accounts: { dahao: dahao3, fushou: null, zhixing: zhixing3 } },
+          history: {
+            dahao: hD3,
+            fushou: emptyHist,
+            zhixing: hZ3
+          }
+        };
+      }
+
+      // ---------- Theme Management ----------
+      function detectHostTheme() {
+        return Boolean(getComputedStyle(document.documentElement).getPropertyValue("--background").trim());
+      }
+
+      function applyTheme() {
+        var textEl = document.getElementById("themeToggleText");
+        if (state.themeMode === "auto") {
+          if (detectHostTheme()) {
+            document.body.removeAttribute("data-app-theme");
+          } else {
+            var isDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.body.setAttribute("data-app-theme", isDark ? "dark" : "light");
+          }
+          textEl.textContent = "主题：自动";
+        } else {
+          document.body.setAttribute("data-app-theme", state.themeMode);
+          textEl.textContent = state.themeMode === "dark" ? "主题：深色" : "主题：浅色";
+        }
+      }
+
+      function cycleTheme() {
+        var order = ["auto", "light", "dark"];
+        var idx = order.indexOf(state.themeMode);
+        state.themeMode = order[(idx + 1) % order.length];
+        applyTheme();
+        renderChart();
+      }
+
+      // ---------- Overview & Glance Strip ----------
+      function renderOverview() {
+        var now = Date.now();
+        var accMap = state.payload.accounts;
+        var healthyCount = 0;
+        var errCount = 0;
+        var staleCount = 0;
+        var emptyCount = 0;
+        var latestCheckedMs = null;
+
+        ACCOUNTS_META.forEach(function (meta) {
+          var acc = accMap[meta.key];
+          var st = accountState(acc, now);
+          if (st.kind === "empty") {
+            emptyCount++;
+          } else {
+            if (acc.healthy === true) healthyCount++;
+            else errCount++;
+            if (st.stale) staleCount++;
+            if (st.checkedMs !== null && (latestCheckedMs === null || st.checkedMs > latestCheckedMs)) {
+              latestCheckedMs = st.checkedMs;
+            }
+          }
+        });
+
+        var heroDotClass = errCount > 0 ? "dot-error" : (staleCount > 0 || emptyCount === 3 ? "dot-warning" : "dot-success");
+        var summaryHtml = '<div class="health-hero">' +
+          '<span class="dot dot-lg ' + heroDotClass + '"></span>' +
+          '<span>' + healthyCount + '/3 健康</span>' +
+          '</div>';
+
+        if (errCount > 0) {
+          summaryHtml += '<span class="badge badge-error">' + errCount + ' 账号异常</span>';
+        }
+        if (staleCount > 0) {
+          summaryHtml += '<span class="badge badge-warning">' + staleCount + ' 推送滞后 (&gt;65m)</span>';
+        }
+        if (emptyCount > 0) {
+          summaryHtml += '<span class="badge badge-muted">' + emptyCount + ' 尚未推送</span>';
+        }
+        if (errCount === 0 && staleCount === 0 && emptyCount === 0) {
+          summaryHtml += '<span class="badge badge-success">全员在线且数据时鲜</span>';
+        }
+
+        document.getElementById("overviewSummary").innerHTML = summaryHtml;
+        document.getElementById("overviewMeta").innerHTML =
+          '<span>最新推送：<strong class="mono" style="color:var(--foreground)">' + (latestCheckedMs ? formatBJFull(latestCheckedMs) : "—") + '</strong></span>' +
+          '<span>上次拉取：<span class="mono">' + formatBJHMS(state.lastPulledAt) + '</span></span>';
+
+        // 3-Account Glance Grid
+        var glanceHtml = ACCOUNTS_META.map(function (meta) {
+          var acc = accMap[meta.key];
+          var st = accountState(acc, now);
+          var hist = state.history[meta.key] || [];
+          var stripCells = hist.map(function (slot) {
+            var cls = "slot-gap";
+            if (!slot.missing) {
+              if (slot.healthy === false) cls = "slot-err";
+              else if (slot.stale) cls = "slot-warn";
+              else cls = "slot-ok";
+            }
+            return '<span class="mini-strip-cell ' + cls + '"></span>';
+          }).join("");
+
+          if (!acc) {
+            return '<button class="glance-item" type="button" data-jump="' + meta.key + '">' +
+              '<div class="glance-top">' +
+                '<span class="glance-name"><span class="dot dot-muted"></span>' + escapeHtml(meta.label) + ' <span class="glance-sub mono">' + meta.key + '</span></span>' +
+                '<span class="badge badge-muted">未推送</span>' +
+              '</div>' +
+              '<div class="glance-route">' +
+                '<span class="glance-node text-muted">暂无节点信息</span>' +
+                '<span class="glance-latency mono">—</span>' +
+              '</div>' +
+              '<div class="mini-strip" aria-hidden="true">' + stripCells + '</div>' +
+            '</button>';
+          }
+
+          var probeMs = acc.muse_probe && typeof acc.muse_probe.ms === "number" ? acc.muse_probe.ms : null;
+          var ageTxt = st.ageMs !== null ? formatAgeMinutes(st.ageMs) : "—";
+          return '<button class="glance-item" type="button" data-jump="' + meta.key + '">' +
+            '<div class="glance-top">' +
+              '<span class="glance-name"><span class="dot ' + st.dotClass + '"></span>' + escapeHtml(meta.label) + ' <span class="glance-sub mono">' + meta.key + '</span></span>' +
+              '<span class="badge ' + st.badgeClass + '">' + escapeHtml(st.label) + '</span>' +
+            '</div>' +
+            '<div class="glance-route">' +
+              '<span class="glance-node" title="' + escapeHtml(fmtText(acc.proxy_now)) + '">' + escapeHtml(fmtText(acc.proxy_now)) + '</span>' +
+              '<span class="glance-latency mono">' + (probeMs !== null ? probeMs + "ms" : "—") + " · " + escapeHtml(ageTxt) + '</span>' +
+            '</div>' +
+            '<div class="mini-strip" aria-hidden="true">' + stripCells + '</div>' +
+          '</button>';
+        }).join("");
+
+        var grid = document.getElementById("glanceGrid");
+        grid.innerHTML = glanceHtml;
+        grid.querySelectorAll("[data-jump]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-jump");
+            if (state.activeTab !== "watch") switchTab("watch");
+            var card = document.getElementById("card-" + key);
+            if (card) {
+              card.scrollIntoView({ behavior: "smooth", block: "start" });
+              card.classList.add("flash-focus");
+              setTimeout(function () { card.classList.remove("flash-focus"); }, 1100);
+            }
+          });
+        });
+
+        document.getElementById("watchTabBadge").textContent = healthyCount + "/3";
+      }
+
+      // ---------- Tab 1: Watch & Timeline Cards ----------
+      function delayColorClass(delayMs, alive) {
+        if (alive === false || delayMs === null || delayMs === undefined) return "text-error";
+        if (delayMs < 1300) return "text-success";
+        if (delayMs <= 2500) return "";
+        return "text-warning";
+      }
+
+      function delayBarColor(delayMs) {
+        if (delayMs < 1300) return "var(--success)";
+        if (delayMs <= 2500) return "var(--primary)";
+        return "var(--warning)";
+      }
+
+      function svcBadgeHtml(val) {
+        if (val === true) return '<span class="dot dot-success"></span><span>运行中</span>';
+        if (val === false) return '<span class="dot dot-error"></span><span class="text-error">已停止</span>';
+        return '<span class="dot dot-muted"></span><span class="text-muted">—</span>';
+      }
+
+      function anomalyTagClass(kind) {
+        if (!kind) return "kind-tag";
+        var k = String(kind).toLowerCase();
+        if (k.indexOf("error") !== -1 || k.indexOf("sigterm") !== -1) return "kind-tag kind-err";
+        if (k.indexOf("retry") !== -1 || k.indexOf("reconnect") !== -1 || k.indexOf("watchdog") !== -1) return "kind-tag kind-warn";
+        if (k === "reconnected" || k === "daemon_start") return "kind-tag kind-ok";
+        return "kind-tag";
+      }
+
+      function renderAccounts() {
+        var now = Date.now();
+        var accMap = state.payload.accounts;
+        var container = document.getElementById("accountsGrid");
+
+        container.innerHTML = ACCOUNTS_META.map(function (meta) {
+          var key = meta.key;
+          var acc = accMap[key];
+          var st = accountState(acc, now);
+          var hist = state.history[key] || [];
+
+          if (!acc) {
+            return '<article class="account-card" id="card-' + key + '">' +
+              '<div class="card-header">' +
+                '<div class="card-identity">' +
+                  '<div class="card-title-row">' +
+                    '<h2 class="card-title">' + escapeHtml(meta.label) + '</h2>' +
+                    '<span class="card-slug mono">' + key + '</span>' +
+                    '<span class="ver-pill mono">—</span>' +
+                  '</div>' +
+                  '<div class="card-checked-line mono">推送时间：—</div>' +
+                '</div>' +
+                '<span class="badge badge-muted">未推送</span>' +
+              '</div>' +
+              '<div class="empty-state">' +
+                '<div class="empty-title">暂无该账号的推送记录</div>' +
+                '<p class="empty-desc">中转 R2 中尚未收到 <span class="mono">status-' + key + '.json</span>。脚本每小时上报一次，首次推送后将在此展示守护状态、节点延迟与轨迹。</p>' +
+              '</div>' +
+            '</article>';
+          }
+
+          // Health strip
+          var okSlots = hist.filter(function (s) { return !s.missing && s.healthy === true && !s.stale; }).length;
+          var selectedIdx = state.selectedSlotIndex[key];
+          var stripHtml = hist.map(function (slot, idx) {
+            var cls = "slot-gap";
+            if (!slot.missing) {
+              if (slot.healthy === false) cls = "slot-err";
+              else if (slot.stale) cls = "slot-warn";
+              else cls = "slot-ok";
+            }
+            var selCls = selectedIdx === idx ? " is-selected" : "";
+            return '<button type="button" class="strip-slot ' + cls + selCls + '" data-slot-acc="' + key + '" data-slot-idx="' + idx + '" aria-label="查看 ' + escapeHtml(formatBJHM(slot.tsMs)) + ' 快照"></button>';
+          }).join("");
+
+          var slotReadoutHtml = '<span>点击或悬停格子查看该小时快照</span>';
+          if (selectedIdx !== null && hist[selectedIdx]) {
+            var sl = hist[selectedIdx];
+            if (sl.missing) {
+              slotReadoutHtml = '<span class="mono">' + formatBJHM(sl.tsMs) + '</span><span>该时段未收到推送（缺数据）</span>';
+            } else {
+              var sTxt = sl.healthy === false ? "异常" : (sl.stale ? "推送滞后" : "健康");
+              slotReadoutHtml = '<span class="mono">' + formatBJHM(sl.tsMs) + ' · ' + sTxt + '</span>' +
+                '<span class="mono">Muse ' + fmtMs(sl.muse_ms) + ' / 节点 ' + fmtMs(sl.node_delay_ms) + '</span>';
+            }
+          }
+
+          // Stale warning (> 65m)
+          var staleBannerHtml = "";
+          if (st.stale && st.ageMs !== null) {
+            var mins = Math.floor(st.ageMs / 60000);
+            staleBannerHtml = '<div class="stale-banner">' +
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+              '<span>已超过 <strong>' + mins + ' 分钟</strong>未收到推送（&gt;65m 提醒阈值），以下数据可能已滞后。</span>' +
+            '</div>';
+          }
+
+          // Started at
+          var startedMs = parseTimestampBJ(acc.daemon_started_at);
+          var startedTxt = startedMs ? formatBJFull(startedMs).slice(5, 16) + " · 已跑 " + formatAgeShort((now - startedMs) / 1000) : fmtText(acc.daemon_started_at);
+
+          // Connection
+          var conn = acc.connection || {};
+          var connLabel = conn.connected === true ? '<span class="badge badge-success">已连接</span>' : (conn.connected === false ? '<span class="badge badge-error">未连接</span>' : '<span class="badge badge-muted">—</span>');
+          var subLabel = conn.subscribed === true ? '<span class="badge badge-success">已订阅</span>' : (conn.subscribed === false ? '<span class="badge badge-warning">未订阅</span>' : '<span class="badge badge-muted">—</span>');
+
+          // Global mode
+          var gNow = fmtText(acc.global_now);
+          var gWarn = acc.global_now && acc.global_now !== "PROXY";
+
+          // Frozen heartbeat
+          var proofSec = acc.daemon_last_proof_age_sec;
+          var proofCls = typeof proofSec === "number" && proofSec >= HEARTBEAT_WARN_SEC ? "text-warning" : "";
+
+          // Pending highlight
+          var pendingVal = acc.pending_count;
+          var pendingCls = typeof pendingVal === "number" && pendingVal > 0 ? "text-warning" : "";
+
+          // Muse probe
+          var probe = acc.muse_probe || {};
+          var probeBadge = probe.ok === true
+            ? '<span class="badge badge-success">HTTP ' + fmtNum(probe.status) + '</span>'
+            : (probe.ok === false ? '<span class="badge badge-error">探针失败' + (probe.status ? " " + probe.status : "") + '</span>' : '<span class="badge badge-muted">—</span>');
+
+          // Dynamic nodes
+          var nodes = Array.isArray(acc.nodes) ? acc.nodes : [];
+          var maxDelay = 0;
+          nodes.forEach(function (n) {
+            if (n && n.alive && typeof n.delay_ms === "number" && n.delay_ms > maxDelay) maxDelay = n.delay_ms;
+          });
+          var nodesHtml = nodes.length === 0
+            ? '<div class="kv-sub">暂无可用节点列表数据</div>'
+            : '<div class="node-list">' + nodes.map(function (n) {
+                var isCur = Boolean(acc.proxy_now && n.name === acc.proxy_now);
+                var aliveDot = n.alive ? "dot-success" : "dot-error";
+                var pct = (n.alive && typeof n.delay_ms === "number" && maxDelay > 0)
+                  ? Math.max(8, Math.min(100, Math.round((n.delay_ms / maxDelay) * 100)))
+                  : 0;
+                var dText = n.alive ? fmtMs(n.delay_ms) : "离线";
+                var dClass = delayColorClass(n.delay_ms, n.alive);
+                return '<div class="node-row' + (isCur ? " is-active" : "") + '">' +
+                  '<div class="node-left">' +
+                    '<span class="dot ' + aliveDot + '"></span>' +
+                    '<span class="node-name" title="' + escapeHtml(fmtText(n.name)) + '">' + escapeHtml(fmtText(n.name)) + '</span>' +
+                    (isCur ? '<span class="badge badge-primary" style="padding:1px 6px;">当前</span>' : '') +
+                  '</div>' +
+                  '<div class="node-right">' +
+                    '<div class="delay-bar-track" aria-hidden="true"><div class="delay-bar-fill" style="width:' + pct + '%;background:' + (n.alive && typeof n.delay_ms === "number" ? delayBarColor(n.delay_ms) : "var(--error)") + ';"></div></div>' +
+                    '<span class="delay-val mono ' + dClass + '">' + escapeHtml(dText) + '</span>' +
+                  '</div>' +
+                '</div>';
+              }).join("") + '</div>';
+
+          // Anomalies & Recent Logs
+          var anomalies = Array.isArray(acc.anomalies) ? acc.anomalies : [];
+          var logs = Array.isArray(acc.recent_logs) ? acc.recent_logs : [];
+          var subTab = state.cardSubTab[key] || "anomalies";
+
+          var timelineHtml = "";
+          if (subTab === "anomalies") {
+            if (anomalies.length === 0) {
+              timelineHtml = '<div class="kv-sub" style="padding: 4px 0;">近期无异常重连或守护重启事件</div>';
+            } else {
+              timelineHtml = '<div class="timeline-list">' + anomalies.slice().reverse().map(function (item) {
+                var kind = item.kind || item.event || "event";
+                var detail = item.text || [item.event, item.detail].filter(Boolean).join(" ") || "—";
+                return '<div class="timeline-item">' +
+                  '<span class="timeline-time mono">' + escapeHtml(fmtText(item.time)) + '</span>' +
+                  '<div class="timeline-body">' +
+                    '<span class="' + anomalyTagClass(kind) + ' mono">' + escapeHtml(kind) + '</span>' +
+                    '<span class="mono">' + escapeHtml(detail) + '</span>' +
+                  '</div>' +
+                '</div>';
+              }).join("") + '</div>';
+            }
+          } else {
+            if (logs.length === 0) {
+              timelineHtml = '<div class="kv-sub" style="padding: 4px 0;">暂无最近日志</div>';
+            } else {
+              var revLogs = logs.slice().reverse();
+              var expanded = Boolean(state.logsExpanded[key]);
+              var visibleLogs = expanded ? revLogs : revLogs.slice(0, 6);
+              timelineHtml = '<div class="timeline-list">' + visibleLogs.map(function (item) {
+                var src = item.source ? '<span class="kind-tag">' + escapeHtml(item.source) + '</span>' : '';
+                var txt = item.text || item.event || "—";
+                return '<div class="timeline-item">' +
+                  '<span class="timeline-time mono">' + escapeHtml(fmtText(item.time)) + '</span>' +
+                  '<div class="timeline-body">' + src + '<span class="mono">' + escapeHtml(txt) + '</span></div>' +
+                '</div>';
+              }).join("") + '</div>';
+              if (revLogs.length > 6) {
+                timelineHtml += '<button type="button" class="expand-btn" data-toggle-logs="' + key + '">' +
+                  (expanded ? "收起日志（仅看最新 6 条）" : "展开全部 " + revLogs.length + " 条日志") +
+                '</button>';
+              }
+            }
+          }
+
+          return '<article class="account-card" id="card-' + key + '">' +
+            '<div class="card-header">' +
+              '<div class="card-identity">' +
+                '<div class="card-title-row">' +
+                  '<h2 class="card-title">' + escapeHtml(meta.label) + '</h2>' +
+                  '<span class="card-slug mono">' + key + '</span>' +
+                  '<span class="ver-pill mono" title="push-status 脚本/仓库版本">' + escapeHtml(fmtText(acc.script_version)) + '</span>' +
+                '</div>' +
+                '<div class="card-checked-line mono">推送：' + (st.checkedMs ? formatBJFull(st.checkedMs) : fmtText(acc.checked_at)) + '（' + (st.ageMs !== null ? formatAgeMinutes(st.ageMs) : "—") + '）</div>' +
+              '</div>' +
+              '<span class="badge ' + st.badgeClass + '"><span class="dot ' + st.dotClass + '"></span>' + escapeHtml(st.label) + '</span>' +
+            '</div>' +
+
+            staleBannerHtml +
+
+            '<div class="card-section">' +
+              '<div class="section-head">' +
+                '<span class="section-title">近 24 次推送健康带</span>' +
+                '<span class="mono">' + okSlots + '/24 正常</span>' +
+              '</div>' +
+              '<div class="health-strip" role="group" aria-label="' + escapeHtml(meta.label) + ' 近24次推送健康格子">' + stripHtml + '</div>' +
+              '<div class="strip-readout" id="strip-readout-' + key + '">' + slotReadoutHtml + '</div>' +
+            '</div>' +
+
+            '<div class="card-section">' +
+              '<div class="kv-grid">' +
+                '<div class="kv-item">' +
+                  '<div class="kv-label">审批守护 (auto-approve)</div>' +
+                  '<div class="kv-value">' + svcBadgeHtml(acc.daemon_active) + '</div>' +
+                  '<div class="kv-sub mono">启动: ' + escapeHtml(startedTxt) + '</div>' +
+                '</div>' +
+                '<div class="kv-item">' +
+                  '<div class="kv-label">代理内核 (mihomo)</div>' +
+                  '<div class="kv-value">' + svcBadgeHtml(acc.mihomo_active) + '</div>' +
+                  '<div class="kv-sub">全局模式: <span class="mono' + (gWarn ? ' text-warning' : '') + '">' + escapeHtml(gNow) + '</span></div>' +
+                '</div>' +
+                '<div class="kv-item">' +
+                  '<div class="kv-label">连接与推送订阅</div>' +
+                  '<div class="kv-value">' + connLabel + subLabel + '</div>' +
+                  '<div class="kv-sub mono">上次连接: ' + escapeHtml(fmtText(conn.last_connected_at)) + '</div>' +
+                '</div>' +
+                '<div class="kv-item">' +
+                  '<div class="kv-label">推送冻结心跳</div>' +
+                  '<div class="kv-value mono ' + proofCls + '">' + escapeHtml(formatAgeShort(proofSec)) + ' <span style="font-size:12px;font-weight:400;color:var(--muted-foreground)">(推送时)</span></div>' +
+                  '<div class="kv-sub">健康阈值 &lt; 12m</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="kpi-grid">' +
+              '<div class="kpi-cell">' +
+                '<div class="kv-label">待审批</div>' +
+                '<div class="kpi-num mono ' + pendingCls + '">' + fmtNum(pendingVal) + '</div>' +
+              '</div>' +
+              '<div class="kpi-cell">' +
+                '<div class="kv-label">最近决策耗时</div>' +
+                '<div class="kpi-num mono">' + fmtMs(acc.last_decision_ms) + '</div>' +
+              '</div>' +
+              '<div class="kpi-cell">' +
+                '<div class="kv-label">今日决策数</div>' +
+                '<div class="kpi-num mono">' + fmtNum(acc.today_decisions) + '</div>' +
+              '</div>' +
+              '<div class="kpi-cell">' +
+                '<div class="kv-label">今日均值耗时</div>' +
+                '<div class="kpi-num mono">' + fmtMs(acc.today_avg_decision_ms) + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card-section">' +
+              '<div class="section-head">' +
+                '<span class="section-title">出口路由与动态节点</span>' +
+                '<span class="mono">' + nodes.length + ' 个节点</span>' +
+              '</div>' +
+              '<div class="route-highlight">' +
+                '<div class="route-exit">' +
+                  '<span class="badge badge-muted" style="flex-shrink:0;">当前出口</span>' +
+                  '<span class="route-exit-name" title="' + escapeHtml(fmtText(acc.proxy_now)) + '">' + escapeHtml(fmtText(acc.proxy_now)) + '</span>' +
+                '</div>' +
+                '<div class="probe-chip">' +
+                  probeBadge +
+                  '<span class="mono" style="font-weight:600;">' + fmtMs(probe.ms) + '</span>' +
+                '</div>' +
+              '</div>' +
+              nodesHtml +
+            '</div>' +
+
+            '<div class="card-section">' +
+              '<div class="subtabs">' +
+                '<button type="button" class="subtab-btn' + (subTab === "anomalies" ? " is-active" : "") + '" data-subtab-acc="' + key + '" data-subtab="anomalies">异常/恢复 (' + anomalies.length + ')</button>' +
+                '<button type="button" class="subtab-btn' + (subTab === "logs" ? " is-active" : "") + '" data-subtab-acc="' + key + '" data-subtab="logs">最近日志 (' + logs.length + ')</button>' +
+              '</div>' +
+              timelineHtml +
+            '</div>' +
+          '</article>';
+        }).join("");
+
+        // Wire card interactions
+        container.querySelectorAll("[data-slot-acc]").forEach(function (btn) {
+          var key = btn.getAttribute("data-slot-acc");
+          var idx = parseInt(btn.getAttribute("data-slot-idx"), 10);
+          btn.addEventListener("click", function () {
+            state.selectedSlotIndex[key] = state.selectedSlotIndex[key] === idx ? null : idx;
+            renderAccounts();
+          });
+          btn.addEventListener("mouseenter", function () {
+            var sl = (state.history[key] || [])[idx];
+            var rEl = document.getElementById("strip-readout-" + key);
+            if (!sl || !rEl) return;
+            if (sl.missing) {
+              rEl.innerHTML = '<span class="mono">' + formatBJHM(sl.tsMs) + '</span><span>该时段未收到推送（缺数据）</span>';
+            } else {
+              var sTxt = sl.healthy === false ? "异常" : (sl.stale ? "推送滞后" : "健康");
+              rEl.innerHTML = '<span class="mono">' + formatBJHM(sl.tsMs) + ' · ' + sTxt + '</span>' +
+                '<span class="mono">Muse ' + fmtMs(sl.muse_ms) + ' / 节点 ' + fmtMs(sl.node_delay_ms) + '</span>';
+            }
+          });
+        });
+
+        container.querySelectorAll("[data-subtab-acc]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-subtab-acc");
+            state.cardSubTab[key] = btn.getAttribute("data-subtab");
+            renderAccounts();
+          });
+        });
+
+        container.querySelectorAll("[data-toggle-logs]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-toggle-logs");
+            state.logsExpanded[key] = !state.logsExpanded[key];
+            renderAccounts();
+          });
+        });
+      }
+
+      // ---------- Tab 2: Chart (Strict gap-breaking SVG) ----------
+      function getChartSeries() {
+        if (state.chartMode === "single") {
+          var key = state.singleChartAccount;
+          var hist = state.history[key] || [];
+          var labelBase = ACCOUNTS_META.filter(function (m) { return m.key === key; })[0].label;
+          return [
+            {
+              id: "single_muse",
+              label: labelBase + " · Muse 探针",
+              color: "var(--chart-1)",
+              points: hist.map(function (h) { return h.missing ? null : h.muse_ms; }),
+              slots: hist
+            },
+            {
+              id: "single_node",
+              label: labelBase + " · 当前节点延迟",
+              color: "var(--chart-2)",
+              points: hist.map(function (h) { return h.missing ? null : h.node_delay_ms; }),
+              slots: hist
+            }
+          ];
+        }
+
+        var useNode = state.chartMode === "node";
+        return ACCOUNTS_META.map(function (meta) {
+          var hist = state.history[meta.key] || [];
+          return {
+            id: meta.key,
+            label: meta.label + (useNode ? " · 节点延迟" : " · Muse 探针"),
+            color: "var(" + meta.colorVar + ")",
+            points: hist.map(function (h) {
+              if (h.missing) return null;
+              return useNode ? h.node_delay_ms : h.muse_ms;
+            }),
+            slots: hist
+          };
+        });
+      }
+
+      function renderChart() {
+        var seriesList = getChartSeries();
+        var visibleSeries = seriesList.filter(function (s) { return !state.hiddenSeries[s.id]; });
+
+        // Legend
+        var legendHtml = seriesList.map(function (s) {
+          var hidden = Boolean(state.hiddenSeries[s.id]);
+          var validVals = s.points.filter(function (v) { return typeof v === "number" && Number.isFinite(v); });
+          var latestVal = validVals.length ? validVals[validVals.length - 1] : null;
+          return '<button type="button" class="legend-item' + (hidden ? " is-hidden" : "") + '" data-series-id="' + s.id + '">' +
+            '<span class="legend-swatch" style="background:' + s.color + '"></span>' +
+            '<span>' + escapeHtml(s.label) + '</span>' +
+            '<span class="mono text-muted">' + fmtMs(latestVal) + '</span>' +
+          '</button>';
+        }).join("");
+        var legendEl = document.getElementById("chartLegend");
+        legendEl.innerHTML = legendHtml;
+        legendEl.querySelectorAll("[data-series-id]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-series-id");
+            state.hiddenSeries[id] = !state.hiddenSeries[id];
+            renderChart();
+          });
+        });
+
+        var count = 24;
+        var baseSlots = (seriesList[0] && seriesList[0].slots) || [];
+        var inspectIdx = state.chartHoverIdx !== null ? state.chartHoverIdx : count - 1;
+        inspectIdx = Math.max(0, Math.min(count - 1, inspectIdx));
+
+        // Inspect Bar
+        var slotTime = baseSlots[inspectIdx] ? formatBJHM(baseSlots[inspectIdx].tsMs) + " CST" : "—";
+        var inspectValsHtml = seriesList.map(function (s) {
+          if (state.hiddenSeries[s.id]) return "";
+          var v = s.points[inspectIdx];
+          var txt = typeof v === "number" && Number.isFinite(v) ? fmtMs(v) : "缺数据 (断线)";
+          return '<span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + s.color + ';margin-right:5px;"></span>' +
+            escapeHtml(s.label.split(" · ")[0]) + ': <strong class="mono">' + txt + '</strong></span>';
+        }).join("");
+        document.getElementById("chartInspectBar").innerHTML =
+          '<span class="mono" style="font-weight:600;">时段 ' + escapeHtml(slotTime) + '</span>' +
+          '<div class="inspect-values">' + (inspectValsHtml || '<span class="text-muted">未选中任何折线</span>') + '</div>';
+
+        // Compute Y scale across visible points
+        var allNums = [];
+        visibleSeries.forEach(function (s) {
+          s.points.forEach(function (v) {
+            if (typeof v === "number" && Number.isFinite(v)) allNums.push(v);
+          });
+        });
+
+        var wrap = document.getElementById("chartWrap");
+        if (allNums.length === 0) {
+          wrap.innerHTML = '<div class="empty-state" style="margin: 8px 0;">所选账号/指标在近 24 次时段均无有效延迟数据（不进行插值补全）。</div>';
+          return;
+        }
+
+        var rawMax = Math.max.apply(null, allNums);
+        var step = rawMax <= 1200 ? 300 : (rawMax <= 2500 ? 500 : 1000);
+        var yMax = Math.max(step * 2, Math.ceil((rawMax * 1.12) / step) * step);
+        var ticks = 4;
+
+        // Responsive SVG coordinate box
+        var isNarrow = wrap.clientWidth > 0 && wrap.clientWidth < 520;
+        var W = isNarrow ? 340 : 760;
+        var H = isNarrow ? 210 : 250;
+        var padL = 48;
+        var padR = 14;
+        var padT = 14;
+        var padB = 30;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+
+        function xAt(i) {
+          return padL + (i / (count - 1)) * plotW;
+        }
+
+        function yAt(v) {
+          return padT + plotH - (v / yMax) * plotH;
+        }
+
+        var svgParts = [];
+        svgParts.push('<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="近 24 次推送延迟趋势图">');
+
+        // Y-axis gridlines & labels (>= 12px)
+        for (var t = 0; t <= ticks; t++) {
+          var val = Math.round((yMax / ticks) * t);
+          var yy = yAt(val);
+          svgParts.push('<line x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yy.toFixed(1) + '" stroke="var(--border)" stroke-dasharray="' + (t === 0 ? "none" : "3 3") + '" />');
+          svgParts.push('<text x="' + (padL - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" class="mono">' + val + '</text>');
+        }
+
+        // X-axis ticks (Beijing time HH:MM)
+        var xInterval = isNarrow ? 6 : 4;
+        for (var xi = 0; xi < count; xi++) {
+          if (xi % xInterval === 0 || xi === count - 1) {
+            var xx = xAt(xi);
+            var lbl = baseSlots[xi] ? formatBJHM(baseSlots[xi].tsMs) : "";
+            var anchor = xi === 0 ? "start" : (xi === count - 1 ? "end" : "middle");
+            svgParts.push('<text x="' + xx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '" class="mono">' + escapeHtml(lbl) + '</text>');
+          }
+        }
+
+        // Active crosshair guide
+        var hx = xAt(inspectIdx);
+        svgParts.push('<line x1="' + hx.toFixed(1) + '" y1="' + padT + '" x2="' + hx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--muted-foreground)" stroke-opacity="0.45" stroke-dasharray="3 3" />');
+
+        // Plot each series with STRICT break-on-null (never bridge across missing data!)
+        visibleSeries.forEach(function (s) {
+          var segments = [];
+          var current = [];
+          var singleDots = [];
+          var gapTicks = [];
+
+          for (var i = 0; i < count; i++) {
+            var v = s.points[i];
+            if (typeof v === "number" && Number.isFinite(v)) {
+              current.push({ i: i, x: xAt(i), y: yAt(v), v: v });
+            } else {
+              if (current.length === 1) singleDots.push(current[0]);
+              if (current.length >= 2) segments.push(current);
+              current = [];
+              gapTicks.push(i);
+            }
+          }
+          if (current.length === 1) singleDots.push(current[0]);
+          if (current.length >= 2) segments.push(current);
+
+          segments.forEach(function (seg) {
+            var d = seg.map(function (pt, idx) {
+              return (idx === 0 ? "M" : "L") + pt.x.toFixed(1) + " " + pt.y.toFixed(1);
+            }).join(" ");
+            svgParts.push('<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />');
+          });
+
+          // Show subtle baseline notch on gaps so missing pushes are visibly distinguished
+          gapTicks.forEach(function (gi) {
+            var gx = xAt(gi);
+            svgParts.push('<circle cx="' + gx.toFixed(1) + '" cy="' + (padT + plotH) + '" r="2.3" fill="var(--card)" stroke="' + s.color + '" stroke-width="1.2" stroke-opacity="0.55" />');
+          });
+
+          // Isolated single points must remain clearly visible
+          singleDots.forEach(function (pt) {
+            svgParts.push('<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="3.8" fill="var(--card)" stroke="' + s.color + '" stroke-width="2.2" />');
+          });
+
+          // Highlight point at inspected column
+          var hv = s.points[inspectIdx];
+          if (typeof hv === "number" && Number.isFinite(hv)) {
+            svgParts.push('<circle cx="' + hx.toFixed(1) + '" cy="' + yAt(hv).toFixed(1) + '" r="4.5" fill="' + s.color + '" stroke="var(--card)" stroke-width="2" />');
+          }
+        });
+
+        // Transparent interactive hover/touch hit columns
+        var colW = plotW / (count - 1);
+        for (var hi = 0; hi < count; hi++) {
+          var rx = Math.max(padL - colW / 2, xAt(hi) - colW / 2);
+          svgParts.push('<rect x="' + rx.toFixed(1) + '" y="' + padT + '" width="' + colW.toFixed(1) + '" height="' + plotH + '" fill="transparent" data-chart-idx="' + hi + '" style="cursor:crosshair;" />');
+        }
+
+        svgParts.push("</svg>");
+        wrap.innerHTML = svgParts.join("");
+
+        // Pointer / touch inspection
+        var svgEl = wrap.querySelector("svg");
+        if (svgEl) {
+          function pickIdxFromClientX(clientX) {
+            var rect = svgEl.getBoundingClientRect();
+            var relX = ((clientX - rect.left) / rect.width) * W;
+            var ratio = Math.max(0, Math.min(1, (relX - padL) / plotW));
+            return Math.round(ratio * (count - 1));
+          }
+          svgEl.addEventListener("mousemove", function (e) {
+            var idx = pickIdxFromClientX(e.clientX);
+            if (idx !== state.chartHoverIdx) {
+              state.chartHoverIdx = idx;
+              renderChart();
+            }
+          });
+          svgEl.addEventListener("touchstart", function (e) {
+            if (e.touches && e.touches[0]) {
+              state.chartHoverIdx = pickIdxFromClientX(e.touches[0].clientX);
+              renderChart();
+            }
+          }, { passive: true });
+          svgEl.addEventListener("touchmove", function (e) {
+            if (e.touches && e.touches[0]) {
+              var idx = pickIdxFromClientX(e.touches[0].clientX);
+              if (idx !== state.chartHoverIdx) {
+                state.chartHoverIdx = idx;
+                renderChart();
+              }
+            }
+          }, { passive: true });
+        }
+      }
+
+      // ---------- Tab 2: Recent 24 Historical Check Records ----------
+      function renderHistoryList() {
+        var container = document.getElementById("historyContent");
+        var filter = state.historyFilter;
+
+        if (filter === "all") {
+          var refSlots = state.history.dahao || [];
+          // Desktop table (3-account snapshot per row, newest first)
+          var tableRows = "";
+          var mobileRows = "";
+
+          for (var i = 23; i >= 0; i--) {
+            var tsRef = null;
+            ACCOUNTS_META.forEach(function (m) {
+              var s = (state.history[m.key] || [])[i];
+              if (s && s.tsMs && !tsRef) tsRef = s.tsMs;
+            });
+            var timeStr = tsRef ? formatBJFull(tsRef).slice(5, 16) : "—";
+
+            var cellsDesktop = ACCOUNTS_META.map(function (m) {
+              var s = (state.history[m.key] || [])[i];
+              if (!s || s.missing) {
+                return '<td><span class="badge badge-muted">未推送 / 缺</span></td>';
+              }
+              var cls = s.healthy === false ? "badge-error" : (s.stale ? "badge-warning" : "badge-success");
+              var txt = s.healthy === false ? "异常" : (s.stale ? "滞后" : "健康");
+              return '<td>' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                  '<span class="badge ' + cls + '">' + txt + '</span>' +
+                  '<span class="mono" style="font-size:12px;">' + fmtMs(s.muse_ms) + '</span>' +
+                '</div>' +
+                '<div class="kv-sub" style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + escapeHtml(fmtText(s.proxy_now)) + '">' +
+                  escapeHtml(fmtText(s.proxy_now)) + ' · 节点 ' + fmtMs(s.node_delay_ms) +
+                '</div>' +
+              '</td>';
+            }).join("");
+
+            tableRows += '<tr>' +
+              '<td class="mono" style="white-space:nowrap;font-weight:600;">' + escapeHtml(timeStr) + '</td>' +
+              cellsDesktop +
+            '</tr>';
+
+            var cellsMobile = ACCOUNTS_META.map(function (m) {
+              var s = (state.history[m.key] || [])[i];
+              if (!s || s.missing) {
+                return '<div class="h-acc-cell">' +
+                  '<div class="h-acc-title"><span>' + escapeHtml(m.label) + '</span><span class="dot dot-muted"></span></div>' +
+                  '<div class="h-acc-meta mono">缺数据 —</div>' +
+                '</div>';
+              }
+              var dCls = s.healthy === false ? "dot-error" : (s.stale ? "dot-warning" : "dot-success");
+              return '<div class="h-acc-cell">' +
+                '<div class="h-acc-title"><span>' + escapeHtml(m.label) + '</span><span class="dot ' + dCls + '"></span></div>' +
+                '<div class="h-acc-meta mono">' + fmtMs(s.muse_ms) + '</div>' +
+              '</div>';
+            }).join("");
+
+            mobileRows += '<div class="h-mobile-row">' +
+              '<div class="h-mobile-top">' +
+                '<span class="mono" style="font-weight:600;font-size:13px;">' + escapeHtml(timeStr) + ' CST</span>' +
+                '<span class="kv-sub mono" style="margin:0;">#' + (24 - i) + '</span>' +
+              '</div>' +
+              '<div class="h-mobile-grid">' + cellsMobile + '</div>' +
+            '</div>';
+          }
+
+          container.innerHTML =
+            '<div class="history-table-wrap"><table class="history-table">' +
+              '<thead><tr><th>推送时段 (CST)</th><th>大号 (dahao)</th><th>副手 (fushou)</th><th>执行号 (zhixing)</th></tr></thead>' +
+              '<tbody>' + tableRows + '</tbody>' +
+            '</table></div>' +
+            '<div class="history-list-mobile">' + mobileRows + '</div>';
+          return;
+        }
+
+        // Single-account 24 records
+        var list = (state.history[filter] || []).slice().reverse();
+        var hasAnyReal = list.some(function (s) { return !s.missing; });
+        if (!hasAnyReal) {
+          container.innerHTML = '<div class="empty-state" style="margin:16px;"><div class="empty-title">该账号暂无历史推送记录</div><p class="empty-desc">近 24 个周期内尚未在中转收到任何推送。</p></div>';
+          return;
+        }
+
+        var rowsD = list.map(function (s) {
+          var tStr = formatBJFull(s.tsMs).slice(5, 16);
+          if (s.missing) {
+            return '<tr>' +
+              '<td class="mono">' + escapeHtml(tStr) + '</td>' +
+              '<td><span class="badge badge-muted">未推送</span></td>' +
+              '<td class="text-muted">—</td><td class="mono text-muted">—</td><td class="mono text-muted">—</td><td class="mono text-muted">—</td><td class="mono text-muted">—</td>' +
+            '</tr>';
+          }
+          var cls = s.healthy === false ? "badge-error" : (s.stale ? "badge-warning" : "badge-success");
+          var txt = s.healthy === false ? "异常" : (s.stale ? "滞后" : "健康");
+          return '<tr>' +
+            '<td class="mono" style="white-space:nowrap;">' + escapeHtml(tStr) + '</td>' +
+            '<td><span class="badge ' + cls + '">' + txt + '</span></td>' +
+            '<td>' + escapeHtml(fmtText(s.proxy_now)) + '</td>' +
+            '<td class="mono">' + fmtMs(s.node_delay_ms) + '</td>' +
+            '<td class="mono">' + fmtMs(s.muse_ms) + '</td>' +
+            '<td class="mono">' + fmtNum(s.pending_count) + ' / ' + fmtNum(s.today_decisions) + '</td>' +
+            '<td class="mono">' + escapeHtml(formatAgeShort(s.proof_age_sec)) + '</td>' +
+          '</tr>';
+        }).join("");
+
+        var rowsM = list.map(function (s) {
+          var tStr = formatBJFull(s.tsMs).slice(5, 16);
+          if (s.missing) {
+            return '<div class="h-mobile-row">' +
+              '<div class="h-mobile-top"><span class="mono" style="font-weight:600;">' + escapeHtml(tStr) + ' CST</span><span class="badge badge-muted">未推送</span></div>' +
+              '<div class="kv-sub" style="margin:0;">该时段无推送快照</div>' +
+            '</div>';
+          }
+          var cls = s.healthy === false ? "badge-error" : (s.stale ? "badge-warning" : "badge-success");
+          var txt = s.healthy === false ? "异常" : (s.stale ? "滞后" : "健康");
+          return '<div class="h-mobile-row">' +
+            '<div class="h-mobile-top">' +
+              '<span class="mono" style="font-weight:600;">' + escapeHtml(tStr) + ' CST</span>' +
+              '<span class="badge ' + cls + '">' + txt + '</span>' +
+            '</div>' +
+            '<div class="single-meta-grid">' +
+              '<div>出口：<span style="color:var(--foreground)">' + escapeHtml(fmtText(s.proxy_now)) + '</span></div>' +
+              '<div class="mono">Muse：' + fmtMs(s.muse_ms) + '</div>' +
+              '<div class="mono">节点：' + fmtMs(s.node_delay_ms) + '</div>' +
+              '<div class="mono">心跳：' + escapeHtml(formatAgeShort(s.proof_age_sec)) + ' · 待批 ' + fmtNum(s.pending_count) + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        container.innerHTML =
+          '<div class="history-table-wrap"><table class="history-table">' +
+            '<thead><tr><th>推送时段 (CST)</th><th>状态</th><th>当前出口节点</th><th>节点延迟</th><th>Muse 探针</th><th>待批 / 今日决策</th><th>冻结心跳</th></tr></thead>' +
+            '<tbody>' + rowsD + '</tbody>' +
+          '</table></div>' +
+          '<div class="history-list-mobile">' + rowsM + '</div>';
+      }
+
+      function renderMetaLabels() {
+        var scMap = { normal: "常规运行", incident: "异常与滞后", sparse: "含未推送" };
+        document.getElementById("scenarioBtnText").textContent = state.usingRelay
+          ? "数据源：实时中转"
+          : "场景：" + (scMap[state.scenario] || "常规运行");
+        document.getElementById("dataModeLabel").textContent = state.usingRelay
+          ? "Cloudflare 中转实时快照"
+          : "示例快照 · " + (scMap[state.scenario] || "常规运行");
+        document.getElementById("relaySourceBadge").textContent = state.usingRelay ? "实时中转 GET" : "示例 JSON 演示";
+        document.getElementById("relaySourceBadge").className = "badge " + (state.usingRelay ? "badge-primary" : "badge-muted");
+        document.getElementById("lastPullReadout").textContent = "最近拉取时间：" + formatBJFull(state.lastPulledAt) + " CST";
+      }
+
+      function renderAll() {
+        renderMetaLabels();
+        renderOverview();
+        renderAccounts();
+        renderChart();
+        renderHistoryList();
+      }
+
+      // ---------- Actions & Tab Switching ----------
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        var isWatch = tabName === "watch";
+        document.getElementById("tabBtnWatch").setAttribute("aria-selected", String(isWatch));
+        document.getElementById("tabBtnHistory").setAttribute("aria-selected", String(!isWatch));
+        document.getElementById("panelWatch").hidden = !isWatch;
+        document.getElementById("panelHistory").hidden = isWatch;
+        if (!isWatch) renderChart();
+      }
+
+      function loadDemoScenario(scenario) {
+        state.usingRelay = false;
+        state.scenario = scenario;
+        var built = buildDemoData(scenario);
+        state.payload = normalizeRelayPayload(built.payload);
+        state.history = built.history;
+        state.lastPulledAt = Date.now();
+        state.selectedSlotIndex = { dahao: null, fushou: null, zhixing: null };
+        state.chartHoverIdx = null;
+        document.querySelectorAll("[data-scenario]").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-scenario") === scenario);
+        });
+        var errBox = document.getElementById("relayErrorMsg");
+        errBox.hidden = true;
+        renderAll();
+      }
+
+      function pullLatestSnapshot() {
+        if (state.pulling) return;
+        state.pulling = true;
+        var btn = document.getElementById("pullLatestBtn");
+        var icon = document.getElementById("pullBtnIcon");
+        var errBox = document.getElementById("relayErrorMsg");
+        btn.disabled = true;
+        icon.classList.add("spin");
+        errBox.hidden = true;
+
+        if (state.usingRelay && state.relayUrl) {
+          fetch(state.relayUrl, { cache: "no-store" })
+            .then(function (resp) {
+              if (!resp.ok) throw new Error("HTTP " + resp.status);
+              return resp.json();
+            })
+            .then(function (json) {
+              var norm = normalizeRelayPayload(json);
+              state.payload = norm;
+              state.lastPulledAt = Date.now();
+              // Append snapshot into live session history ring
+              ACCOUNTS_META.forEach(function (m) {
+                var acc = norm.accounts[m.key];
+                var arr = state.history[m.key] || [];
+                var tsMs = acc ? (parseTimestampBJ(acc.checked_at) || Date.now()) : Date.now();
+                var st = accountState(acc, Date.now());
+                var entry = acc ? {
+                  tsMs: tsMs,
+                  checked_at: formatBJFull(tsMs),
+                  missing: false,
+                  healthy: acc.healthy,
+                  stale: st.stale,
+                  proxy_now: acc.proxy_now || null,
+                  node_delay_ms: activeNodeDelay(acc),
+                  muse_ms: acc.muse_probe && typeof acc.muse_probe.ms === "number" ? acc.muse_probe.ms : null,
+                  muse_status: acc.muse_probe ? acc.muse_probe.status : null,
+                  pending_count: acc.pending_count,
+                  today_decisions: acc.today_decisions,
+                  proof_age_sec: acc.daemon_last_proof_age_sec
+                } : {
+                  tsMs: tsMs, checked_at: formatBJFull(tsMs), missing: true,
+                  healthy: null, stale: false, proxy_now: null, node_delay_ms: null,
+                  muse_ms: null, muse_status: null, pending_count: null, today_decisions: null, proof_age_sec: null
+                };
+                if (arr.length >= 24) arr = arr.slice(1);
+                arr.push(entry);
+                state.history[m.key] = arr;
+              });
+              renderAll();
+            })
+            .catch(function (err) {
+              errBox.textContent = "拉取中转失败：" + (err && err.message ? err.message : "网络或跨域受限");
+              errBox.hidden = false;
+            })
+            .finally(function () {
+              state.pulling = false;
+              btn.disabled = false;
+              icon.classList.remove("spin");
+            });
+          return;
+        }
+
+        // Demo pull simulation (re-reads fresh relative snapshot)
+        setTimeout(function () {
+          loadDemoScenario(state.scenario);
+          state.pulling = false;
+          btn.disabled = false;
+          icon.classList.remove("spin");
+        }, 320);
+      }
+
+      // ---------- Wire Events & Boot ----------
+      document.getElementById("tabBtnWatch").addEventListener("click", function () { switchTab("watch"); });
+      document.getElementById("tabBtnHistory").addEventListener("click", function () { switchTab("history"); });
+      document.getElementById("themeToggleBtn").addEventListener("click", cycleTheme);
+      document.getElementById("pullLatestBtn").addEventListener("click", pullLatestSnapshot);
+
+      document.getElementById("scenarioQuickBtn").addEventListener("click", function () {
+        if (state.usingRelay) {
+          switchTab("history");
+          document.getElementById("sourceDrawer").hidden = false;
+          return;
+        }
+        var order = ["normal", "incident", "sparse"];
+        var next = order[(order.indexOf(state.scenario) + 1) % order.length];
+        loadDemoScenario(next);
+      });
+
+      document.getElementById("toggleSourceDrawerBtn").addEventListener("click", function () {
+        var d = document.getElementById("sourceDrawer");
+        d.hidden = !d.hidden;
+      });
+
+      document.getElementById("presetRow").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-scenario]");
+        if (!btn) return;
+        loadDemoScenario(btn.getAttribute("data-scenario"));
+      });
+
+      document.getElementById("relayForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var url = document.getElementById("relayUrlInput").value.trim();
+        var errBox = document.getElementById("relayErrorMsg");
+        if (!url) {
+          errBox.textContent = "请输入有效的中转完整 URL（含 /status/<token>）";
+          errBox.hidden = false;
+          return;
+        }
+        state.relayUrl = url;
+        state.usingRelay = true;
+        // Initialize 24 empty slots ready to accumulate real snapshots
+        ACCOUNTS_META.forEach(function (m) {
+          state.history[m.key] = [];
+          for (var i = 23; i >= 1; i--) {
+            var ts = Date.now() - i * 3600 * 1000;
+            state.history[m.key].push({
+              tsMs: ts, checked_at: formatBJFull(ts), missing: true,
+              healthy: null, stale: false, proxy_now: null, node_delay_ms: null,
+              muse_ms: null, muse_status: null, pending_count: null, today_decisions: null, proof_age_sec: null
+            });
+          }
+        });
+        pullLatestSnapshot();
+      });
+
+      document.getElementById("resetDemoBtn").addEventListener("click", function () {
+        state.relayUrl = "";
+        document.getElementById("relayUrlInput").value = "";
+        loadDemoScenario("normal");
+      });
+
+      document.querySelectorAll("[data-chart-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.chartMode = btn.getAttribute("data-chart-mode");
+          document.querySelectorAll("[data-chart-mode]").forEach(function (b) {
+            b.classList.toggle("is-active", b === btn);
+          });
+          document.getElementById("singleChartAccount").hidden = state.chartMode !== "single";
+          state.hiddenSeries = {};
+          renderChart();
+        });
+      });
+
+      document.getElementById("singleChartAccount").addEventListener("change", function (e) {
+        state.singleChartAccount = e.target.value;
+        state.hiddenSeries = {};
+        renderChart();
+      });
+
+      document.getElementById("historyFilterRow").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-hfilter]");
+        if (!btn) return;
+        state.historyFilter = btn.getAttribute("data-hfilter");
+        document.querySelectorAll("[data-hfilter]").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        renderHistoryList();
+      });
+
+      // Live host / OS theme synchronization
+      window.addEventListener("themechange", function () {
+        if (state.themeMode === "auto") applyTheme();
+        if (state.activeTab === "history") renderChart();
+      });
+
+      window.addEventListener("load", function () {
+        if (state.themeMode === "auto") applyTheme();
+      });
+
+      if (window.matchMedia) {
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        if (mq.addEventListener) {
+          mq.addEventListener("change", function () {
+            if (state.themeMode === "auto") applyTheme();
+          });
+        }
+      }
+
+      var resizeTimer = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          if (state.activeTab === "history") renderChart();
+        }, 120);
+      });
+
+      applyTheme();
+      loadDemoScenario("normal");
+    })();
+  </script>
+</body>
+</html>
