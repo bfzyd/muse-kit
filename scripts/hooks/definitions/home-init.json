@@ -8,9 +8,9 @@
   "script_timeout_secs": 300,
   "delivery": {
     "surface": "side_chat",
-    "to": "66e82a6c-27a8-4bf3-ad9b-aae652f70f67"
+    "to": "9a4b32e4-9f93-455d-bfb6-d80e6fa2f26b"
   },
   "presentation_locale": "zh-CN",
   "created_at_ms": 1797854737813,
-  "updated_at_ms": 1797921222462
+  "updated_at_ms": 1798015112429
 }
