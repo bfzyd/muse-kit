@@ -14,7 +14,9 @@
 
 ## Diagnose one layer at a time
 
-- Check DNS first when domain named nodes time out while IP literal nodes still connect. The sandbox system resolver was observed on 2026-12-20 returning fake-ip answers in 198.18.x for node domains, so mihomo dialed a fake address and every domain node looked dead while the nodes themselves were fine.
+- Check the config `hosts` section first when domain named nodes time out while IP literal nodes still connect. A stale hosts pin sends mihomo to a node's old IP forever: on 2026-12-23 the main account had three pinned node domains, all expired after the nodes' dynamic IPs changed, while the other two accounts with no hosts section worked on the same nodes. Compare any pin against current DoH answers before theorizing about egress allowlists or approval cards.
+
+- Check DNS next. The sandbox system resolver was observed on 2026-12-20 returning fake-ip answers in 198.18.x for node domains, so mihomo dialed a fake address and every domain node looked dead while the nodes themselves were fine.
 
 - Treat the sandbox direct route to muse.ai as a separate layer. Its outbound proxy returned a hard 403 on CONNECT even after the DNS fix, so the daemon still needs the local mihomo proxy and a clean external exit to connect back.
 
@@ -31,6 +33,8 @@
 ## Configure DNS and the proxy group
 
 - Point all three mihomo DNS lists at the user's DoH resolver as plain DoH URLs, covering `nameserver`, `proxy-server-nameserver` and `direct-nameserver`.
+
+- Keep no `hosts` section in this config. Never pin node domains or the DoH hostname to IPs: node IPs are dynamic, a pin silently expires, and plain DoH bootstrap without any hosts pin was verified working on 2026-12-23 (all three accounts now run without hosts). The user stated this explicitly the same day.
 
 - Leave `#PROXY` off those entries. Sending `proxy-server-nameserver` through the PROXY group creates a circular dependency, since node domains must resolve before the group can connect, and a group of domain nodes that are all down then deadlocks.
 
