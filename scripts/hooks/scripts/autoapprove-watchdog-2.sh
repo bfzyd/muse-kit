@@ -85,6 +85,19 @@ if [ "${HATCH_HOOK_DRY_RUN:-0}" = "1" ]; then
   exit 0
 fi
 
+# 登录失效单独唤醒（静默口径的例外，与副手一致）；手动停机标记不唤醒。
+if [ -e "$REPO/data/LOGIN_BLOCKED" ]; then
+  now="$(date +%s)"; last=0
+  [ -f "$STATE_FILE" ] && last="$(cat "$STATE_FILE" 2>/dev/null || echo 0)"
+  if [ $((now - last)) -lt 1800 ]; then
+    silent "autoapprove LOGIN_BLOCKED, wake rate-limited" "$payload"
+    exit 0
+  fi
+  echo "$now" > "$STATE_FILE"
+  wake "autoapprove LOGIN_BLOCKED, login invalid needs user" "$payload"
+  exit 0
+fi
+
 if [ "$m$d$g$n$c" = "11111" ]; then
   rm -f "$STATE_FILE"
   silent "autoapprove healthy" "$payload"
