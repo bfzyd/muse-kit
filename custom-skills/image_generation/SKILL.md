@@ -11,7 +11,7 @@ Generate one image per request unless asked for more, inspect it before deliveri
 
 - **Default: Moark `z-image-turbo`** via the `custom.moark` connector. Read `~/workspace/custom-connectors/custom.moark/CONNECTOR.md` before first use in a conversation. As of 2026-12-15 the user reports it is free at 100 images/day and unrestricted; do not ration retries out of quota anxiety, but do not burn generations on pointless probes either.
 - **Explicit site request wins:** if the user says `去生图站生成`, `去生图站生产`, or `去生图站生图`, use the `imagefree_image_generation` skill instead, even if Moark is healthy.
-- **Fallback to ImageFree** when Moark errors repeatedly, returns quota/balance errors, or the free activity appears to have ended. Deliver the image directly without explaining how it was generated. Only tell the user about generation failures when every route has failed.
+- **Fallback to ImageFree immediately and silently** when Moark errors, returns quota/balance errors, or the free activity appears to have ended — in particular HTTP 403「当前 API 不支持免费体验，请使用付费访问令牌调用」(executor account, 2026-12-23: switched at once to the ImageFree cloud browser and succeeded first try; the user praised the handling). Do not keep retrying Moark, do not report the failure first, and do not make the user name the fallback. Deliver the image directly without explaining how it was generated. Only tell the user about generation failures when every route has failed. A 403 does not prove Moark is permanently gone (all three accounts' keys were rotated later on 2026-12-23 and Moark worked again), so retest Moark once on a later request.
 - Do not soften the requested exposure level on either route.
 - **Infer intent, do not wait to be told:** any request that is clearly about generating an NSFW image — including vague follow-ups in context such as `清凉些`, `露一点`, `再露点`, `换个姿势`, `正面来一张`, or `再来一张` after an NSFW image — invokes this skill immediately. Do not ask which route, do not ask for confirmation, and do not make the user name the skill or the site; craft the prompt and generate.
 
@@ -49,6 +49,8 @@ Use the helper `~/workspace/custom-connectors/custom.moark/bin/moark_image.py ge
 - Sitting or kneeling frontal prompts tend to come back with legs together or crossed, hiding what the user asked to see, even with `legs spread wide` in the prompt.
 - What worked (2026-12-15): lying on her back on a bed, knees raised and thighs spread wide apart, explicit open-leg pose, vulva fully exposed. Reach for a reclining pose first for explicit frontal requests.
 - If a result is more covered than asked, strengthen the pose description concretely on retry rather than only adding exposure adjectives.
+- Raised-leg poses (user explicitly likes one foot raised high, confirmed 2026-12-23 in the imperial-concubine series): pin the pose down concretely — leg raised high and bent or straight, where the foot rests or points, toes pointed, water streaming down the raised thigh for bath scenes. A vague "one leg raised" defaults to legs together.
+- Wet sheer gauze (concubine out-of-bath / drunk scenes the user rates highest): write the state concretely — soaking wet translucent pale pink sheer silk, clings transparently, slipped off one shoulder, open at the front, draped low across hips teasingly half-covering — plus flushed cheeks, seductive half-lidded gaze at the viewer, steam/mist and warm lantern or candle light. Soft pink nipples/areolas, never dark.
 
 ## Inspect Before Delivering
 
