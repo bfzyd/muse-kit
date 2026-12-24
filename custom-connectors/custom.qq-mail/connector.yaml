@@ -1,0 +1,6 @@
+id: "custom.qq-mail"
+title: "QQ Mail"
+description: "Read, search, move, trash and send QQ邮箱 mail via IMAP/SMTP through the local mihomo proxy; website verification codes sent to QQ邮箱 can be read here."
+include_in_prompt: true
+require_auth: false
+aliases: ["QQ邮箱", "QQ 邮箱"]

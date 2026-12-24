@@ -1,0 +1,8 @@
+name: github_fork_upstream_sync
+title: GitHub Fork Upstream Sync
+description: Sync a GitHub fork with its upstream without merge commit pileup or losing local config, used when the user asks to 同步上游, 检查 fork 更新, 更新密码库 or 图床, or when a daily upstream check finds new commits.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active

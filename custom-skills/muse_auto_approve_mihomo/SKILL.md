@@ -68,11 +68,15 @@
 
 - Keep unit copies and an idempotent heal script in the workspace. The script restores missing or changed units, reloads systemd, enables them, starts mihomo first, switches GLOBAL to PROXY and verifies, then starts the daemon.
 
-- Respect stop markers. When a manual stop or login blocked marker exists, do not force the daemon up, and report the marker instead of deleting it.
+- Respect stop markers. When a manual stop or login blocked marker exists, do not force the daemon up and do not delete the marker. Whether it wakes the user follows the watchdog rules below.
 
 - Add an `ExecStartPost` step to the mihomo unit that switches GLOBAL to PROXY through the controller with retries, so a lone mihomo restart does not fall back to DIRECT.
 
-- Run the watchdog at the interval the user set, checking both services, GLOBAL and at least one alive node. Stay silent while healthy, heal first when unhealthy, and send repair reports only to the destination the user named.
+- Clear a stale daemon PID file in the heal script before starting anything, deleting it only when the PID does not point at the daemon process. After a VM restart on 2026-12-23 the leftover PID collided with a new mihomo thread number, the daemon read it as already running and exited, and self healing failed until the file was removed. Verify the cleanup with a fake PID and confirm a running daemon is never deleted or restarted by it.
+
+- Run the watchdog at the interval the user set, checking both services, GLOBAL and at least one alive node. Stay silent while healthy and when self healing succeeds, with no wake up and no report. Wake and report only to the destination the user named when healing fails, the login is dead, every exit is down, or the user has to act. The user set this silent rule across all three accounts on 2026-12-23 and verified it with dry runs.
+
+- Treat a login blocked marker as its own wake condition, throttled so it cannot repeat more often than the interval the user set, and never wake for a manual stop. Dry run the watchdog after changing any of these rules and report the decision it returns, silent or wake, before trusting it.
 
 ## Publish a zero quota status page
 
@@ -93,6 +97,8 @@
 - Give each account its own push path and its own push secret when several accounts share one page, with the relay merging them on read. One account going stale or being compromised then does not overwrite or expose the others, and the page can show each account's own freshness.
 
 - Deliver each account's push secret as a file the user uploads to that account, not as text through a Muse Network connection. Both other accounts refused secrets sent through the connection on 2026-12-22, and the setup only completed once the user placed the files himself.
+
+- Migrate every account when the relay domain changes, then purge the old domain from push scripts, memory and templates so a later dispatch cannot resurrect it. Grep each account for the old domain and require zero residual hits, then run one true push per account and read back healthy state, node count and GLOBAL before calling the migration done. All three accounts completed this on 2026-12-24.
 
 - Freeze the heartbeat at push time and label it as the last push, instead of recomputing age when the page opens. An hourly push otherwise reads as expired the moment someone opens the page between pushes, which the user flagged as a false alarm on 2026-12-22.
 

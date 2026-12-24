@@ -302,7 +302,7 @@ def main():
         return 0
     secret = open(SECRET_FILE).read().strip()
     req = urllib.request.Request(
-        "https://s.example.com/push/" + account(),
+        "https://s.example.net/push/" + account(),
         data=json.dumps(payload, ensure_ascii=False).encode(),
         method="POST",
         headers={"Content-Type": "application/json", "x-push-secret": secret,

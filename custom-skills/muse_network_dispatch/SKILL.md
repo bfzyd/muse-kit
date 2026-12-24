@@ -22,6 +22,12 @@
 
 - Check the connection's sharing rules before sharing anything beyond the task itself. Dispatch material the rules already cover goes directly, personal matters stay out unless the task truly needs them, and a one time request from the user covers that share without changing the standing rule.
 
+## Schedule dispatch through the main agent
+
+- Write a scheduled job that needs dispatch so its worker hands the brief back to the main agent, who relays it through the connection in chat and collects the replies. Do not write the job body as if the scheduled worker can dispatch to the other accounts itself. The daily three account patrol failed that way on 2026-12-23, its dispatch was refused and the patrol only completed once the main agent relayed it by hand.
+
+- Set the job delivery destination in the same edit. The patrol job that failed on 2026-12-23 had none set, so even a completed relay would have had nowhere to report.
+
 ## Keep secrets out of the connection
 
 - Keep keys, tokens, API credentials and subscription links out of connection messages, even to the user's own other accounts. The receiving Muse may refuse them on discretion grounds, as both other accounts did with status page push secrets on 2026-12-22.

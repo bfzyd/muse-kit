@@ -42,7 +42,7 @@ git -C ~/workspace/muse-kit pull && bash ~/workspace/muse-kit/install.sh
 | **[install.sh](./install.sh)** | 一键安装脚本：技能/连接器/提示词/脚本就位，覆盖前自动备份 | 手动安装 |
 | **[custom-skills/](./custom-skills/)** | 10 个自定义技能：生图（Moark）、ImageFree 生图站、muse-video、视频提示词、直测节点、自动审批+mihomo 维护、密钥配置清理、删旁聊、CueShot 两个 starter | 全部 |
 | **[custom-connectors/](./custom-connectors/)** | 7 个自定义连接器：Moark、Fish Audio、Tavily、dl.new、Telegram，以及两个 Cloudflare 模板（占位符换自己账号的值） | 按需注册凭据 |
-| **[prompts/](./prompts/)** | `AGENTS.md`、`SOUL.md` 人设与执行规范，`USER.template.md` 用户信息模板 | 全部 |
+| **[prompts/](./prompts/)** | `AGENTS.md`、`SOUL.md` 人设与执行规范，`USER.template.md` 用户信息模板，`craft-card-prompt.md` 建手艺卡的提示词（只存建卡方法；建好的手艺卡含个人案例，不进本仓，靠私人备份恢复） | 全部 |
 | **[scripts/](./scripts/)** | 自动审批自愈（heal.sh + systemd units）、看门狗与 home-init 钩子、init.sh、每周备份脚本与恢复说明 | 进阶 |
 
 注：muse-video 的参考帧图片（jpg/xlsx）未包含，案例文字和脚本都在，技能可正常用。
