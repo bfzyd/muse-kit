@@ -43,7 +43,7 @@ bash ~/workspace/muse-kit/install.sh
 ## 步骤 3：验收（逐项报实际数字）
 
 ```bash
-ls ~/workspace/custom-skills | wc -l        # 应为 10
+ls ~/workspace/custom-skills | wc -l        # 应为 14
 ls ~/workspace/custom-connectors | wc -l    # 应为 7
 ls ~/AGENTS.md ~/SOUL.md ~/init.sh          # 提示词与 init 就位
 ls ~/workspace/autoapprove-setup ~/hooks/scripts ~/workspace/backup/make_backup.py

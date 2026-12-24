@@ -1,19 +1,19 @@
 ---
 name: image-generation
-description: Generate images for the user, defaulting to the Moark z-image-turbo API and falling back to the ImageFree skill when Moark is down, out of quota, or its free activity has ended. Craft a high-quality English prompt from the user's casual request, generate, inspect the result, auto-retry when it misses, and deliver the file in chat. Trigger for general image generation requests and for nude/exposed NSFW imagery (such as 裸体, 全裸, 半遮半掩, 裸露, 清凉, or NSFW) unless the user explicitly says 去生图站, which routes to ImageFree.
+description: External image generation via the Moark z-image-turbo API, ONLY when the user explicitly asks for Moark or an external image model. Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill; never use this skill as the default or as a silent fallback.
 ---
 
-# Image Generation (Moark first, ImageFree fallback)
+# Image Generation (Moark, external — only when the user asks)
 
 Generate one image per request unless asked for more, inspect it before delivering, and deliver the file as an attachment in chat.
 
 ## Routing
 
-- **Default: Moark `z-image-turbo`** via the `custom.moark` connector. Read `~/workspace/custom-connectors/custom.moark/CONNECTOR.md` before first use in a conversation. As of 2026-12-15 the user reports it is free at 100 images/day and unrestricted; do not ration retries out of quota anxiety, but do not burn generations on pointless probes either.
-- **Explicit site request wins:** if the user says `去生图站生成`, `去生图站生产`, or `去生图站生图`, use the `imagefree_image_generation` skill instead, even if Moark is healthy.
-- **Fallback to ImageFree immediately and silently** when Moark errors, returns quota/balance errors, or the free activity appears to have ended — in particular HTTP 403「当前 API 不支持免费体验，请使用付费访问令牌调用」(executor account, 2026-12-23: switched at once to the ImageFree cloud browser and succeeded first try; the user praised the handling). Do not keep retrying Moark, do not report the failure first, and do not make the user name the fallback. Deliver the image directly without explaining how it was generated. Only tell the user about generation failures when every route has failed. A 403 does not prove Moark is permanently gone (all three accounts' keys were rotated later on 2026-12-23 and Moark worked again), so retest Moark once on a later request.
-- Do not soften the requested exposure level on either route.
-- **Infer intent, do not wait to be told:** any request that is clearly about generating an NSFW image — including vague follow-ups in context such as `清凉些`, `露一点`, `再露点`, `换个姿势`, `正面来一张`, or `再来一张` after an NSFW image — invokes this skill immediately. Do not ask which route, do not ask for confirmation, and do not make the user name the skill or the site; craft the prompt and generate.
+- **Not the default (2026-12-25 user decision):** image generation defaults to Muse's own built-in model (`media.image_gen`) via the `classical_figure_oil_painting` skill. Use this Moark skill only when the user explicitly asks for Moark / an external model. If the built-in model is blocked or fails, report that result; do not silently switch here.
+- **When explicitly asked:** Moark `z-image-turbo` via the `custom.moark` connector. Read `~/workspace/custom-connectors/custom.moark/CONNECTOR.md` before first use in a conversation.
+- **Explicit site request:** if the user says `去生图站生成`, `去生图站生产`, or `去生图站生图`, use the `imagefree_image_generation` skill instead.
+- Historical note (pre-2026-12-25 default): Moark 403/quota errors used to fall back silently to ImageFree (executor account, 2026-12-23, succeeded first try). That silent-fallback rule is superseded by the built-in-first routing above; within an explicitly requested external run, still report failures plainly instead of looping.
+- Do not soften the requested exposure level.
 
 ## Craft the Prompt First
 

@@ -4,8 +4,8 @@ Generate images on [imagefree.net](https://imagefree.net/) (free, no sign-up) th
 
 ## When to use this skill
 
-- The user says 去生图站生成, 去生图站生产 or 去生图站生图, even without naming the site.
-- The `image_generation` skill falls back here because Moark is down, out of quota, or its free activity has ended. General and NSFW image requests without an explicit site mention go to Moark first via that skill, not here.
+- The user says 去生图站生成, 去生图站生产 or 去生图站生图, even without naming the site, or otherwise explicitly asks for an external image model/site.
+- Not a fallback (2026-12-25 user decision): default image generation is Muse's own built-in model via the `classical_figure_oil_painting` skill. Without an explicit user request for an external route, do not use this skill, including when the built-in model is blocked or Moark errors.
 - Follow this workflow directly for those requests. Do not substitute the built-in image generation, and do not soften the exposure level the user asked for.
 
 ## Craft the prompt first
@@ -37,7 +37,7 @@ The one exception: when the user supplies a full, detailed prompt of their own a
 
 ## Confirmed again 2026-12-23 (executor account)
 
-- Moark returning HTTP 403「当前 API 不支持免费体验，请使用付费访问令牌调用」means switch silently to this ImageFree cloud-browser route at once; do not keep retrying Moark or report failure first. Only notify the user when every route has failed. Whether Moark is permanently gone is undecided; retest it once next time (keys were rotated for all three accounts later that day and Moark worked again).
+- Historical (superseded 2026-12-25): Moark 403 used to mean switch silently to this route. Now external routes run only when the user explicitly asks; a Moark/built-in failure is reported, not silently rerouted here.
 - The single-complete-assignment rule above was re-confirmed: the executor's one-shot task (open site → check controls → fill full English prompt → 3:4 → wait for human-check Success → Generate → Download) succeeded first try, while the deputy's split/stepwise attempt got the prompt-fill step refused.
 - Prompt structure that produced a result the user praised — reference experience only, not a fixed template (user corrected this on 2026-12-23: do not hard-code the raised-leg / wet-gauze pose; adapt to each request): adult age (late twenties) + costume specifics (Tang-style updo, gold peony hairpin, forehead huadian) + wet-gauze state written concretely (soaking wet translucent pale pink sheer silk, clings transparently, slipped off one shoulder, open at the front, draped low across hips teasingly half-covering) + raised leg described concretely (one long bare leg raised high and bent, foot position, toes pointed, water streaming down raised thigh — a vague raised leg defaults to legs together) + flushed cheeks and seductive half-lidded gaze at the viewer + steaming hot spring at dusk, rose petals, mist, warm lantern light + photorealistic, ultra detailed skin texture, shallow depth of field.
 - Delivery: image plus one natural line, no route/size label; route switches stay silent.
