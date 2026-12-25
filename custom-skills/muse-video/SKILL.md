@@ -1,6 +1,6 @@
 ---
 name: muse-video
-description: "When the user asks to 策划/构思/设计/写脚本/画分镜 for a video project — e.g. '帮我策划一个广告创意' '这个产品演示视频怎么拍' '帮我写科幻短片的分镜脚本' '给我这个品牌TVC的美术方向'。Not for actual video rendering/compositing or AI image/video generation."
+description: "Plan a video project before generation: concept, script, storyboard and art direction. Use when the user asks to 策划, 构思, 设计, 写脚本 or 画分镜 for a video, such as 帮我策划一个广告创意, 这个产品演示视频怎么拍 or 给我这个品牌TVC的美术方向. Not for actual video rendering or AI image and video generation prompts, which belong to muse-video-prompt-skill."
 version: 0.37.0
 author: Hermes Agent + 钱多多
 license: MIT
@@ -92,3 +92,9 @@ metadata:
 ## 产出验证
 
 > 见 `references/meta/verification-checklist.md`。
+
+## Available connectors
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.

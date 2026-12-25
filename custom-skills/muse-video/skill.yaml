@@ -1,0 +1,5 @@
+name: muse-video
+title: Muse Video Pre-production
+description: "Plan a video project before generation: concept, script, storyboard and art direction. Use when the user asks to 策划, 构思, 设计, 写脚本 or 画分镜 for a video, such as 帮我策划一个广告创意, 这个产品演示视频怎么拍 or 给我这个品牌TVC的美术方向. Not for actual video rendering or AI image and video generation prompts, which belong to muse-video-prompt-skill."
+category: "Creation"
+include_in_prompt: true

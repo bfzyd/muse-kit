@@ -1,0 +1,5 @@
+name: muse-video-prompt-skill
+title: Muse Video Prompt Workflow
+description: "Built-in Muse video generation workflow: six-part prompt templates, generation, multi-segment stitching and frame verification. Use when the user asks for 内置视频生成, 视频提示词, 生成视频, 拼长片 or 抽帧验证. Not for video 策划, 脚本 or 分镜 planning, which is muse-video."
+category: "Creation"
+include_in_prompt: true

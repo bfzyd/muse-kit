@@ -1,6 +1,6 @@
 name: muse_auto_approve_mihomo
 title: Muse Auto Approve Mihomo
-description: Install, repair and maintain the MuseAutoApprove daemon behind a local mihomo proxy in the Muse sandbox and its zero quota watchdog status page, used when the user asks about 自动审批, 看门狗状态页, its mihomo 节点 or DNS, or why nodes stopped connecting.
+description: Install, repair and maintain the MuseAutoApprove daemon behind a local mihomo proxy in the Muse sandbox and its zero quota watchdog status page, used when the user asks about 自动审批, 自动审批挂了, 看门狗状态页, its mihomo 节点 or DNS, or why nodes stopped connecting.
 category: Work and knowledge
 include_in_prompt: true
 skill_improvement:

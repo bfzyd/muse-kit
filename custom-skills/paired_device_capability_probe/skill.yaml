@@ -1,6 +1,6 @@
 name: paired_device_capability_probe
 title: Paired Device Capability Probe
-description: Test what Muse can actually read or do on the user's paired phone before claiming a capability, used when the user asks 能不能看到手机屏幕, 发短信, 打开应用, 查手机出口 IP or whether a reading is live or from memory.
+description: Test what Muse can actually read or do on the user's paired phone before claiming a capability, used when the user asks 手机能不能, 能不能看到手机屏幕, 发短信, 打开应用, 查手机出口 IP or whether a reading is live or from memory.
 category: Work and knowledge
 include_in_prompt: true
 skill_improvement:

@@ -1,5 +1,5 @@
 name: classical_figure_oil_painting
 title: Classical Figure Oil Painting (built-in model first)
-description: Default route for adult female figure image generation using Muse's own built-in image model (media.image_gen), with three verified routes (classical oil shell smooth glazes, romantic-realist skeleton, fashion-catalog photograph), prompt assembly rules, per-shot accounting and acceptance checklist. Covers figure/NSFW requests such as 裸体, 全裸, 半遮半掩, 贵妃, 纱袍, 清凉. External models (Moark, ImageFree) only when the user explicitly asks.
+description: Default route for adult female figure image generation using Muse's own built-in image model (media.image_gen). Highest-priority oil-deoil formula (classical shell name, champagne light, dense detail, clear planes, scale anchor, daytime post color-grade), plus romantic-realist, fashion-catalog, gongbi and three-point shell routes, with per-shot accounting. Use first whenever the user asks for a figure image or says 来一张, 再来一张, 换个场景 in that context, covering 裸体, 全裸, 半遮半掩, 贵妃, 纱袍, 清凉, 盖三点. External models (Moark, ImageFree) only when the user explicitly asks.
 category: "Creation"
 include_in_prompt: true

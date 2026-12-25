@@ -1,6 +1,6 @@
 ---
 name: cueshot-shot-designer-starter
-description: Use when turning a rough AI video idea into a basic shot plan and model-neutral prompt.
+description: "Turn a rough AI video idea into a basic shot plan and model-neutral prompt. Use when the user asks for 分镜, 镜头设计, 这个镜头怎么拍, 景别机位怎么定 or a shot plan for one scene. Not for full video 策划 or 脚本, which is muse-video, and not for the built-in video generation loop."
 version: 0.1.0
 license: MIT
 ---
@@ -56,3 +56,9 @@ single shot | 2–3 shots
 ## Compliance
 
 Director or film references, if mentioned by the user, are treated only as learning/planning references. The executable prompt must not rely on a director name, film title, character, brand, or protected scene.
+
+## Available connectors
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.

@@ -1,6 +1,6 @@
 ---
 name: cueshot-review-room-starter
-description: Use when reviewing an AI video or keyframes with a lightweight director-style checklist.
+description: "Review an AI video or keyframes with a lightweight director-style checklist and decide usable, repair or regenerate. Use when the user asks to 审片, 看这个视频行不行, 检查关键帧, 这条要不要重做 or review a generated clip. Not for planning shots, which is cueshot-shot-designer-starter, and not for writing generation prompts."
 version: 0.1.0
 license: MIT
 ---
@@ -56,3 +56,9 @@ Ship | Post-fix | Regenerate segment | Reject | Insufficient evidence
 ## Compliance
 
 This skill does not provide copyright clearance, platform approval, or legal advice. It reviews visible AI video quality and gives creative repair guidance.
+
+## Available connectors
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.

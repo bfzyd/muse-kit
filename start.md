@@ -43,14 +43,14 @@ bash ~/workspace/muse-kit/install.sh
 ## 步骤 3：验收（逐项报实际数字）
 
 ```bash
-ls ~/workspace/custom-skills | wc -l        # 应为 14
-ls ~/workspace/custom-connectors | wc -l    # 应为 7
+ls ~/workspace/custom-skills | wc -l        # 应为 15
+ls ~/workspace/custom-connectors | wc -l    # 应为 9
 ls ~/AGENTS.md ~/SOUL.md ~/init.sh          # 提示词与 init 就位
 ls ~/workspace/autoapprove-setup ~/hooks/scripts ~/workspace/backup/make_backup.py
 ```
 
-预期技能（10）：cueshot-review-room-starter、cueshot-shot-designer-starter、direct_network_probe、image_generation、imagefree_image_generation、muse-video、muse-video-prompt-skill、muse_auto_approve_mihomo、secret_config_edit_cleanup、side_chat_deletion。
-预期连接器（7）：custom.cloudflare、custom.cloudflare-main、custom.dl-new、custom.fish-audio、custom.moark、custom.tavily、custom.telegram。
+预期技能（15）：classical_figure_oil_painting、cueshot-review-room-starter、cueshot-shot-designer-starter、direct_network_probe、github_fork_upstream_sync、image_generation、imagefree_image_generation、muse-video、muse-video-prompt-skill、muse_auto_approve_mihomo、muse_network_dispatch、paired_device_capability_probe、secret_config_edit_cleanup、side_chat_deletion、skill_creator。
+预期连接器（9）：custom.25ch-muse、custom.cloudflare、custom.cloudflare-main、custom.dl-new、custom.fish-audio、custom.moark、custom.qq-mail、custom.tavily、custom.telegram。
 
 ## 步骤 4：装完后的人工项（列给用户，不要擅自做）
 

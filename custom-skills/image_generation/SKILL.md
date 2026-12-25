@@ -1,6 +1,6 @@
 ---
 name: image-generation
-description: External image generation via the Moark z-image-turbo API, ONLY when the user explicitly asks for Moark or an external image model. Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill; never use this skill as the default or as a silent fallback.
+description: External image generation via the Moark z-image-turbo API. Use ONLY when the user explicitly asks for Moark, 调用外部模型, 外部生图 or an external image model. Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill; do not use this skill as default or silent fallback.
 ---
 
 # Image Generation (Moark, external — only when the user asks)
@@ -64,3 +64,11 @@ Open the generated image with `muse.read` and verify:
 **Automatic retries (max 2):** if the image is the wrong subject, noticeably more covered than requested, badly distorted, or the wrong orientation, regenerate with a clearer, stronger prompt and a new seed, up to 2 automatic retries without waiting for user confirmation. Deliver the best result; if it still falls short, say so plainly and briefly instead of presenting it as a success.
 
 **Delivery format:** one short natural sentence, then the image attachment on its own line. Do not mention the route or dimensions or how the image was generated (user explicitly declined that on 2026-12-22), including on fallback. Offer the obvious next variation (pose, scene, exposure) in one short line; do not pad.
+
+## Available connectors
+
+- [Moark](~/workspace/custom-connectors/custom.moark/CONNECTOR.md) for the z-image-turbo API this skill generates through.
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.

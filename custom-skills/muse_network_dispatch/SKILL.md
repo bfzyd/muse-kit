@@ -36,6 +36,14 @@
 
 - Follow any narrow exception recorded in memory exactly as written, such as a node config file the user authorized sending through the connection for him. An exception for one file type does not extend to other credentials.
 
+## Sync a method update between accounts
+
+- Check the current version in memory and the owning skill at send time before syncing a method, taste or wording update. These can change again the same day, and on 2026-12-25 a morning sync carried a taste version the user superseded later that day, so a read back of that sync proved delivery, not currency.
+
+- Compare the other Muse read back against what was actually delivered, not against the draft you meant to send. If sharing review trimmed detail out of the delivered message, the trimmed part is not synced, however clean the read back of the rest looks.
+
+- Do not resend a trimmed standalone sync to get the detail through. Record the pending detail in memory and carry only the part the work needs inside the next user named dispatch brief for that kind of work, which is where it will be used. On 2026-12-25 an afternoon taste detail sync was trimmed that way and left pending for the next named image dispatch instead of being sent again.
+
 ## Bring the result back to the right chat
 
 - Deliver the result to the chat where the user asked for the work, including images and files the other account produced. The user corrected this on 2026-12-22 after dispatched results kept landing in his notification side chat and he had to switch chats to see them.

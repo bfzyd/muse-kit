@@ -1,6 +1,6 @@
 ---
 name: "muse-video-prompt-skill"
-description: "Prompt engineering workflow skill for Muse built-in video generation (Muse Video): six-part prompt templates → generation → multi-segment stitching → frame verification. Muse 内置视频提示词实战：写提示词 → 生成 → 拼长片 → 抽帧验证的完整闭环。"
+description: "Built-in Muse video generation workflow: six-part prompt templates, generation, multi-segment stitching and frame verification. Use when the user asks for 内置视频生成, 视频提示词, 生成视频, 拼长片 or 抽帧验证. Not for video 策划, 脚本 or 分镜 planning, which is muse-video."
 ---
 
 # Muse Video Studio — 内置视频实战工作流
@@ -34,3 +34,9 @@ Muse 内置视频（Muse Video）从提示词到成片的完整闭环：写提�
 5. 参考图只传 ASCII 文件名；`/tmp` 是临时的，传图前先确认文件存在。
 6. 每次生成后必须抽帧看过再交付；没看过的片子不说"没问题"。
 7. 任何情况下不编造画面/声音细节——没验过的就说没验过。
+
+## Available connectors
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.

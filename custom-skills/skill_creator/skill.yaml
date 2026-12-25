@@ -1,0 +1,5 @@
+name: skill_creator
+title: Skill Creator (create, test and improve Muse skills)
+description: Create a new Muse skill, or modify, test and improve an existing one, with draft to eval to iterate loop and trigger description tuning. Use whenever the user asks to 创建技能, 新建技能, 把这个流程做成技能, 改技能, 优化技能, 技能测评, 技能触发不准 or mentions skill-creator, and whenever a reusable workflow has just been worked out and should be saved as a skill instead of relearned next time. Do not use for a one-off task, and do not use to connect a new service API, which belongs to custom_connector_setup.
+category: Work and knowledge
+include_in_prompt: true
