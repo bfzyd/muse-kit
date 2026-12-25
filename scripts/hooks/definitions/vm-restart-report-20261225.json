@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "vm-restart-report-20261225",
+  "enabled": false,
+  "script_path": "~/hooks/scripts/vm-restart-report-20261225.sh",
+  "prompt": "用户在本旁聊要求重启虚拟机，并明确本次对话不进行任何记忆、不记 daily 与长期记忆。重启前 boot_id 为 54aab565-712c-47bb-9eda-1e63dd1fdc52。wake 后请实测当前 /proc/sys/kernel/random/boot_id 确认已变化，并简查 muse-auto-approve 与 muse-mihomo 两个 systemd 服务是否已恢复 active（home-init 钩子约 100 秒内自愈，未恢复时如实说明，不要反复重启）。然后向用户汇报重启完成与验证结果，汇报后删除本钩子 vm-restart-report-20261225。全程不写任何记忆文件。",
+  "poll_interval_secs": 5,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "main"
+  },
+  "presentation_locale": "zh-CN",
+  "created_at_ms": 1798213469946,
+  "updated_at_ms": 1798213544442
+}
