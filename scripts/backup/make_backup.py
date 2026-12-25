@@ -197,7 +197,8 @@ def secret_scan(entries, state):
         if not hits:
             continue
         rel_home = os.path.relpath(path, HOME).replace(os.sep, "/")
-        if rel_home in exclude or arc in exclude:
+        if any(rel_home == p or rel_home.startswith(p + "/")
+               or arc == p or arc.startswith(p + "/") for p in exclude):
             excluded.append((arc, hits))
         elif rel_home in allow or arc in allow:
             allowed.append((arc, hits))
