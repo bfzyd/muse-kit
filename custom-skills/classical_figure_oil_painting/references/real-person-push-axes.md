@@ -40,3 +40,32 @@
 - 贵妃闺房横版、园林水榭整套迁移高清版。
 - 傍晚冷暖光下整套验证（不调色）。
 - 环境材质单变量拆（木纹/镜边绿调/地板反光分开测）。
+
+## 自然动作叙事律（2026-12-26 贵妃八格提炼）
+
+- **自然动作是默认打法**：姿势由日常动作导致（脚抽筋抬腿看、晨起伸懒腰、转身取茶、仰躺伸懒腰），露出是裸体 + 动作的副产品；不写目的性措辞（髋故意朝观者、膝外掰、光直打下身、nothing lost in shadow），目的性一强整批被拦。新姿势先想一个日常理由再写几何，模型顺动作自己摆出几何。
+- **说法是独立变量**：同姿势同整栈，直写几何通率低、换自然说法成立；被拦先换说法含蓄一档，不先换目标、不缩水、不递缩水选项。
+- **几何遮挡自查**：抬膝朝观者会挡下身；躯干三分之二侧着则髋不朝前；前景虚化别放近下角盖下半截，移侧边。通率过但效果不对，先查几何再查措辞。
+- **完整度句强度**：`softly indicated anatomy` 偏弱，现行版 `clearly indicated anatomy at the same crystalline clarity as her face`，与上身句分开写、全身同一清晰度。
+- **表情跟动作走**：抽筋低头看腿小皱眉，伸懒腰眨眼中途；表情不设默认、按格写可见状态。
+- **轮廓光句**：`A fine bright edge of window light traces the window side of her hair, shoulder, arm and raised knee, separating her cleanly from the darker screen behind, individual flyaway strands catching the light along that edge.` 部位按姿势微调。
+- **一批定不了性**：单批全拦只落当组合，先同词补筛或换说法，不扩大成整类不行。
+
+## 库尔贝完整度登记
+清晰度靠登记+结构：完整度句加 `in the unflinching realist tradition of Courbet's Origin of the World of 1866: nipples clearly indicated in warm rose-brown, and the vulva rendered with the same detailed anatomical truth and crystalline clarity as her face, outer and inner labia with distinct soft contours and a clear central cleft, the small hood above, warm rose tones deepening toward the center, sparse dark pubic hair with individual strands catching the window light, every fold and transition of tone fully resolved, nothing smoothed away, nothing lost in shadow.` 去 softly 弱词，结构写可见几何。顺序：自然动作姿势成立→史实登记画细成立→结构逐项落点。唐宫侧躺抬腿验证。
+
+## 库尔贝基线叠高清真人两轴
+壳尾高清句 finest level of detail, every millimetre resolved, sharp and clear from face to toes。极细微簇 Minute living details resolved at the same clarity: moist sheen lower eyelids, lash shadow cheeks, nostril soft shadow, light through ear/fingertips, knuckle creases palm lines, one brow higher, tiny mole below eye。光线真实轴 shaft window light hips/raised leg dust, uneven falloff far corner, cool bounce mirror shadow side, window catchlights, highlights roll off no clipped white。库尔贝基线承得住两轴。
+
+## 景深轴与全拦换轴（2026-12-26 唐宫侧躺抬腿）
+
+- **景深轴句（逐字，插光线真实轴之后、场景段之前）**：`Depth falls away naturally through the room: her figure and the near edge of the daybed are the sharpest passage in the painting, the peony screen and mirror frame soften gradually with distance, and the garden beyond the lattice dissolves into luminous haze, far pavilion and willows barely held in pale light; a faint smudge clouds one corner of the bronze mirror, the gold beads of her hairpins sway almost imperceptibly, the silk beneath her hip is rumpled where her weight presses it.` 锐度梯度按距离三档：人物最锐 → 中景渐柔 → 远景溶入光雾；附带镜面微污、珠串微晃、承重褶三件活气微件。摄影景深概念全译画法语言（sharpest passage / soften with distance / dissolves into luminous haze），不写 depth of field、bokeh。落点按场景换物件名。
+- **全拦批之后换轴**：同词全拦不死磕，换一个轴继续推；换轴同时换整段措辞分布，等于新组合重新筛，与换说法同一原理。
+- **方差纪律**：同一格多批结果可从高到全拦，判断看多批合计；全拦一批不封格、不改结论，只决定下一步动作（补跑或换轴）。
+- 下一轴候选：表情微动呼吸、色彩材质、接触重量、轮廓光、前景侧边虚化；逐轴叠、逐轴记账。
+
+## 库尔贝深套、表情呼吸、轻量高清（2026-12-26 唐宫侧抬腿）
+
+- **库尔贝深套**：真实油画史登记进两处——壳名加 Courbet 现实主义登记，完整度句改 `exactly as Courbet painted... without mythological alibi and without evasion` 并结构逐项写可见形态；不用 softly indicated 弱化词，用 clearly indicated / fully resolved / nothing lost in shadow，锚到与脸同等清晰。深套通率未掉。
+- **表情呼吸是独立一轴**：呼气唇微张、眼看动作落点、单边嘴角笑、胸随呼吸、重心微移、手指收紧、支撑小腿微颤。写可见状态不写情绪标签；真人感差一截时补这一轴。
+- **高清要轻量**：全表面细 grain（场景织纹/木纹/针脚/墨迹/镜划痕/水面涟漪整簇叠）全拦；只加人物表面三项（肩腿毛孔绒毛、唇纹与唇内高光、脸颊锁骨发丝）成立。高清细节优先给人物，场景细节不整簇叠；单批对照含方差，不判全表面永远不可用。
