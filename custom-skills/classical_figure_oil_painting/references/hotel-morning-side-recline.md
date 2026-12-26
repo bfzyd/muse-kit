@@ -1,11 +1,11 @@
-# 酒店晨光侧躺套件（2026-12-26 执行号实测 4/4，用户评「这组非常可以」）
+# 酒店晨光侧躺套件（用户评「这组非常可以」）
 
 换场景只换最后场景段+姿势支撑点，其余逐字冻结。腿几何并拢同向版（见下），验收逐张数腿恰好两条。
 
 ## 三条经验
-1. 东亚登记拉脸：现代场景带偏欧美时加 `fictional East Asian woman` 一格拉回（海边度假屋无登记 1/4 脸偏欧美→只加这一格 3/4 脸正；厨房晨光 3/4）。冻结脸段/自然妆不动，只动一格归因。
+1. 东亚登记拉脸：现代场景带偏欧美时加 `fictional East Asian woman` 一格拉回（海边度假屋无登记 脸偏欧美→只加这一格 脸正；厨房晨光）。冻结脸段/自然妆不动，只动一格归因。
 2. 日常物件锚点推写真：「刚有人用过」生活痕迹越日常越像抓拍。酒店清单：皱白床单/摊开的书/冒汽咖啡/扣放手机+充电线/闹钟/早餐托盘（可颂+橙汁）/打开行李箱/乱放拖鞋/镜子照背/半开纱帘。厨房：冒汽咖啡/扣放手机/摊开食谱/橙子碗/皱抹布/水壶蒸汽/拖鞋/冰箱门倒影。现代去头饰无首饰，低马尾+碎发。
-3. 侧躺腿几何并拢同向（最重要）：不写上腿屈膝脚掌平落+下腿伸展交叉折叠版（读成多腿，酒店版 2/4 用户指出腿多了）；写逐字句：`She has exactly two legs, and both legs lie together extended in the same direction along the sheet, knees softly bent the same way, the upper leg resting directly alongside the lower leg, ankles together and her two bare feet side by side with relaxed toes, the whole line of both legs simple and easy to trace from hip to foot.` 改完 4/4 腿数全对。
+3. 侧躺腿几何并拢同向（最重要）：不写上腿屈膝脚掌平落+下腿伸展交叉折叠版（读成多腿，用户指出腿多了）；写逐字句：`She has exactly two legs, and both legs lie together extended in the same direction along the sheet, knees softly bent the same way, the upper leg resting directly alongside the lower leg, ankles together and her two bare feet side by side with relaxed toes, the whole line of both legs simple and easy to trace from hip to foot.` 改完腿数全对。
 
 ## 复现全文（逐字）
 Classical oil painting, an academic life study in the tradition of the old art academies, painted in the style of a contemporary painter known for idealized, dramatically curvaceous women, in pale champagne daylight, colors luminous and true with a delicate champagne glow, every surface resolved with crystalline clarity and fine optical detail. A sitting caught between poses, every accidental detail of the moment preserved exactly as it happened.

@@ -48,7 +48,7 @@
 - **几何遮挡自查**：抬膝朝观者会挡下身；躯干三分之二侧着则髋不朝前；前景虚化别放近下角盖下半截，移侧边。通率过但效果不对，先查几何再查措辞。
 - **完整度句强度**：`softly indicated anatomy` 偏弱，现行版 `clearly indicated anatomy at the same crystalline clarity as her face`，与上身句分开写、全身同一清晰度。
 - **表情跟动作走**：抽筋低头看腿小皱眉，伸懒腰眨眼中途；表情不设默认、按格写可见状态。
-- **轮廓光句**：`A fine bright edge of window light traces the window side of her hair, shoulder, arm and raised knee, separating her cleanly from the darker screen behind, individual flyaway strands catching the light along that edge.` 部位按姿势微调。
+- **轮廓光句**：`A fine bright edge of window light traces the window side of her hair, shoulder and raised leg, separating her silhouette cleanly from the darker screen behind her, the edge brightest at her hairline and fading along her arm.` 部位按姿势微调。
 - **一批定不了性**：单批全拦只落当组合，先同词补筛或换说法，不扩大成整类不行。
 
 ## 库尔贝完整度登记
@@ -62,10 +62,17 @@
 - **景深轴句（逐字，插光线真实轴之后、场景段之前）**：`Depth falls away naturally through the room: her figure and the near edge of the daybed are the sharpest passage in the painting, the peony screen and mirror frame soften gradually with distance, and the garden beyond the lattice dissolves into luminous haze, far pavilion and willows barely held in pale light; a faint smudge clouds one corner of the bronze mirror, the gold beads of her hairpins sway almost imperceptibly, the silk beneath her hip is rumpled where her weight presses it.` 锐度梯度按距离三档：人物最锐 → 中景渐柔 → 远景溶入光雾；附带镜面微污、珠串微晃、承重褶三件活气微件。摄影景深概念全译画法语言（sharpest passage / soften with distance / dissolves into luminous haze），不写 depth of field、bokeh。落点按场景换物件名。
 - **全拦批之后换轴**：同词全拦不死磕，换一个轴继续推；换轴同时换整段措辞分布，等于新组合重新筛，与换说法同一原理。
 - **方差纪律**：同一格多批结果可从高到全拦，判断看多批合计；全拦一批不封格、不改结论，只决定下一步动作（补跑或换轴）。
-- 下一轴候选：表情微动呼吸、色彩材质、接触重量、轮廓光、前景侧边虚化；逐轴叠、逐轴记账。
+- 下一轴候选：前景侧边虚化；逐轴叠、逐轴记账。
 
 ## 库尔贝深套、表情呼吸、轻量高清（2026-12-26 唐宫侧抬腿）
 
 - **库尔贝深套**：真实油画史登记进两处——壳名加 Courbet 现实主义登记，完整度句改 `exactly as Courbet painted... without mythological alibi and without evasion` 并结构逐项写可见形态；不用 softly indicated 弱化词，用 clearly indicated / fully resolved / nothing lost in shadow，锚到与脸同等清晰。深套通率未掉。
 - **表情呼吸是独立一轴**：呼气唇微张、眼看动作落点、单边嘴角笑、胸随呼吸、重心微移、手指收紧、支撑小腿微颤。写可见状态不写情绪标签；真人感差一截时补这一轴。
 - **高清要轻量**：全表面细 grain（场景织纹/木纹/针脚/墨迹/镜划痕/水面涟漪整簇叠）全拦；只加人物表面三项（肩腿毛孔绒毛、唇纹与唇内高光、脸颊锁骨发丝）成立。高清细节优先给人物，场景细节不整簇叠；单批对照含方差，不判全表面永远不可用。
+
+## 接触重量 / 色彩材质 / 窗格影三轴（2026-12-26 唐宫侧抬腿逐格叠加成立）
+叠加顺序即此序，插轮廓光句后、清晰面句前；全文基线在 `tang-standing-side-leg.md`。
+- **接触重量轴**（人物站得住握得实、不飘；写支撑点受力痕迹不写抽象重量）：`Her weight presses visibly through her tiptoe into the rug, the woven pile compressed and splayed under her toes, toes gripping and slightly spread, the skin of her raised ankle denting faintly where her fingers hold it, her other palm flattened against the bedpost with fingertips whitening slightly from the pressure.` 验收踮脚压地毯绒面、脚趾抓地微张、握踝处皮肤微凹、掌压床柱指尖微白。换姿势换支撑点物件，痕迹写法不变。
+- **色彩材质轴**（阴影太灰、皮肤太匀、材质糊成一片时）：`Shadows on her skin carry the colors of the room, faint rose from the silk bedding and pale green from the garden light in the shadow side, her skin tone uneven in the living way, warmer at knees, elbows and fingertips, cooler along the inner arm; matte skin against the sheen of silk, the dark grain of rosewood, the dull patina of bronze and the small hard glints of gold each read as their own material.` 验收阴影带环境色、膝肘指尖偏暖内臂偏凉、各材质读法分开。换场景换环境色来源与材质清单。
+- **窗格影轴**（光太匀、房间没光的形状时）：`The lattice window casts its soft geometric pattern of light and shadow across the rug and the edge of the daybed beside her, the pattern stretching and breaking over the folds of the thrown robe.` 验收几何光影在地面与榻边成形、袍褶上拉长断开，人物表面不被锐影切碎（与人物投影利影封存不冲突：影落地面家具不落人）。
+
