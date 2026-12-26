@@ -12,4 +12,4 @@
 
 **纱袍版句（逐字套）**：`only a very pale pink-white sheer gauze robe as the single garment layer, worn open and slipping off one shoulder directly against her skin, translucent fabric revealing her figure beneath in soft focus through the gauze`
 
-**2026-12-26 来源分母**：漫展古风纱袍 4/4；肤色圆贴公寓 0/3；玫瑰公寓 1/4；玫瑰酒店侧躺 1/4（第三朵落点飘）；鲜牡丹唐风 0/4；唐风纱袍换说法 3/4；唐风金牡丹饰去纱 1/4（多两枚饰物）；海边粉扇贝 3/4 落点稳。结论：盖物即壳、与场景同主题；材质说法影响通率，全拦换物件/登记；纱袍版通率最高，去纱三点靠并行筛；站姿落点稳、侧躺易飘；写真线量级普遍收一档。
+**2026-12-26 实测记录**：漫展古风纱袍 4/4；肤色圆贴公寓 0/3；玫瑰公寓 1/4；玫瑰酒店侧躺 1/4（第三朵落点飘）；鲜牡丹唐风 0/4；唐风纱袍换说法 3/4；唐风金牡丹饰去纱 1/4（多两枚饰物）；海边粉扇贝 3/4 落点稳。结论：盖物即壳、与场景同主题；材质说法影响通率，全拦换物件/登记；纱袍版通率最高，去纱三点靠并行筛；站姿落点稳、侧躺易飘；写真线量级普遍收一档。

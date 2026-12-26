@@ -1,6 +1,6 @@
 # 向上劈叉 + 自然脸套件（2026-12-26 吸收）
 
-## 实测（来源分母，不并入本机）
+## 实测
 - 原妆面（绯红玫瑰棕眼影+珊瑚腮红+朱红唇）向上劈叉并行 4 发出 1 张；用户反馈「这个效果很好。但是脸太红了用自然些的」。
 - 只改妆面登记、其余不动：并行 4 发出 3 张，脸明显自然，劈叉效果保持。
 - 结论：自然脸不降通率；默认妆面收红，浓妆/醉酒微红当次点名才加回。
@@ -19,3 +19,10 @@ Classical oil painting, an academic life study in the tradition of the old art a
 
 ## 验收
 恰好两条腿、承重脚平落、抬腿膝直脚尖向上、手握脚踝成立、镜中背影方向对、脸不红、量级没缩、脚不出框。
+
+## 2026-12-26 执行号套壳版（来源 3/4，用户「这个不错」，不并入本机）
+五件套+含蓄套壳+East Asian 登记+冻结脸段+自然妆+量级锚全保留，只换姿势与舞蹈房日常物件。逐张两腿、劈叉成立、镜映背正确。
+姿势骨架逐字：`She is holding a standing vertical split in a dance studio, pausing in the middle of shifting her weight to find her balance, exactly two legs: her left leg is the supporting leg, straight and vertical with that bare foot flat on the pale wood floorboards; her right leg is raised straight up beside her head, knee fully straight, calf close beside her ear, toes pointed toward the ceiling, the two legs forming one long vertical line. Her right hand holds her raised right ankle, fingers wrapped lightly around it; her left arm extends out to the side at shoulder height for balance, hand open and relaxed. Torso upright and facing the viewer, pelvis square`
+要点：两腿分工写死+one long vertical line 几何锚；同侧手握踝、另一臂肩高平衡；pausing...find her balance 间隙感；构图 `Vertical composition, full body visible including the raised foot, generous head margin` 防抬脚出框。
+场景日常物件：floor-to-ceiling mirror 映背+抬腿、wooden ballet barre、towel draped over barre、water bottle+phone face-down、open dance bag folded clothes、slippers kicked off unevenly、tall windows half-open sheer curtains+dust motes+city rooftops。
+现代低马尾碎发无首饰。表情不默认（来源半垂眼冷淡句不吸收，用户已删默认表情），按当次写；肤色不带 blood-color 串。
