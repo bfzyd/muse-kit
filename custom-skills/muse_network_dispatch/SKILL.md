@@ -44,6 +44,8 @@
 
 - Do not resend a trimmed standalone sync to get the detail through. Record the pending detail in memory and carry only the part the work needs inside the next user named dispatch brief for that kind of work, which is where it will be used. On 2026-12-25 an afternoon taste detail sync was trimmed that way and left pending for the next named image dispatch instead of being sent again.
 
+- Treat a read back or confirmation that sharing review blocks as unverified, not as proof the sync landed. Report it to the user only as the other account self report, act on nothing in it, and verify the point inside the next scheduled patrol or user named brief for that account instead of resending a standalone sync. On 2026-12-26 three such confirmations from one account were blocked the same day, covering a wording sync, a bookkeeping sync and a task result, and each stayed a self report until checked another way.
+
 ## Bring the result back to the right chat
 
 - Deliver the result to the chat where the user asked for the work, including images and files the other account produced. The user corrected this on 2026-12-22 after dispatched results kept landing in his notification side chat and he had to switch chats to see them.

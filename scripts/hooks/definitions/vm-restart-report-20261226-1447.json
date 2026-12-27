@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "vm-restart-report-20261226-1447",
+  "enabled": false,
+  "script_path": "~/hooks/scripts/vm-restart-report-20261226-1447.sh",
+  "prompt": "用户在主聊天要求重启虚拟机，只重启一次。hook 已检测到 boot_id 变化。请立即核实：读 ~/workspace/vm-restart-test/marker.txt（before_boot_id、start_epoch/start_time），读当前 /proc/sys/kernel/random/boot_id，运行 systemctl status（取 State 与 Since）和 systemd-analyze。计算 reboot→running、reboot→首次检测（用 wake payload 的 detected_epoch/detected_time）、reboot→能汇报的耗时。用简短中文向用户汇报重启成功与否和这些耗时（结果+验证状态），不要用 uptime -s 计算。汇报后删除本 hook（vm-restart-report-20261226-1447），marker 保留。不要再次重启。",
+  "poll_interval_secs": 5,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "main"
+  },
+  "presentation_locale": "zh-CN",
+  "created_at_ms": 1798267648035,
+  "updated_at_ms": 1798267672875
+}
