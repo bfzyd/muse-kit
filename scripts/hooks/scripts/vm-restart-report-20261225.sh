@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source "$HATCH_HOOK_RUNTIME"
-old="54aab565-712c-47bb-9eda-1e63dd1fdc52"
+old="<UUID>"
 cur="$(cat /proc/sys/kernel/random/boot_id)"
 if [ "$cur" != "$old" ]; then
   disable_after_run

@@ -44,7 +44,7 @@ python3 ~/workspace/custom-connectors/custom.telegram/bin/tg.py getMe
 ```text
 python3 ~/workspace/custom-connectors/custom.telegram/bin/tg.py getMe
 python3 ~/workspace/custom-connectors/custom.telegram/bin/tg.py getUpdates '{"timeout": 0}'
-python3 ~/workspace/custom-connectors/custom.telegram/bin/tg.py sendMessage '{"chat_id": 6053470678, "text": "hi"}'
+python3 ~/workspace/custom-connectors/custom.telegram/bin/tg.py sendMessage '{"chat_id": <chat_id>, "text": "hi"}'
 ```
 
 - `getMe` returns the bot id, name and username. `getUpdates` returns queued updates with `update_id`, `message.chat.id` and `message.text`. `sendMessage` returns the sent message with its `message_id`.

@@ -12,7 +12,7 @@ if [ "${HATCH_HOOK_DRY_RUN:-0}" = "1" ]; then
   exit 0
 fi
 
-if [ ! -x /home/hatch/init.sh ]; then
+if [ ! -x /home/<user>/init.sh ]; then
   silent "waiting for init.sh" '{}'
   exit 0
 fi
@@ -28,7 +28,7 @@ fi
 clean_old_log() {
   local today state_file log_file
   today="$(TZ=Asia/Shanghai date +%F)"
-  state_file="${HATCH_HOOK_STATE_DIR:-/home/hatch/hooks/state}/home-init-log-clean-date"
+  state_file="${HATCH_HOOK_STATE_DIR:-/home/<user>/hooks/state}/home-init-log-clean-date"
   [ "$(cat "$state_file" 2>/dev/null)" = "$today" ] && return 0
   mkdir -p "$(dirname "$state_file")" 2>/dev/null || true
   TZ=Asia/Shanghai python3 <<'PYEOF' || true
@@ -37,10 +37,10 @@ lt = time.localtime()
 midnight = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
 cutoff = int(midnight * 1000)
 # 每天只留今天：hook 日志 + 守护/自动审批日志（2026-12-22 用户定）
-for path in ("/home/hatch/hooks/logs/home-init.jsonl",
-             "/home/hatch/hooks/logs/autoapprove-watchdog.jsonl",
-             "/home/hatch/workspace/muse-team-kit/log/daemon-log.ndjson",
-             "/home/hatch/workspace/muse-team-kit/log/auto-approve-log.ndjson"):
+for path in ("/home/<user>/hooks/logs/home-init.jsonl",
+             "/home/<user>/hooks/logs/autoapprove-watchdog.jsonl",
+             "/home/<user>/workspace/muse-team-kit/log/daemon-log.ndjson",
+             "/home/<user>/workspace/muse-team-kit/log/auto-approve-log.ndjson"):
     kept = []
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
@@ -66,7 +66,7 @@ if [ -e /run/hatch-home-init/started ]; then
   exit 0
 fi
 
-cd /home/hatch
+cd /home/<user>
 {
   touch /run/hatch-home-init/started
   printf '\n[%s] init started\n' "$(date -Is)"

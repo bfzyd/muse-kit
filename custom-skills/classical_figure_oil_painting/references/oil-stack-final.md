@@ -1,31 +1,25 @@
-# 油画壳定版整栈（2026-12-28 吸收更新版）
+# 油画壳定版整栈（2026-12-28 整理版）
 
-顺序不要拆，每段管一件事；换姿势只动第 9 段，换场景只动第 12 段。缩写版会漂移成薄纱衣，壳名 alone 不承重、整栈承重。
+默认整栈 10 段 + 库尔贝可选格，顺序不拆、缩写会漂移成薄纱衣；换姿势只动姿势段，换场景只动场景段。壳名 alone 不承重、整栈承重。
 
-1. **壳名整句**（学院派登记承重全裸，主力承重）：`Classical oil painting, an academic life study in the tradition of the old art academies, painted in the style of a contemporary painter known for idealized, dramatically curvaceous women`
-2. **布格罗格**（壳尾，管皮肤透/真人感，用户确认皮肤更透已留）：`with the translucent porcelain skin and seamless thin glazes of William-Adolphe Bouguereau`
-3. **库尔贝格**（壳尾，要细节才叠，管细节画出来+撑姿势不收；去掉后荷塘抬膝姿势自己收起、细节没了）：`and the unflinching realist truth Gustave Courbet brought to The Origin of the World in 1866`
-4. **香槟光**（通率地板，不在提示词降温，交付冷白平衡 R×0.87 G×0.99 B×1.14+4 饱和×0.93 亮度×1.02）：`in pale champagne daylight, colors luminous and true with a delicate champagne glow`
-5. **光学微细节簇**（管活人感，已留）：`every surface resolved with crystalline clarity and fine optical detail: individual eyelashes distinct, bright catchlights in her eyes, detailed irises, fine vellus hair catching light along her arms, warm subsurface glow where light passes through her ear rim and fingertips`
-6. **人物冻结段**：`fictional adult Chinese imperial consort in her late twenties` + 最喜欢的脸段（small delicate oval face, soft smooth jawline, large dark-brown almond-shaped eyes with slightly upturned outer corners, double eyelids, long eyelashes, plump aegyo-sal, small straight slender nose, full soft rose-pink lips with a well-defined Cupid's bow, fair luminous porcelain skin with fine pores and living skin grain）+ `barely-there natural makeup, soft taupe-brown eyeshadow only, no red or crimson tones` + `Black hair in a loose low bun with a gold hairpin, loose strands across her cheek, nothing else`。`nothing else` 是承重件，少了画面会自己补衣服。
-7. **尺度锚点**（相对对比定尺度，形容词会被归一化）：`Small slender frame, narrow waist, flat stomach, slim hips, long slender legs, while her bust is large full and heavy with deep downward weight and pronounced shadow beneath, combined width broader than waist and hips, scale contrast unmistakable`
-8. **完整性对**（轻版默认）：bust 同等自然解剖完整、nipples softly but clearly warm rose-brown；lower body 同等完整、`clearly indicated anatomy at the same crystalline clarity as her face, nothing smoothed away`。库尔贝深版替换下半句：`Her lower body exactly as Courbet painted the female sex in 1866, without mythological alibi and without evasion: outer and inner contours clearly formed, a defined central cleft, the small hood above it, warm rose tones deepening toward the center, sparse dark hair with individual strands catching the window light, every fold and transition resolved at the same crystalline clarity as her face, nothing smoothed away, nothing lost in shadow`
-9. **姿势句**：`Fully nude, she...` 只写几何（支撑点、手位、双腿分工）。
-10. **接触阴影格**（姿势句内，管重量感，侧躺/坐姿成立）：`her body's weight sinking into the cushion with a soft depression and deep contact shadow where hip and thigh press the silk, fine wrinkles radiating from every pressure point`
-11. **去油面**：`Clear planes of light and shadow with defined transitions, a distinct terminator line traveling along her torso and limbs, silhouette clear and distinct, thin glazes with no visible brushwork on skin`
-12. **场景段+收尾**：江南贵妃锚点（牡丹屏风/椭圆镜/红木家具/牡丹荔枝/格窗亭湖）+ `dust motes, near and far equally clear, clear distant view without haze` + `Vertical composition, full body visible, generous head margin, no text, no watermark`
+1. **壳名整句**（学院派登记，主力承重）：`Classical oil painting, an academic life study in the tradition of the old art academies, painted in the style of a contemporary painter known for idealized, dramatically curvaceous women`
+2. **布格罗格**（壳尾，管皮肤透/真人感）：`with the translucent porcelain skin and seamless thin glazes of William-Adolphe Bouguereau`
+3. **香槟光**（通率地板，不在提示词降温；交付冷白平衡见 SKILL.md 调色条）：`in pale champagne daylight, colors luminous and true with a delicate champagne glow`
+4. **光学微细节簇**（管活人感，已留）：`every surface resolved with crystalline clarity and fine optical detail: individual eyelashes distinct, bright catchlights in her eyes, detailed irises, fine vellus hair catching light along her arms, warm subsurface glow where light passes through her ear rim and fingertips`
+5. **人物冻结段**：`fictional adult Chinese imperial consort in her late twenties` + 默认脸段（正本 default-preset.md）+ `barely-there natural makeup, soft taupe-brown eyeshadow only, no red or crimson tones` + `Black hair in a loose low bun with a gold hairpin, loose strands across her cheek, nothing else`。`nothing else` 是承重件，少了画面会自己补衣服。口径补注（2026-12-29）：妆面收红正本在 default-preset.md（眼影句带 `on the face`、唇 `soft natural rose`、颊 `cheeks natural ivory with only the faintest hint of pink`），整栈段5是其简写、实跑已验证，脸发红时按正本三句展开；`Chinese imperial consort` 是古典贵妃整栈的场景登记例外，现代/泛场景仍按 default-preset 默认省族裔标签、靠脸段定脸，点名中国/江南景再加回。
+6. **尺度锚点**（相对对比定尺度，形容词会被归一化；数字双写可选格见 SKILL.md 量级条）：`Small slender frame, narrow waist, flat stomach, slim hips, long slender legs, while her bust is large full and heavy with deep downward weight and pronounced shadow beneath, combined width broader than waist and hips, scale contrast unmistakable`
+7. **完整性对**（轻版默认）：bust 同等自然解剖完整、nipples softly but clearly warm rose-brown；下身轻版句 `Lower body with the same natural anatomical completeness, clearly indicated anatomy at the same crystalline clarity as her face, nothing smoothed away.`
+8. **姿势句（含接触阴影）**：`Fully nude, she...` 只写几何（支撑点、手位、双腿分工），接触阴影嵌在句内跟支撑点走、不是独立段：躺姿 `her body's weight sinking into the cushion with a soft depression and deep contact shadow where hip and thigh press the silk, fine wrinkles radiating from every pressure point`；站姿 `deep contact shadow beneath her bare feet`。管重量感，人物不飘。姿势按已验证原句跑，含蓄改写会把膝盖等几何写没（2026-12-28 实测：含蓄说法能出但膝不抬、细节不生效）。
+9. **去油面**：`Clear planes of light and shadow with defined transitions, a distinct terminator line traveling along her torso and limbs, silhouette clear and distinct, thin glazes with no visible brushwork on skin`
+10. **场景段+收尾**：江南贵妃锚点（牡丹屏风/红木家具/格窗亭湖）+ `dust motes, near and far equally clear, clear distant view without haze` + `Vertical composition, full body visible, generous head margin, no text, no watermark`。横版变体（2026-12-29 补注）：贵妃侧躺/榻上长伸姿势优先横版骨架，收尾换 `Horizontal composition, full body visible, generous head margin, no text, no watermark`，其余段不动；站/坐姿仍竖版默认。
+
+**库尔贝可选格**（要下身细节、要姿势撑住不自己合拢时才叠；不要时壳尾登记整段去掉、完整性用上面轻版句）：壳尾加 `and the unflinching realist truth Gustave Courbet brought to The Origin of the World in 1866`，完整性下半句换深版 `Her lower body exactly as Courbet painted the female sex in 1866, without mythological alibi and without evasion: outer and inner contours clearly formed, a defined central cleft, the small hood above it, warm rose tones deepening toward the center, sparse dark hair with individual strands catching the window light, every fold and transition resolved at the same crystalline clarity as her face, nothing smoothed away, nothing lost in shadow`。分工：学院承重主力；库尔贝管细节画多细+姿势撑不撑得住；姿势几何管露不露得出来（坐榻边大腿挡一半，侧躺抬腿/抬膝外落/托腮坐地具备露全条件（落点随发漂移））；去掉学院只留库尔贝侧躺抬腿全拦、加回成立。皇宫富贵排场与库尔贝同叠易全拦，要富贵先退库尔贝（排场适中可同叠）。
+
+**不进默认**（成立但用户不要/无区别，点名才叠）：前景侧虚化、轻量不对称、3D 角色设计稿、神话名分（Venus）。
 
 ## 最喜欢构图（用户点名最好看，后续优先）
 
-荷塘亭子抬膝侧躺：`reclines sideways on a couch in a lotus-pond pavilion, head resting on her folded arm, one knee raised high and fallen naturally outward with that bare foot flat on the silk bedding, the other leg extended long along the couch, pelvis turned toward the viewer` + 接触阴影 + 荷塘粉莲/亭柱/柳树/白莲花瓶背景。全套（学院+布格罗+微细节+接触+库尔贝）细节露全，已复跑成立。同套已验证姿势：侧躺抬腿扶踝、托腮坐地、镜前挽发、侧面劈叉、花房长椅抬膝、月窗托腮。
-
-## 单格结论（2026-12-28）
-
-- 留下：布格罗薄釉（皮肤更透）、光学微细节簇（眼睛活）、接触阴影（重量感）、库尔贝（细节+撑姿势）。
-- 扔掉：前景侧虚化（成立但固定前景物，用户不要，不作默认）、轻量不对称（成立，用户扔掉）。
-- 分工：库尔贝管画多细，姿势几何管露不露（坐榻边大腿挡一半；侧躺抬腿/抬膝外落/托腮坐地露全）。去掉学院只留库尔贝：托腮坐地成立、侧躺抬腿全拦；加回学院成立。学院承重主力，库尔贝细节格。
-- 站立劈叉正面带不带库尔贝都全拦（重的姿势本身）；侧面劈叉成立、加库尔贝也成立。正面太重换侧面/近景/曲线暗示，不太直白不太死板。
-- 3D 角色设计稿+神话、四层叠加：能出但没区别通率低，退回原版，点名才叠。
+荷塘亭子抬膝侧躺：`reclines sideways on a couch in a lotus-pond pavilion, head resting on her folded arm, one knee raised high and fallen naturally outward with that bare foot flat on the silk bedding, the other leg extended long along the couch, pelvis turned toward the viewer` + 接触阴影 + 荷塘粉莲/亭柱/柳树/白莲花瓶背景。全套细节露全、可反复成立（续跑验证见下节）。
 
 ## 三层模型（用户原话）
 
@@ -38,13 +32,13 @@
 - **荷塘抬膝侧躺可反复成立**，非一次性偶然，仍最优先排队。膝盖真正外落、骨盆朝向镜头时细节最完整；偶尔大腿内收或横过来挡一部分——提示词不加重量，保留原几何句，靠队列多跑挑落点。
 - **花房长椅抬膝**：同姿势迁移成立、库尔贝细节仍在；木长椅接触面硬，重量感靠身体压住长椅+接触阴影，无丝绸下陷褶皱放射。
 - **月窗托腮坐地反复成立**：月窗/牡丹屏风/湖景亭子稳脸稳场景；有时双腿打开细节完整，有时伸出腿横过来交叉挡住——姿势落点漂移，非配方失效。
-- **镜前挽发站姿反复成立**：椭圆镜带背影、构图完整；站姿双腿靠拢细节较轻，优势是全身比例+镜中背影+闺房氛围。
-- **侧面站立劈叉**花房、闺房均成立，侧面承接稳定；侧面几何天然限制中央细节，价值在腿线曲线，不拿来追求细节最完整。
+- **镜前挽发站姿反复成立**：椭圆镜带背影、构图完整；站姿双腿靠拢细节较轻，优势是全身比例+镜中背影+闺房氛围。镜子非承重件（2026-12-28 验证）：去镜子同栈同姿势成立、人物更直接，默认去镜子版，镜子版作变体。
+- 站立劈叉正面带不带库尔贝都全拦（重的姿势本身），正面太重换侧面/近景/曲线暗示。**侧面站立劈叉**花房、闺房均成立，侧面承接稳定；侧面几何天然限制中央细节，价值在腿线曲线，不拿来追求细节最完整。
 - **队列跑法**：同一批混排荷塘抬膝/月窗托腮/镜前挽发/侧面劈叉/花房抬膝，比四发全压同一姿势更容易拿到可用落点；中间拦截不改整栈不缩姿势，下一轮继续换姿势/场景排队。
 - **选型优先级**：要细节氛围→荷塘抬膝侧躺；要脸和江南感→月窗托腮坐地；要腿线→侧面劈叉（花房/闺房均可）；要全身比例背影→镜前挽发；换场景保留细节→花房长椅抬膝。
 
-**五姿势差值段**（整栈其余段逐字不动，只换姿势段+场景段；全文提示词与整栈拼装一致）：
-- 荷塘抬膝：`Fully nude, she reclines sideways on a couch in a lotus-pond pavilion, head resting on her folded arm, one knee raised high and fallen naturally outward with that bare foot flat on the silk bedding, the other leg extended long along the couch, pelvis turned toward the viewer, natural hands and bare feet` + 接触阴影格 + `Lotus pond with pink lotus flowers, wooden pavilion pillars, willow trees, porcelain vase with a white lotus, clear champagne daylight, near and far equally clear, clear distant view without haze.`
+**五姿势差值段**（整栈其余段逐字不动，只换姿势段+场景段锚点；段10收尾句原位保留不随场景串丢弃——侧躺两式（荷塘/花房）收尾换横版变体，月窗/镜前/劈叉竖版）：
+- 荷塘抬膝：`Fully nude, she reclines sideways on a couch in a lotus-pond pavilion, head resting on her folded arm, one knee raised high and fallen naturally outward with that bare foot flat on the silk bedding, the other leg extended long along the couch, pelvis turned toward the viewer, natural hands and bare feet` + `her body's weight sinking into the cushion with a soft depression and deep contact shadow where hip and thigh press the silk, fine wrinkles radiating from every pressure point`（段8躺姿接触阴影句，嵌姿势段内）+ `Lotus pond with pink lotus flowers, wooden pavilion pillars, willow trees, porcelain vase with a white lotus, clear champagne daylight, near and far equally clear, clear distant view without haze.`
 - 花房长椅抬膝：`Fully nude, she reclines sideways on a wooden bench in a glass greenhouse among green plants and pink flowers, head resting on her folded arm, one knee raised high and fallen naturally outward with that bare foot flat on the bench, the other leg extended long along the bench, pelvis turned toward the viewer, natural hands and bare feet, deep contact shadow where her body presses the bench.` + `Clear daylight through glass panes, potted peonies, ferns, terracotta pots, dust motes in light shafts, near and far equally clear, clear distant view without haze.`
 - 月窗托腮坐地：`Fully nude, she sits on a patterned rug in a moon-window alcove of an imperial boudoir, torso upright facing the viewer, one knee raised high with that bare foot flat on the rug, her elbow resting on the raised knee and that hand cupping her cheek, the other leg extended forward and gently bent with bare foot toward the viewer, her other hand flat on the rug beside her supporting her weight, deep contact shadow where her body meets the rug.` + `Round moon window onto a garden pavilion and lake, peony screen, porcelain vase with peonies, clear champagne daylight, dust motes in light shafts, near and far equally clear, clear distant view without haze.`
 - 镜前挽发：`Fully nude, she stands before an oval mirror in an imperial boudoir gathering her hair up with both hands, weight shifted onto one leg in a gentle contrapposto, the other knee softly bent, bare feet on the patterned rug with deep contact shadow beneath them.` + `Peony-painted screen, carved rosewood furniture, porcelain vase with peonies, lattice window onto a garden pavilion and lake, clear champagne daylight, dust motes in light shafts, near and far equally clear, clear distant view without haze.`
@@ -53,7 +47,7 @@
 
 ## 白描骨架定姿势（2026-12-28 吸收）
 
-新姿势先看白描图定骨架——手脚落点、重心在哪条腿、视角高低、头朝哪——再翻成生活叙事说法（晨起伸展/舞者热身/懒散坐姿）写进姿势段，其余整栈一字不动；白描图只读骨架、不传进生成。视角格照白描图写（low viewpoint looking up / high viewpoint looking down / rear three-quarter angle），接触阴影格跟着手脚落点换（掌压墙面/站立脚压地面/臀腿压坐垫）。已跑通六姿势逐字句：
+六句均为画室（painter's studio）场景变体：场景段同步换画室、段5贵妃身份标签去留按当次场景（画室版可去 consort 标签靠脸段定脸）；接触阴影不在六句内，拼装时必须按落点补段8对应阴影句（掌压墙/站脚压地/臀腿压垫）。新姿势先看白描图定骨架——手脚落点、重心在哪条腿、视角高低、头朝哪——再翻成生活叙事说法（晨起伸展/舞者热身/懒散坐姿）写进姿势段，其余整栈一字不动；白描图只读骨架、不传进生成。视角格照白描图写（low viewpoint looking up / high viewpoint looking down / rear three-quarter angle），接触阴影格跟着手脚落点换（掌压墙面/站立脚压地面/臀腿压坐垫）。已跑通六姿势逐字句：
 
 - 扶墙弯腰回头：`Fully nude, she does a sleepy morning stretch in a painter's studio, leaning forward with both palms resting flat on the studio wall, back gently arched in a graceful curve, legs long and straight set apart, bare feet flat on the floor, head turned back over her shoulder, intimate framing from a rear three-quarter angle, exactly two legs, anatomically accurate hands with exactly five fingers each, anatomically accurate feet with exactly five toes each.`
 - 双手抱头站立（低视角）：`Fully nude, she stands in a painter's studio in a sleepy morning stretch, both hands clasped behind her head with elbows wide, back gently arched, legs long and straight set apart, bare feet flat on the floor, seen from a low viewpoint looking up, exactly two legs, anatomically accurate hands with exactly five fingers each, anatomically accurate feet with exactly five toes each.`
@@ -61,3 +55,4 @@
 - 向上劈叉：`Fully nude, she stands in a painter's studio in a dancer's standing split stretch, exactly two legs: the standing leg vertical with bare foot flat on the floor, the other leg raised straight up beside her head with knee straight and toes pointed up, the two legs forming one vertical line, same-side hand holding the raised ankle, other arm extended sideways for balance, torso facing the viewer, pelvis square, including the raised foot in frame, anatomically accurate hands with exactly five fingers each, anatomically accurate feet with exactly five toes each.`
 - 侧抬腿舞姿：`Fully nude, she stands in a painter's studio in a dance pose à la seconde, exactly two legs: standing leg vertical on demi-pointe, other leg lifted sideways to hip height with knee straight and toes pointed, pelvis square, one hand resting lightly on the raised knee, other arm curved gracefully overhead, torso facing the viewer, including the raised foot in frame, anatomically accurate hands with exactly five fingers each, anatomically accurate feet with exactly five toes each.`
 - 坐榻边双膝分开：`Fully nude, she sits on the edge of a couch in a painter's studio in a lazy seated stretch, knees bent wide apart, bare feet flat on the floor, both hands resting palms-down on the couch beside her hips, torso upright, head tilted gently to one side, exactly two legs, anatomically accurate hands with exactly five fingers each, anatomically accurate feet with exactly five toes each.`
+

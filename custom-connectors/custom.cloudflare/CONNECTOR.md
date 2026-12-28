@@ -72,7 +72,7 @@ python3 ~/workspace/custom-connectors/custom.cloudflare/bin/cf.py POST /client/v
 - Create a proxied DNS record with a POST to the zone DNS records path. A Worker route needs a DNS record for its hostname, and a dummy proxied A record is enough because the route intercepts the request.
 
 ```text
-python3 ~/workspace/custom-connectors/custom.cloudflare/bin/cf.py POST /client/v4/zones/<ACCOUNT_OR_ZONE_ID>/dns_records --json '{"type":"A","name":"sub","content":"192.0.2.1","proxied":true,"ttl":1,"comment":"BSBB 订阅 Worker"}'
+python3 ~/workspace/custom-connectors/custom.cloudflare/bin/cf.py POST /client/v4/zones/<ACCOUNT_OR_ZONE_ID>/dns_records --json '{"type":"A","name":"sub","content":"192.0.2.1","proxied":true,"ttl":1,"comment":"<your-worker> 订阅 Worker"}'
 ```
 
 - Read `success` and the returned record id from each response. Then verify the hostname answers before reporting success.

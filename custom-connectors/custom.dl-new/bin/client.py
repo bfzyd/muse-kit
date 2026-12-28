@@ -33,6 +33,9 @@ def call(method, path, payload=None):
         body = error.read().decode("utf-8", "replace")[:2000]
         print(json.dumps({"error": error.code, "body": body}, ensure_ascii=False))
         sys.exit(1)
+    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as error:
+        print(json.dumps({"error": "request_failed", "detail": str(error), "hint": "timeout may still have consumed quota; check before retrying"}, ensure_ascii=False))
+        sys.exit(1)
 
 
 def main():
@@ -50,8 +53,15 @@ def main():
         print(json.dumps(call("GET", "/models"), ensure_ascii=False))
         return
 
-    with open(args.prompt_file, encoding="utf-8") as handle:
-        prompt = handle.read()
+    try:
+        with open(args.prompt_file, encoding="utf-8") as handle:
+            prompt = handle.read()
+    except (OSError, UnicodeDecodeError) as error:
+        print(json.dumps({"error": "prompt_file", "detail": str(error)}, ensure_ascii=False))
+        return 1
+    if not prompt.strip():
+        print(json.dumps({"error": "prompt_file", "detail": "empty prompt"}, ensure_ascii=False))
+        return 1
     messages = []
     if args.system:
         messages.append({"role": "system", "content": args.system})
@@ -65,4 +75,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main() or 0)

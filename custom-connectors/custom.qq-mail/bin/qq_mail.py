@@ -19,9 +19,12 @@ PROXY = ("127.0.0.1", 7890)
 def load_cred():
     if not os.path.exists(SECRET):
         sys.exit(json.dumps({"ok": False, "error": "qq-mail.secret not found; authorization code not set up yet"}))
-    with open(SECRET, encoding="utf-8") as f:
-        c = json.load(f)
-    return c["email"], c["auth_code"]
+    try:
+        with open(SECRET, encoding="utf-8") as f:
+            c = json.load(f)
+        return c["email"], c["auth_code"]
+    except (OSError, ValueError, KeyError, TypeError):
+        sys.exit(json.dumps({"ok": False, "error": "qq-mail.secret unreadable or missing email/auth_code"}))
 
 
 def proxied_tls(host, port):
@@ -91,7 +94,8 @@ def fetch_list(m, folder, limit, criteria="ALL"):
     typ, data = m.uid("search", None, criteria)
     uids = data[0].split() if data and data[0] else []
     out = []
-    for uid in uids[-limit:][::-1]:
+    limit = max(0, limit)
+    for uid in (uids[-limit:] if limit else [])[::-1]:
         typ, d = m.uid("fetch", uid, "(BODY.PEEK[HEADER.FIELDS (FROM TO SUBJECT DATE)])")
         raw = d[0][1] if d and isinstance(d[0], tuple) else b""
         item = summarize(raw)
@@ -113,12 +117,17 @@ def main():
     a = ap.parse_args()
 
     if a.cmd == "send":
+        with open(a.body_file, encoding="utf-8") as fh:
+            body_text = fh.read()
         s, user = smtp_conn()
-        msg = EmailMessage()
-        msg["From"], msg["To"], msg["Subject"] = user, a.to, a.subject
-        msg.set_content(open(a.body_file, encoding="utf-8").read())
-        s.send_message(msg)
-        s.quit()
+        try:
+            msg = EmailMessage()
+            msg["From"], msg["To"], msg["Subject"] = user, a.to, a.subject
+            msg.set_content(body_text)
+            s.send_message(msg)
+        finally:
+            try: s.quit()
+            except Exception: pass
         print(json.dumps({"ok": True, "sent_to": a.to, "subject": a.subject}, ensure_ascii=False))
         return
 
@@ -140,13 +149,16 @@ def main():
             # QQ IMAP SEARCH ignores criteria and returns everything; filter locally.
             res = fetch_list(m, a.folder, 100000)
             kw = a.keyword.lower()
-            res["messages"] = [x for x in res["messages"]
-                               if kw in x["subject"].lower() or kw in x["from"].lower()][:a.limit]
-            res["matched"] = len(res["messages"])
+            hits = [x for x in res["messages"]
+                    if kw in x["subject"].lower() or kw in x["from"].lower()]
+            res["matched"] = len(hits)
+            res["messages"] = hits[:max(0, a.limit)]
             print(json.dumps(res, ensure_ascii=False))
         elif a.cmd == "get":
             m.select(f'"{a.folder}"', readonly=True)
             typ, d = m.uid("fetch", a.uid, "(BODY.PEEK[])")
+            if typ != "OK" or not d or not isinstance(d[0], tuple):
+                print(json.dumps({"ok": False, "error": f"uid {a.uid} not found in {a.folder}"}, ensure_ascii=False)); return
             raw = d[0][1]
             msg = email.message_from_bytes(raw)
             body = ""
@@ -165,18 +177,21 @@ def main():
             dest = "Deleted Messages" if a.cmd == "trash" else a.dest
             uids = a.uid if isinstance(a.uid, list) else [a.uid]
             m.select(f'"{a.folder}"')
+            failed = []
             for uid in uids:
                 typ, _ = m.uid("copy", uid, f'"{dest}"')
-                if typ != "OK":
-                    # QQ trash folder name fallback
+                if typ != "OK" and a.cmd == "trash":
+                    # QQ trash folder name fallback (trash only, never for move)
                     for alt in ("已删除", "Trash", "INBOX.Trash"):
                         typ, _ = m.uid("copy", uid, f'"{alt}"')
                         if typ == "OK":
                             dest = alt; break
                 if typ == "OK":
                     m.uid("store", uid, "+FLAGS", "\\Deleted")
+                else:
+                    failed.append(uid)
             m.expunge()
-            print(json.dumps({"ok": True, "moved_to": dest, "uids": uids}, ensure_ascii=False))
+            print(json.dumps({"ok": not failed, "moved_to": dest, "uids": uids, "failed": failed}, ensure_ascii=False))
     finally:
         try:
             m.logout()

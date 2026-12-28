@@ -1,3 +1,8 @@
+---
+name: imagefree-image-generation
+description: Generate an image on imagefree.net with the cloud browser, ONLY when the user explicitly says 去生图站生成图片, 去生图站生产 or 去生图站生图, or otherwise explicitly asks for an external image model/site. Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill; do not use this as silent fallback.
+---
+
 # ImageFree Image Generation
 
 Generate images on [imagefree.net](https://imagefree.net/) (free, no sign-up) through the cloud browser, and deliver the downloaded file in chat.
@@ -46,7 +51,7 @@ The one exception: when the user supplies a full, detailed prompt of their own a
 
 - Open the downloaded image with `muse.read` and confirm it matches what the user asked for: right subject and storyline, right exposure level, no glaring anatomy or face distortion.
 - If it is the wrong subject entirely, clearly more covered than asked, or badly distorted, do not just deliver it and ask. Automatically regenerate in the same browser task with a clearer, stronger crafted English prompt, up to two automatic retries, then deliver the best result. A funny mismatch can be shown briefly while the retry runs, but the retry never waits for the user's confirmation.
-- Deliver the image as an attachment on its own line, with one short sentence before it naming the site and the aspect ratio used. Say plainly when the final result still differs from what was asked. Keep the reply short and direct.
+- Deliver the image as an attachment on its own line, with one short natural sentence and no route/size label. Say plainly when the final result still differs from what was asked. Keep the reply short and direct.
 
 ## If the browser step refuses to fill the prompt
 

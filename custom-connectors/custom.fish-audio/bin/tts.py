@@ -3,7 +3,7 @@
 
 Usage:
   python3 tts.py --text "你好" --out ~/workspace/fish-test.mp3
-  python3 tts.py --text "你好" --out out.mp3 --reference-id <voice_model_id> --model s2.1-pro-free
+  python3 tts.py --text "你好" --out out.mp3 --reference-id <voice_model_id> --model s3-pro
 """
 import argparse
 import json
@@ -43,8 +43,10 @@ def main():
         method="POST",
     )
     request.add_header("Content-Type", "application/json")
-    if args.model:
-        request.add_header("model", args.model)
+    if not args.model:
+        print(json.dumps({"ok": False, "error": "empty --model would fall back to paid s3-pro; pass s3-pro-free explicitly"}, ensure_ascii=False))
+        return 2
+    request.add_header("model", args.model)
     add_surrogate_to_request(request, "custom.fish-audio", allowed_hosts=["api.fish.audio"])
 
     try:
@@ -54,6 +56,12 @@ def main():
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:500]
         print(json.dumps({"ok": False, "status": exc.code, "error": detail}, ensure_ascii=False))
+        return 1
+    except (urllib.error.URLError, TimeoutError, RuntimeError) as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
+        return 1
+    if not audio:
+        print(json.dumps({"ok": False, "error": "empty audio response", "content_type": content_type}, ensure_ascii=False))
         return 1
 
     out = os.path.expanduser(args.out)

@@ -21,14 +21,23 @@ export default {
     const url = new URL(request.url);
     if (request.method === "POST" && (url.pathname === "/push" || url.pathname.startsWith("/push/"))) {
       const account = url.pathname === "/push" ? "dahao" : url.pathname.slice("/push/".length);
-      const secretName = ACCOUNTS[account];
-      if (!secretName || !timingSafeEqual(request.headers.get("x-push-secret") || "", env[secretName] || "")) {
+      const secretName = Object.hasOwn(ACCOUNTS, account) ? ACCOUNTS[account] : null;
+      const expected = secretName ? env[secretName] : null;
+      if (!expected || !timingSafeEqual(request.headers.get("x-push-secret") || "", expected)) {
         return new Response("not found", { status: 404 });
       }
+      const clen = Number(request.headers.get("content-length") || 0);
+      if (clen > 262144) return new Response("too large", { status: 413 });
       let body;
       try {
-        body = await request.json();
+        const text = await request.text();
+        if (text.length > 262144) return new Response("too large", { status: 413 });
+        body = JSON.parse(text);
       } catch {
+        return new Response("bad json", { status: 400 });
+      }
+      if (!body || typeof body !== "object" || Array.isArray(body)
+          || typeof body.checked_at !== "string" || typeof body.healthy !== "boolean") {
         return new Response("bad json", { status: 400 });
       }
       body.account = account;
@@ -41,19 +50,23 @@ export default {
     }
     if (request.method === "GET" && url.pathname.startsWith("/status/")) {
       const token = url.pathname.slice("/status/".length);
-      if (!timingSafeEqual(token, env.STATUS_TOKEN || "")) {
+      if (!env.STATUS_TOKEN || !timingSafeEqual(token, env.STATUS_TOKEN)) {
         return new Response("not found", { status: 404 });
       }
       const accounts = {};
       for (const account of Object.keys(ACCOUNTS)) {
         let obj = await env.STATUS_R2.get(`status-${account}.json`);
-        if (!obj && account === "dahao") obj = await env.STATUS_R2.get("status.json");
+        let legacy = false;
+        if (!obj && account === "dahao") { obj = await env.STATUS_R2.get("status.json"); legacy = !!obj; }
         if (!obj) {
           accounts[account] = null;
           continue;
         }
         try {
-          accounts[account] = JSON.parse(await obj.text());
+          const parsed = JSON.parse(await obj.text());
+          // Legacy key must not present stale state as current.
+          const ts = legacy ? Date.parse(String(parsed.checked_at || "").replace(" ", "T") + "+08:00") : NaN;
+          accounts[account] = legacy && !(ts > Date.now() - 2 * 3600 * 1000) ? null : parsed;
         } catch {
           accounts[account] = null;
         }

@@ -43,18 +43,18 @@ bash ~/workspace/muse-kit/install.sh
 ## 步骤 3：验收（逐项报实际数字）
 
 ```bash
-ls ~/workspace/custom-skills | wc -l        # 应为 15
-ls ~/workspace/custom-connectors | wc -l    # 应为 9
+ls ~/workspace/custom-skills | wc -l        # 应为 16
+ls ~/workspace/custom-connectors | wc -l    # 应为 10
 ls ~/AGENTS.md ~/SOUL.md ~/init.sh          # 提示词与 init 就位
 ls ~/workspace/autoapprove-setup ~/hooks/scripts ~/workspace/backup/make_backup.py
 ```
 
-预期技能（15）：classical_figure_oil_painting、cueshot-review-room-starter、cueshot-shot-designer-starter、direct_network_probe、github_fork_upstream_sync、image_generation、imagefree_image_generation、muse-video、muse-video-prompt-skill、muse_auto_approve_mihomo、muse_network_dispatch、paired_device_capability_probe、secret_config_edit_cleanup、side_chat_deletion、skill_creator。
-预期连接器（9）：custom.25ch-muse、custom.cloudflare、custom.cloudflare-main、custom.dl-new、custom.fish-audio、custom.moark、custom.qq-mail、custom.tavily、custom.telegram。
+预期技能（16）：classical_figure_oil_painting、seek-vault-universal、cueshot-review-room-starter、cueshot-shot-designer-starter、direct_network_probe、github_fork_upstream_sync、image_generation、imagefree_image_generation、muse-video、muse-video-prompt-skill、muse_auto_approve_mihomo、muse_network_dispatch、paired_device_capability_probe、secret_config_edit_cleanup、side_chat_deletion、skill_creator。
+预期连接器（10）：custom.25ch-muse、custom.cloudflare、custom.cloudflare-main、custom.dl-new、custom.fish-audio、custom.moark、custom.qq-mail、custom.tavily、custom.telegram、custom.wanai8。
 
 ## 步骤 4：装完后的人工项（列给用户，不要擅自做）
 
-1. **注册凭据**：Moark、Fish Audio、Tavily、dl.new、Telegram、Cloudflare 的 API Key 逐个通过安全存储注册，注册一个验一个（用无害的只读调用验证）。
+1. **注册凭据**：Moark、Fish Audio、Tavily、dl.new、wanai8、Telegram、Cloudflare 的 API Key 逐个通过安全存储注册，注册一个验一个（用无害的只读调用验证）；QQ 邮箱授权码与 2.5channel 凭据按各自 CONNECTOR.md 补齐。
 2. **Cloudflare 模板占位符**：两个 Cloudflare 连接器里的 `<your-email@example.com>`、`<ACCOUNT_OR_ZONE_ID>` 等换成自己账号的值（邮箱/ID 是标识符不是密钥；Global API Key 只进安全存储）。只用一个 Cloudflare 账号的，另一个模板连接器可删。
 3. **自动审批本体**不在本仓：需要时按 https://github.com/he1pu/muse-team-kit 的 start.md 安装；本仓的 heal/看门狗/home-init 脚本先就位，不要擅自启用守护进程，等用户确认。
 4. **记忆与对话**不在本仓：靠每周 Drive 全量备份恢复（见 scripts/backup/RESTORE.md）。
@@ -62,5 +62,5 @@ ls ~/workspace/autoapprove-setup ~/hooks/scripts ~/workspace/backup/make_backup.
 ## 更新
 
 ```bash
-git -C ~/workspace/muse-kit pull && bash ~/workspace/muse-kit/install.sh
+git -C ~/workspace/muse-kit pull && bash ~/workspace/muse-kit/install.sh --skip-prompts   # 更新不覆盖已改提示词
 ```

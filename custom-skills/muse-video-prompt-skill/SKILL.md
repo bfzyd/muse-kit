@@ -17,8 +17,8 @@ Muse 内置视频（Muse Video）从提示词到成片的完整闭环：写提�
 6. **沉淀**：每个实验写一张案例卡进 `references/cases/`（提示词要点、结果、偏差、教训）。
 
 ## 相关 Skills
-- 上游（生成前）：`cinematic-shot-design` —— 电影镜头设计与导演风格匹配，输出可执行 prompt。
-- 下游（生成后）：`ai-director-video-review` —— AI 导演审片：技术完整性、连续性、生成痕迹检查，输出发布结论与返修方案。
+- 上游（生成前）：本地已装 `cueshot-shot-designer-starter`（`cinematic-shot-design` 的公开入门版） —— 电影镜头设计与导演风格匹配，输出可执行 prompt。
+- 下游（生成后）：本地已装 `cueshot-review-room-starter`（`ai-director-video-review` 的公开入门版） —— AI 导演审片：技术完整性、连续性、生成痕迹检查，输出发布结论与返修方案。
 - 链路见 `references/integration.md`。
 
 ## Output Contract

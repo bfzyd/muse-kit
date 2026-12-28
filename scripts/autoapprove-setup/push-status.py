@@ -10,7 +10,8 @@ v1 fields keep their original meaning. Unavailable values are null.
 Account: $STATUS_ACCOUNT or status-account.txt next to this script,
 default "dahao". Each account keeps its own status-push.secret.
 `--dry-run` prints the payload instead of pushing."""
-import json, os, subprocess, sys, time, urllib.error, urllib.request
+import json, math, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+from collections import deque
 from datetime import datetime, timezone, timedelta
 
 BASE = os.path.expanduser("~/workspace/autoapprove-setup")
@@ -21,7 +22,7 @@ TEAM_KIT = os.path.expanduser("~/workspace/muse-team-kit")
 WATCHDOG_LOG = os.path.expanduser("~/hooks/logs/autoapprove-watchdog.jsonl")
 TZ8 = timezone(timedelta(hours=8))
 PROOF = {"session_touch_ok", "connected", "subscribed_push", "reconnected",
-         "pending_found", "decided", "daemon_start"}
+         "pending_found", "decided"}
 CONN_EVIDENCE = {"connected", "subscribed_push", "reconnected", "session_touch_ok"}
 
 def account():
@@ -43,7 +44,8 @@ def svc_active(name):
 
 def proxies():
     try:
-        with urllib.request.urlopen("http://127.0.0.1:9090/proxies", timeout=5) as r:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open("http://127.0.0.1:9090/proxies", timeout=5) as r:
             return json.load(r).get("proxies") or {}
     except Exception:
         return {}
@@ -52,17 +54,26 @@ def daemon_events():
     """All parseable daemon log entries, oldest first."""
     out = []
     try:
-        lines = open(DAEMON_LOG, encoding="utf-8", errors="replace").readlines()
+        with open(DAEMON_LOG, encoding="utf-8", errors="replace") as f:
+            lines = deque(f, maxlen=20000)
     except OSError:
         return out
+    now_ms = time.time() * 1000
     for line in lines:
         try:
             d = json.loads(line)
         except Exception:
             continue
-        if isinstance(d.get("ts"), (int, float)):
+        if not isinstance(d, dict):
+            continue
+        ts = d.get("ts")
+        if isinstance(ts, (int, float)) and not isinstance(ts, bool) \
+                and math.isfinite(ts) and 0 < ts <= now_ms + 60_000:
             out.append(d)
     return out
+
+def _redact(text):
+    return re.sub(r"[A-Za-z0-9._\-]{24,}", "<redacted>", str(text))
 
 def daemon_proof_age(events):
     latest = 0
@@ -109,9 +120,10 @@ def connection(events, daemon_active):
             last_reset = max(last_reset, ts)
         if ev in ("connected", "reconnected"):
             last_connected = max(last_connected, ts)
-    connected = bool(daemon_active and last_evidence
+    connected = bool(daemon_active and last_evidence > last_reset
                      and time.time() - last_evidence / 1000 < 12 * 60)
-    subscribed = bool(last_subscribed and last_subscribed > last_reset)
+    subscribed = bool(last_subscribed and last_subscribed >= last_reset
+                      and last_subscribed >= last_connected)
     return {
         "connected": connected,
         "subscribed": subscribed,
@@ -128,21 +140,26 @@ def decision_stats(events):
     today_decisions = 0
     latencies = []
     for d in events:
-        if datetime.fromtimestamp(d["ts"] / 1000, TZ8).date() != today:
-            continue
         ev = d.get("event")
-        if ev == "pending_found":
+        if ev in ("daemon_start", "sigterm"):
+            pending.clear(); first_seen.clear()
+        elif ev == "pending_found":
             for aid in d.get("ids") or []:
                 pending.add(aid)
                 first_seen.setdefault(aid, d["ts"])
         elif ev in ("decided", "decided_fallback"):
+            if datetime.fromtimestamp(d["ts"] / 1000, TZ8).date() != today:
+                pending.discard(d.get("approval_id"))
+                continue
             today_decisions += 1
             aid = d.get("approval_id")
             pending.discard(aid)
-            if aid in first_seen:
+            if aid in first_seen and d["ts"] >= first_seen[aid]:
                 ms = int(d["ts"] - first_seen[aid])
                 latencies.append(ms)
                 last_decision_ms = ms
+    cutoff = time.time() * 1000 - 30 * 60 * 1000
+    pending = {a for a in pending if first_seen.get(a, 0) >= cutoff}
     return {
         "pending_count": len(pending),
         "last_decision_ms": last_decision_ms,
@@ -171,36 +188,41 @@ def anomalies(events, limit=10):
     """Recent anomalies + auto-recovery timeline, newest last.
     Consecutive connect_retry runs fold into one entry with a count."""
     out = []
-    retry_run = None  # [first_ts, count, last_error]
+    retry_run = None  # [first_ts, count, last_error, last_ts]
 
     def flush_retry():
         nonlocal retry_run
         if retry_run:
-            ts, count, err = retry_run
+            ts, count, err, _last = retry_run
             text = "connect_retry x%d" % count + (" " + err if err else "")
-            out.append((ts, {"time": _hms(ts), "kind": "connect_retry",
+            out.append((retry_run[3], {"time": _hms(ts), "kind": "connect_retry",
                              "text": text[:80]}))
             retry_run = None
 
     for d in events:
         ev, ts = d.get("event"), d["ts"]
         if ev == "connect_retry":
-            err = str(d.get("error") or "")[:40]
+            err = _redact(d.get("error") or "")[:40]
             if retry_run:
                 retry_run[1] += 1
                 retry_run[2] = err or retry_run[2]
+                retry_run[3] = ts
             else:
-                retry_run = [ts, 1, err]
+                retry_run = [ts, 1, err, ts]
+            continue
+        if ev in ("heartbeat", "session_touch_ok"):
+            flush_retry()
             continue
         flush_retry()
         if ev in ("decide_error", "stream_reconnect", "sigterm",
                   "reconnected", "daemon_start"):
-            extra = str(d.get("error") or d.get("status") or "")[:40]
+            extra = _redact(d.get("error") or d.get("status") or "")[:40]
             out.append((ts, {"time": _hms(ts), "kind": ev,
                              "text": (ev + " " + extra).strip()[:80]}))
     flush_retry()
     try:
-        wlines = open(WATCHDOG_LOG, encoding="utf-8", errors="replace").readlines()
+        with open(WATCHDOG_LOG, encoding="utf-8", errors="replace") as f:
+            wlines = deque(f, maxlen=2000)
     except OSError:
         wlines = []
     for line in wlines:
@@ -208,10 +230,13 @@ def anomalies(events, limit=10):
             d = json.loads(line)
         except Exception:
             continue
+        if not isinstance(d, dict):
+            continue
         ts = d.get("started_at_ms")
         outcome = d.get("outcome") or ""
         reason = d.get("reason") or ""
-        if not isinstance(ts, (int, float)):
+        if not isinstance(ts, (int, float)) or not math.isfinite(ts) \
+                or not 0 < ts <= time.time() * 1000 + 60_000:
             continue
         if outcome == "silent" and "healthy" in reason:
             continue
@@ -227,18 +252,19 @@ def recent_logs(events, limit=20):
     """Recent meaningful events for the status page: daemon events
     (minus heartbeat spam) + watchdog check outcomes, newest last."""
     out = []
-    for d in events[-300:]:
+    for d in [e for e in events if e.get('event') not in ('session_touch_ok', 'heartbeat')][-300:]:
         ev = d.get("event") or ""
         if ev in ("session_touch_ok", "heartbeat"):
             continue
         extra = ""
         if d.get("status"):
-            extra = " " + str(d["status"])
+            extra = " " + _redact(d["status"])
         elif d.get("error"):
-            extra = " " + str(d["error"])[:40]
-        out.append({"time": _hms(d["ts"]), "source": "守护", "text": ev + extra})
+            extra = " " + _redact(d["error"])[:40]
+        out.append((d["ts"], {"time": _hms(d["ts"]), "source": "守护", "text": (ev + extra)[:80]}))
     try:
-        wlines = open(WATCHDOG_LOG, encoding="utf-8", errors="replace").readlines()[-10:]
+        with open(WATCHDOG_LOG, encoding="utf-8", errors="replace") as f:
+            wlines = list(deque(f, maxlen=10))
     except OSError:
         wlines = []
     for line in wlines:
@@ -246,13 +272,16 @@ def recent_logs(events, limit=20):
             d = json.loads(line)
         except Exception:
             continue
-        ts = d.get("started_at_ms")
-        if not isinstance(ts, (int, float)):
+        if not isinstance(d, dict):
             continue
-        out.append({"time": _hms(ts), "source": "巡检",
-                    "text": "%s %s" % (d.get("outcome", ""), d.get("reason", ""))})
-    out.sort(key=lambda x: x["time"])
-    return out[-limit:]
+        ts = d.get("started_at_ms")
+        if not isinstance(ts, (int, float)) or not math.isfinite(ts) \
+                or not 0 < ts <= time.time() * 1000 + 60_000:
+            continue
+        out.append((ts, {"time": _hms(ts), "source": "巡检",
+                    "text": _redact("%s %s" % (d.get("outcome", ""), d.get("reason", "")))}))
+    out.sort(key=lambda x: x[0])
+    return [item for _, item in out[-limit:]]
 
 def build_payload():
     daemon = svc_active("muse-auto-approve")
@@ -273,8 +302,9 @@ def build_payload():
         nodes.append({"name": n, "alive": alive, "delay_ms": delay})
     events = daemon_events()
     age = daemon_proof_age(events)
+    selected_alive = any(n["alive"] for n in nodes if n["name"] == proxy_now)
     healthy = bool(daemon and mihomo and global_now == "PROXY"
-                   and any(n["alive"] for n in nodes)
+                   and selected_alive
                    and age is not None and age < 12 * 60)
     payload = {
         "checked_at": datetime.now(TZ8).strftime("%Y-%m-%d %H:%M:%S"),
@@ -292,6 +322,8 @@ def build_payload():
         "muse_probe": muse_probe(),
         "anomalies": anomalies(events),
     }
+    payload["login_blocked"] = os.path.exists(
+        os.path.expanduser("~/workspace/muse-team-kit/data/LOGIN_BLOCKED"))
     payload.update(decision_stats(events))
     return payload
 
@@ -300,15 +332,36 @@ def main():
     if "--dry-run" in sys.argv[1:]:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0
-    secret = open(SECRET_FILE).read().strip()
+    try:
+        secret = open(SECRET_FILE).read().strip()
+    except OSError as e:
+        print(f"push failed: cannot read secret file: {e}", file=sys.stderr)
+        return 1
+    if os.stat(SECRET_FILE).st_mode & 0o077:
+        print("push failed: secret file readable by group/other, chmod 600 it", file=sys.stderr)
+        return 1
+    if not secret or not re.fullmatch(r"[!-~]+", secret):
+        print("push failed: secret file empty or invalid format", file=sys.stderr)
+        return 1
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", account()):
+        print("push failed: invalid account name", file=sys.stderr)
+        return 1
     req = urllib.request.Request(
-        "https://s.example.net/push/" + account(),
+        "https://s.example.net/push/" + urllib.parse.quote(account(), safe=""),
         data=json.dumps(payload, ensure_ascii=False).encode(),
         method="POST",
         headers={"Content-Type": "application/json", "x-push-secret": secret,
                  "User-Agent": "Mozilla/5.0 (status-push)"})
-    with urllib.request.urlopen(req, timeout=15) as r:
-        ok = r.status == 200
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None  # never forward x-push-secret to another host
+    opener = urllib.request.build_opener(NoRedirect)
+    try:
+        with opener.open(req, timeout=15) as r:
+            ok = r.status == 200
+    except Exception as e:
+        print(f"push failed: {e}", file=sys.stderr)
+        return 1
     print("pushed healthy=%s nodes=%d" % (payload["healthy"], len(payload["nodes"])))
     return 0 if ok else 1
 

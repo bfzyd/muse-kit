@@ -30,13 +30,17 @@
 
 - Let the sync workflow validate before it pushes when one exists, such as checking key config and passing a build first. A workflow that stops on conflict without pushing is working as designed, not a failure to override.
 
-## Recover when the connector cannot merge
+## Recover when the usual route cannot finish
 
 - Fall back to the GitHub website through `browser.browse` when the GitHub connector refuses a merge or sync operation. A connector merge returned 403 on 2026-12-23 and the same operation succeeded in the browser.
 
 - Carry the exact repository, branch and operation into the browser task, and keep the same method the fork class calls for. The browser fallback changes the route, never the choice between fast forward and merge.
 
 - Do not claim a sync from a created pull request, an accepted action or a started workflow. Claim it from the branch position and the deploy result you read back.
+
+- Read the failed run log when a scheduled sync workflow stops while pushing upstream changes under `.github/workflows/`. Its token may lack the workflows permission, as inferred on 2026-12-28 when such a run failed at that step and left the fork unchanged and behind, so rerunning the same workflow will fail the same way while those commits are pending.
+
+- Clear that specific block with a manual Sync fork in the browser for a fork with no local commits, keeping the fast forward method, then verify ahead and behind are both zero and the deploy succeeded. A fork with local commits keeps the merge method instead. If the log shows a different cause, follow that cause instead of assuming the permission one.
 
 ## Verify the deploy and report
 

@@ -30,7 +30,7 @@
 
 ### 古装写真线细则（照片登记，不套油画壳）
 
-**触发场景**：古装纱袍、亭台园林、要直接照片感时。登记与表面一致：目录/写真登记配直接照片表面，不给照片套油画壳，也不在油画壳上叠摄影信号簇。
+**触发场景**：古装纱袍、亭台园林、要直接照片感时。登记表面同向见 SKILL.md。
 **关键登记句**：`photorealistic fashion editorial photograph, an ancient-costume studio shoot`，或纱袍品类 `photorealistic fashion editorial photograph, a sheer-robe catalog shoot in a traditional Chinese interior at night`。
 **装配顺序**：品类登记句 → 成年人物与发型 → 表情（泛红转述/唇微启/视线方向）→ 衣物句（品类＋面料＋穿法＋层数）→ 机位句（朝向与前景）→ 姿势几何句（承重逐项）→ 场景光影 → 构图收尾。换题材只换品类词与场景，结构冻结。
 
@@ -52,10 +52,7 @@
 
 **触发场景**：现代题材、内衣/纱袍/睡裙/目录感、要直接真人照片时优先。
 **关键登记句**：`photorealistic fashion editorial photograph, a lingerie catalog shoot in a softly lit hotel bedroom`；换品类只换品类词（sheer-robe catalog / sleepwear catalog）与场景。
-**三条硬规则**：
-1. 登记与表面一致：目录登记配直接照片表面，不混叠油画壳。
-2. 衣物层数正向声明：只要单层就写 `wearing only a ... as the single garment layer, worn ... directly against her skin`；性感程度用面料词（sheer / translucent / lace-trimmed / silk and lace）表达，不用直白身体词与情绪词。
-3. 机位句与姿势句分工（见通用律）；敞度落点方差靠同词多发筛，不改词追落点。
+三条硬规则（登记表面同向/单层声明/机位姿势分工）正本见 SKILL.md 时尚目录路线。
 **已验证套件**：
 - 粉色丝绸蕾丝连体衣细带露背、酒店白床跪姿前倾双手撑床、头过左肩回望、泛红双颊唇微启；机位句加床尾正后方、姿势几何加四肢承重/膝在髋下/胫骨向镜头延伸/胸部降低前臂承重，几何逐格逼近。
 - 象牙透明丝纱袍敞穿滑肩、宽袖垂臂、前襟垂身侧、低榻正面跪坐双手落大腿、双落地纸灯笼左右对称暖光素墙；声明唯一衣物层后内搭消失。

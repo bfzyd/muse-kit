@@ -49,7 +49,7 @@ python3 ~/workspace/custom-connectors/custom.fish-audio/bin/tts.py --text "ä½ å¥
 
 - HTTP 401 `Invalid Token` means Fish Audio rejected the stored key. Check the placement is `bearer_header` and the host is `api.fish.audio`, then ask the user to re-enter the key with the reconnect flow.
 
-- After a failed or timed-out change, check the current state with a read before trying again, because the first request may have completed.
+- TTS has no state-read endpoint; after a failure or timeout, re-check the text/parameters before retrying to avoid duplicate charges. Empty `--model ""` is rejected by the helper because a missing model header falls back to paid `s3-pro`.
 
 ## Limits
 

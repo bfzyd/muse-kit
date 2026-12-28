@@ -28,7 +28,7 @@ metadata:
         └─ "帮我策划/设计/构思一个视频" → ✅ 激活本 Skill
                 │
                 ├─ 用户提供参考视频（本地文件 / 可下载 URL）？
-                │   → 触发 Phase 1 拆解子流程（见 default.md §Phase 1 步骤 2.5）
+                │   → 触发 Phase 1 拆解子流程（见 `references/pipelines/default.md` §Phase 1 步骤 2.5）
                 │   → 逐镜头拆解为拉片表 → 用户校准 → 聚合为技法摘要
                 │   → 技法摘要写入 Project State，后续角色直接消费
                 │   → 下载失败：告警 + 问替代方案，不降级不猜测
@@ -52,7 +52,7 @@ metadata:
 
 ## 管线激活
 
-### Default Pipeline（8 阶段 + 1 预留，完整创作）
+### Default Pipeline（8 个主阶段，含 3.5/7.5 条件子阶段，阶段8为预留，完整创作）
 1. **需求沟通**（Director）→ 确认比例/用途/场景/约束
 2. **内容梳理**（Writer + Director）→ 故事、场景、叙事结构
 3. **视觉开发**（Art Director + Director）→ 色调、风格、场景搭建、人物设定。含反主观化规则：情绪标签映射 visual_cause 字段（见 `references/roles/art-director.md`）
@@ -87,7 +87,7 @@ metadata:
 
 ## INDEX.md 自动化
 
-> 见 `CONSTITUTION.md` §元数据治理。`build_index.py --check` 校验，`--write` 重新生成。禁止手动编辑。
+> 见 `CONSTITUTION.md` §元数据治理。`scripts/build_index.py --check` 校验，`--write` 重新生成。禁止手动编辑。
 
 ## 产出验证
 

@@ -54,23 +54,36 @@ HOME_CONFIG_FILES = ["config/skills.yaml", "config/home.yaml"]
 HOME_DIRS = ["memory", "dreams", "hooks", "subscriptions"]
 
 SECRET_PATTERNS = {
-    "private_key_header": re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    "private_key_header": re.compile(
+        rb"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY(?: BLOCK)?-----"),
     "openai_like_sk": re.compile(rb"\bsk-[A-Za-z0-9_-]{20,}"),
-    "github_token": re.compile(rb"\b(?:ghp|gho|github_pat)_[A-Za-z0-9_]{20,}"),
-    "aws_key": re.compile(rb"\bAKIA[0-9A-Z]{16}\b"),
+    "stripe_key": re.compile(rb"\b[rs]k_(?:live|test)_[A-Za-z0-9]{16,}"),
+    "github_token": re.compile(rb"\b(?:ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]{20,}"),
+    "aws_key": re.compile(rb"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    "jwt": re.compile(rb"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}"),
+    "proxy_share_link": re.compile(rb"\b(?:vmess|vless|trojan|ss)://[A-Za-z0-9+/=_@.:%#-]{20,}"),
     "bearer_token": re.compile(rb"(?i)authorization\s*[:=]\s*[\"']?bearer\s+[A-Za-z0-9._-]{20,}"),
     "api_key_assign": re.compile(
         rb"(?i)(?:api[_-]?key|secret|password|passwd|access[_-]?token|auth[_-]?token)"
         rb"\s*[:=]\s*[\"'][^\"']{12,}[\"']"),
+    # unquoted assignment (yaml / .env style); value must look token-like
+    "api_key_assign_unquoted": re.compile(
+        rb"(?im)^\s*(?:export\s+)?(?:api[_-]?key|client[_-]?secret|access[_-]?token|"
+        rb"auth[_-]?token)\s*[:=]\s*[A-Za-z0-9._\-+/=]{16,}\s*$"),
     "url_with_token_param": re.compile(
-        rb"https?://[^\s\"'<>]+[?&](?:token|key|secret|password)=[^\s\"'&<>]{8,}"),
+        rb"https?://[^\s\"'<>]+[?&](?:token|key|secret|password|access_token|"
+        rb"api_key|apikey|auth|sig|signature)=[^\s\"'&<>]{8,}"),
+    "url_userinfo_password": re.compile(
+        rb"https?://[^\s\"'<>/:@]+:[^\s\"'<>@]{8,}@[^\s\"'<>]+"),
     # Chinese-labelled secret followed by a long token-like value
     # (e.g. a push key pasted into a chat transcript; missed 2026-12-28)
     "cn_labelled_secret": re.compile(
-        r"(?:推送密钥|密钥|令牌)[^\n]{0,12}[A-Za-z0-9._\-]{24,}".encode()),
+        r"(?:推送密钥|推送Key|密钥|令牌|密码|口令|授权码)[^\n/]{0,12}"
+        r"[A-Za-z0-9._\-+=]{24,}".encode()),
     # proxy-node credential fields in yaml configs (uuid/password/psk with a value)
     "yaml_credential_field": re.compile(
-        rb"(?m)^\s*-?\s*(?:uuid|password|psk)\s*:\s*[\"']?[0-9a-fA-F-]{8,}"),
+        rb"(?m)^\s*-?\s*(?:uuid\s*:\s*[\"']?[0-9a-fA-F-]{8,}"
+        rb"|(?:password|psk)\s*:\s*[\"']?[^\s\"'#<>()\[\]{},;]{8,})"),
     # subscription / provider URLs in yaml (query string carries the credential)
     "yaml_url_with_query": re.compile(
         rb"(?m)^\s*-?\s*url\s*:\s*[\"']?https?://[^\s\"']+\?[^\s\"']+"),
@@ -84,7 +97,10 @@ BINARY_SUFFIXES = {
 def load_state():
     if os.path.exists(STATE_PATH):
         with open(STATE_PATH, encoding="utf-8") as f:
-            return json.load(f)
+            state = json.load(f)
+        if not isinstance(state, dict):
+            raise ValueError("state.json root is not an object")
+        return state
     return {}
 
 
@@ -108,10 +124,13 @@ def collect():
     """Return list of (arcname, abspath)."""
     entries = []
 
+    walk_errors = []
+
     def add_tree(src, arc_prefix, skip_prefixes=()):
         if not os.path.isdir(src):
             return
-        for root, dirs, files in os.walk(src):
+        for root, dirs, files in os.walk(
+                src, onerror=lambda e: walk_errors.append(str(e))):
             dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
             rel_root = os.path.relpath(root, src)
             for name in files:
@@ -143,12 +162,18 @@ def collect():
                and not a.startswith("workspace/backup/mail/")]
     if os.path.isdir(CONV_DIR):
         for name in sorted(os.listdir(CONV_DIR)):
-            entries.append((f"conversations/{name}",
-                            os.path.join(CONV_DIR, name)))
+            path = os.path.join(CONV_DIR, name)
+            if name.endswith(".txt") and os.path.isfile(path) \
+                    and not os.path.islink(path):
+                entries.append((f"conversations/{name}", path))
     if os.path.isdir(MAIL_DIR):
         for name in sorted(os.listdir(MAIL_DIR)):
-            if name.endswith(".json"):
-                entries.append((f"mail/{name}", os.path.join(MAIL_DIR, name)))
+            path = os.path.join(MAIL_DIR, name)
+            if name.endswith(".json") and os.path.isfile(path) \
+                    and not os.path.islink(path):
+                entries.append((f"mail/{name}", path))
+    if walk_errors:
+        raise RuntimeError(f"unreadable dirs during collect: {walk_errors[:5]}")
     return entries
 
 
@@ -157,7 +182,14 @@ def refresh_mail():
     os.makedirs(MAIL_DIR, exist_ok=True)
     after = None
     seen = 0
+    seen_cursors = set()
+    written = set()
+    pages = 0
     while True:
+        pages += 1
+        if pages > 1000:
+            print("mail refresh failed: too many pages", file=sys.stderr)
+            return None
         cmd = ["/opt/hatch/bin/muse-mail", "messages", "list", "--limit", "100"]
         if after:
             cmd += ["--after", after]
@@ -169,16 +201,35 @@ def refresh_mail():
         if out.returncode != 0:
             print(f"mail refresh failed: rc={out.returncode}", file=sys.stderr)
             return None
-        data = json.loads(out.stdout)
-        for msg in data.get("data", []):
+        try:
+            data = json.loads(out.stdout)
+            msgs = data["data"]
+            if not isinstance(msgs, list):
+                raise ValueError("data is not a list")
+        except Exception as e:
+            print(f"mail refresh failed: bad response: {e}", file=sys.stderr)
+            return None
+        for msg in msgs:
             mid = str(msg.get("id"))
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", mid) or ".." in mid:
+                print("mail refresh failed: unsafe message id", file=sys.stderr)
+                return None
             with open(os.path.join(MAIL_DIR, f"{mid}.json"), "w",
                       encoding="utf-8") as f:
                 json.dump(msg, f, ensure_ascii=False, indent=2)
+            written.add(f"{mid}.json")
             seen += 1
-        after = (data.get("paging", {}).get("cursors", {}) or {}).get("after")
-        if not after or not data.get("data"):
+        after = ((data.get("paging") or {}).get("cursors") or {}).get("after")
+        if not after or not msgs:
             break
+        if after in seen_cursors:
+            print("mail refresh failed: cursor not advancing", file=sys.stderr)
+            return None
+        seen_cursors.add(after)
+    # drop staging for messages deleted server-side since last refresh
+    for name in os.listdir(MAIL_DIR):
+        if name.endswith(".json") and name not in written:
+            os.remove(os.path.join(MAIL_DIR, name))
     return seen
 
 
@@ -188,37 +239,88 @@ def secret_scan(entries, state):
     allow = set(state.get("secret_allow_paths", []))
     blocking, excluded, allowed = [], [], []
     for arc, path in entries:
+        hits = set()
+        # secret carried in the filename itself lands in zip + manifest
+        name_blob = (arc + "\n" + os.path.relpath(path, HOME)).encode()
+        hits.update(name for name, pat in SECRET_PATTERNS.items()
+                    if pat.search(name_blob))
         if os.path.splitext(path)[1].lower() in BINARY_SUFFIXES:
-            continue
-        try:
-            if os.path.getsize(path) > 8_000_000:
+            # disguised text (renamed .png/.bin) still gets scanned
+            try:
+                with open(path, "rb") as f:
+                    head = f.read(65536)
+            except OSError:
+                head = b""
+            printable = sum(1 for b in head if 9 <= b <= 13 or 32 <= b < 127)
+            if not head or b"\x00" in head or printable / len(head) < 0.9:
+                if hits:
+                    blocking.append((arc, sorted(hits)))
                 continue
+        try:
+            # stream in chunks with overlap so >8MB text is still scanned
+            tail = b""
             with open(path, "rb") as f:
-                blob = f.read()
+                while True:
+                    chunk = f.read(1 << 20)
+                    if not chunk:
+                        break
+                    blob = tail + chunk
+                    hits.update(name for name, pat in SECRET_PATTERNS.items()
+                                if pat.search(blob))
+                    tail = blob[-8192:]
         except OSError:
+            blocking.append((arc, ["unreadable"]))
             continue
-        hits = [name for name, pat in SECRET_PATTERNS.items() if pat.search(blob)]
         if not hits:
             continue
+        hits = sorted(hits)
         rel_home = os.path.relpath(path, HOME).replace(os.sep, "/")
         if any(rel_home == p or rel_home.startswith(p + "/")
                or arc == p or arc.startswith(p + "/") for p in exclude):
             excluded.append((arc, hits))
-        elif rel_home in allow or arc in allow:
+        elif any(rel_home == p or rel_home.startswith(p + "/")
+                 or arc == p or arc.startswith(p + "/") for p in allow):
             allowed.append((arc, hits))
         else:
             blocking.append((arc, hits))
     return blocking, excluded, allowed
 
 
+def _write_zip(zip_path, restore, manifest, conversation_txt,
+               files_index, entries):
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED,
+                         compresslevel=6) as z:
+        if restore:
+            z.write(restore, "RESTORE.md")
+        z.writestr("manifest.json",
+                   json.dumps(manifest, ensure_ascii=False, indent=2))
+        z.writestr("Conversation.txt", conversation_txt)
+        z.writestr("files/README.txt",
+                   "User-facing files are stored once, under "
+                   "workspace/your_files/ and workspace/user/.\n"
+                   "See files/index.json and manifest.json user_files_index.\n")
+        z.writestr("files/index.json",
+                   json.dumps(files_index, ensure_ascii=False, indent=2))
+        for arc, path in entries:
+            z.write(path, arc)
+
+
 def main():
-    state = load_state()
+    try:
+        state = load_state()
+    except Exception as e:
+        print(f"STEP_FAILED: state load: {e}", file=sys.stderr)
+        return 3
     mail_count = refresh_mail()
     if mail_count is None:
         print("STEP_FAILED: mail refresh", file=sys.stderr)
         return 3
 
-    entries = collect()
+    try:
+        entries = collect()
+    except Exception as e:
+        print(f"STEP_FAILED: collect: {e}", file=sys.stderr)
+        return 4
     blocking, excluded, allowed = secret_scan(entries, state)
     if blocking:
         print("SECRET_GATE: plaintext-secret patterns found, no zip written:",
@@ -232,7 +334,7 @@ def main():
     entries = [(a, p) for a, p in entries if a not in excluded_arcs]
 
     now = datetime.now().astimezone()
-    stamp = now.strftime("%Y-%m-%d-%H%M")
+    stamp = now.strftime("%Y-%m-%d-%H%M%S")
     zip_name = f"muse-backup-{stamp}.zip"
     os.makedirs(OUT_DIR, exist_ok=True)
     zip_path = os.path.join(OUT_DIR, zip_name)
@@ -244,8 +346,13 @@ def main():
         for name in sorted(os.listdir(CONV_DIR)):
             if not name.endswith(".txt"):
                 continue
+            if f"conversations/{name}" in excluded_arcs:
+                continue  # secret-excluded: keep out of the aggregate too
             chat_id = name[:-4]
             label = conv_meta.get(chat_id, {}).get("name", chat_id)
+            if any(pat.search(str(label).encode())
+                   for pat in SECRET_PATTERNS.values()):
+                label = chat_id
             with open(os.path.join(CONV_DIR, name), encoding="utf-8") as f:
                 conv_parts.append(f"===== {label} ({chat_id}) =====\n{f.read()}")
     conversation_txt = "\n".join(conv_parts)
@@ -259,6 +366,8 @@ def main():
     if os.path.isdir(MAIL_DIR):
         for name in sorted(os.listdir(MAIL_DIR)):
             if not name.endswith(".json"):
+                continue
+            if f"mail/{name}" in excluded_arcs:
                 continue
             try:
                 with open(os.path.join(MAIL_DIR, name), encoding="utf-8") as f:
@@ -303,28 +412,29 @@ def main():
         ],
     }
 
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED,
-                         compresslevel=6) as z:
-        restore = os.path.join(BACKUP_DIR, "RESTORE.md")
-        if os.path.isfile(restore):
-            z.write(restore, "RESTORE.md")
-        z.writestr("manifest.json",
-                   json.dumps(manifest, ensure_ascii=False, indent=2))
-        z.writestr("Conversation.txt", conversation_txt)
-        z.writestr("files/README.txt",
-                   "User-facing files are stored once, under "
-                   "workspace/your_files/ and workspace/user/.\n"
-                   "See files/index.json and manifest.json user_files_index.\n")
-        z.writestr("files/index.json",
-                   json.dumps(files_index, ensure_ascii=False, indent=2))
-        for arc, path in entries:
-            z.write(path, arc)
-
+    restore = os.path.join(BACKUP_DIR, "RESTORE.md")
+    restore_ok = os.path.isfile(restore) and not os.path.islink(restore)
+    if restore_ok:
+        rb, _, _ = secret_scan([("RESTORE.md", restore)], state)
+        if rb:
+            print(f"SECRET_GATE: RESTORE.md {rb[0][1]}", file=sys.stderr)
+            return 2
+    tmp_zip = zip_path + ".tmp"
+    try:
+        _write_zip(tmp_zip, restore if restore_ok else None,
+                   manifest, conversation_txt, files_index, entries)
+    except Exception as e:
+        if os.path.exists(tmp_zip):
+            os.remove(tmp_zip)
+        print(f"STEP_FAILED: zip write: {e}", file=sys.stderr)
+        return 4
+    os.replace(tmp_zip, zip_path)
     # verify
     with zipfile.ZipFile(zip_path) as z:
         bad = z.testzip()
         names = z.namelist()
     if bad:
+        os.remove(zip_path)
         print(f"STEP_FAILED: zip verify, bad entry {bad}", file=sys.stderr)
         return 4
 

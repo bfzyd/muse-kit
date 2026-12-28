@@ -16,7 +16,7 @@
 
 - Send a payload the target protocol actually answers, such as a DNS query to a resolver or a STUN binding request to a STUN server. Most UDP services drop input they do not understand.
 
-- Keep the whole batch in one script shaped like this, with the real targets filled in. It resolves IPv4 and IPv6 targets, uses a short timeout, and records the result and elapsed time per target:
+- Keep the whole batch in one script shaped like this, with the real targets filled in. It resolves the target (first getaddrinfo result, IPv4 or IPv6), uses a short timeout, and records the result and elapsed time per target:
 
 ```python
 import socket, time

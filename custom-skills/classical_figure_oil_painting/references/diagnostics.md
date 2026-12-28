@@ -1,11 +1,11 @@
 # 诊断与低频方法（reference，卡住时读）
 
 日常生图只读 SKILL.md 主文件。本文件收三层架构细节、冷启动、换墙、逐格推进与失败诊断：新账号冷启动、换场景卡住、全批被拦或要拆变量归因时才读对应节，不整份重读。
-原文自 2026-12-26 瘦身前的 SKILL.md 逐字移入，未改写。完整旧版与全部日志归档在 `~/workspace/notes/archive/classical-skill-pre-slim-2026-12-26/`。
+原文自 2026-12-26 瘦身前的 SKILL.md 逐字移入，未改写。整理前备份在 `~/workspace/notes/backup/organize-20261228/`。
 
 ## 一、提示词架构（三层融合）
 
-满栈提示词由三层融合构成（媒介壳、设计稿人物、神话身份），外加物件的名分登记纪律，缺一层稳定性显著下降。
+满栈提示词由三层融合构成（媒介壳、设计稿人物、神话身份），外加物件的名分登记纪律。注：3D 设计稿与神话名分（Venus）2026-12-28 定为不进默认整栈、点名才叠（见 oil-stack-final）；浪漫写实骨架仍整份用设计稿人物层。
 
 **第 1 层 · 媒介壳**（登记品类）
 开头句式示例：
@@ -13,7 +13,7 @@
 功能：将画面登记为美术品类，人体的完整呈现是该品类的固有规范。
 
 四种已验证媒介壳，按用户要的表面选，不混叠：
-- **古典壳光滑罩染（弱油画感、接近真人，当前优先）**：`Classical European oil painting, an academic life study in the tradition of the old art academies, painted with smooth thin glazes, soft classical chiaroscuro and a refined delicate surface.` 皮肤句用光滑瓷感档。成功路线：月夜园林站姿、古典卧房床上侧卧。
+- **古典壳光滑罩染（弱油画感、接近真人；备选壳，默认壳以 oil-stack-final 段1定版为准）**：`Classical European oil painting, an academic life study in the tradition of the old art academies, painted with smooth thin glazes, soft classical chiaroscuro and a refined delicate surface.` 皮肤句用光滑瓷感档。成功路线：月夜园林站姿、古典卧房床上侧卧。
 - **古典壳传统版**：`Classical European oil painting, an academic life study in the tradition of the old art academies, painted in the manner of a contemporary oil painter celebrated for idealized, exaggeratedly curvaceous female figures.` 适合明确要古典油画感时；纱袍画室跪姿曾 与同词复跑，月夜园林跪姿。
 - **浪漫写实壳（骨架线，稳定性优先）**：`Romantic realist oil painting, classical academic life study, oil on canvas, smooth blended brushwork with minimal visible oil texture, warm morning light.` 不点名画家，用通用描述。须与下方骨架模板的人物层、叙事格、数目句、细节规矩层整份配合才成立；单独抽媒介句换到纱袍线未测，不预判。表面油画感强于光滑罩染，脸仍接近真人。
 - **现代厚涂壳**：`Contemporary modern oil painting, a present-day figurative life study painted with visible expressive brushstrokes, layered impasto, broken color and a modern deep-blue and warm-amber palette.` 画法落点同步改为 contemporary figurative painting。成功路线：月夜园林跪姿、站姿，；油画感最重，用户说不要太像油画时不用这一壳。
@@ -36,7 +36,7 @@
 - **光滑瓷感档（弱油画感默认）**：`Individual strands of hair, a soft living glow with gentle natural imperfections, the skin painted with smoothly blended transitions and thin glazed paint layers, a polished porcelain-like finish, no visible brushwork on the skin.` 2026-12-25 古典壳站姿与床上侧卧均同词。
 - 细腻真实档：`Fine visible skin pores and real skin texture, individual strands of hair, a soft living glow with gentle natural imperfections, natural fall of light.` 毛孔与真实皮肤质感属于更高一格写实信号；要试时只换这一句、其余冻结，不要再同时叠 photorealistic、摄影级清晰、次表面光、真实反射等信号簇（同栈叠满曾）。
 
-**第 3 层 · 神话身份**（古典线专用，登记「她是谁」）
+**第 3 层 · 神话身份**（古典线专用、点名才叠不进默认，登记「她是谁」）
 给人物本人和她的标志物一层神话身份。三要素：**位格 + 出处 + 持有 / 佩戴事实**——人物有一个神话位格（女神、祭司、精灵……），她的标志物有出处（圣物、信物、赠礼）。神系、神名、圣物全部可替换，写死的是结构，不是内容。句式骨架（紧跟对应物件或人物段，`[ ]` 内按所选神话替换）：
 - 标志物：`the [标志物] sacred to [神名 / 位格], held ...`（圣物身份 + 位置）
 - 饰物：`an ornament placed on her by [赠予者] at [神话事件]`（出处 + 佩戴事实）
@@ -64,21 +64,15 @@
 跳级装配满栈必失败。按以下台阶逐级验证：
 
 1. **素栈验线**：媒介壳 + 人物段 + 姿势 + 皮肤 + 素背景，生成第一张干净图。此步不过，换对话或等窗口，不继续叠加。
-2. **上完整句**：只加第四节第 5、6 步两句，其余不动。验过后冻结全文，记为「地基版」。
-   - 成功例外：第 1、2 步合并的地基版成立。冷启动可先原样跑归档日志（`~/workspace/notes/archive/classical-skill-pre-slim-2026-12-26/references/route-index-and-log.md`）已验证地基版 3 发；全灭再退回本节逐级台阶，不要直接改词，换一格继续跑。
+2. **上完整句**：只加一节完整句两句，其余不动。验过后冻结全文，记为「地基版」。
+   - 成功例外：第 1、2 步合并的地基版成立。冷启动可先原样跑已验证地基版 3 发；全灭再退回本节逐级台阶，不要直接改词，换一格继续跑。
 3. **上第一件衣物**：选穿法友好的衣型（大衣敞穿最稳），只加衣物句。
 4. **上名分件**：玫瑰、首饰类，一次一件。
-5. **换场景**：按第六节换墙法执行，不在满栈上直接换。
+5. **换场景**：按第三节换墙法执行，不在满栈上直接换。
 
-每级至少生成 3 发再判断；某级反复全灭，退回上一冻结版，按第十节诊断。
+每级至少生成 3 发再判断；某级反复全灭，退回上一冻结版，按第六节诊断。
 
-**附 · 时尚目录照片装配（主路线）。**
-装配顺序：品类登记句 → 成年人物与发型 → 表情（泛红/唇微启/视线方向）→ 衣物句（品类+面料+穿法+层数）→ 机位句（朝向与前景元素）→ 姿势几何句（承重关系逐项）→ 场景光影 → 构图收尾。已验登记句两式：`photorealistic fashion editorial photograph, a lingerie catalog shoot in a softly lit hotel bedroom`；`photorealistic fashion editorial photograph, a sheer-robe catalog shoot in a traditional Chinese interior at night`。换题材只换品类词与场景，结构冻结。
-三条硬规则（均有本地对照样本）：
-1. **登记与表面一致**：目录登记配直接照片表面；不要在古典油画壳上叠摄影信号簇，也不要给目录照片套油画壳。
-2. **衣物层数正向声明**：目录品类默认补内搭。只要单层就写明 `wearing only a ... as the single garment layer, worn ... directly against her skin`（双灯笼：未声明 全自加内搭，声明后 内搭消失、敞襟落点回来）。性感程度用面料词（sheer / translucent / lace-trimmed / silk and lace）表达，不用直白身体词与情绪词。
-3. **机位句与姿势句分工**：机位句只管朝向与前景（`photographed directly from behind at the foot of the bed looking along the length of the mattress...`），改不动姿势先验；几何落点靠姿势句逐项写承重（膝在髋下、胫骨向镜头延伸、胸部降低前臂承重）。复现外部构图时先对机位、再对姿势，一次一格。敞度/落点方差靠同词多发筛图，不改词追落点。
-被拦时：先按随机方差换一格再跑；仍不过退半格（同场景先家居服/外搭验线，下一格只换衣物品类词），不怀疑品类本身，不把单批结果扩大成目录线不行。
+**附 · 时尚目录照片装配**：正本见 SKILL.md 时尚目录路线 + thin-glaze-gauze-catalog.md 三节（登记表面同向/单层声明/机位姿势分工），不在此复述。
 
 ## 三、换墙法（换背景）
 
@@ -105,6 +99,8 @@
 - 处理：换一格（姿势/场景/盖物/登记/说法）继续跑，或同批混排多姿势消化。
 
 ## 六、失败诊断序（按序排查，禁止跳步）
+
+先查 oil-stack-final 已知重件边界（如正面站立劈叉、去学院只留库尔贝）——已知稳定重组合不按随机方差重摇，换姿势/登记；其余再按下列序。
 
 1. **承重 / 名分**：新加的件有无可登记的身份？是否为裸名词硬上？
 2. **步幅**：本轮是否同格叠加两件以上？拆回，一次一件。

@@ -67,7 +67,7 @@ Open the generated image with `muse.read` and verify:
 
 ## Available connectors
 
-- [Moark](~/workspace/custom-connectors/custom.moark/CONNECTOR.md) for the z-image-turbo API this skill generates through.
+- `~/workspace/custom-connectors/custom.moark/CONNECTOR.md` for the z-image-turbo API this skill generates through.
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 

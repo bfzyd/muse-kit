@@ -38,6 +38,18 @@
 
 - Retry the backup only after the user picks how each lasting hit is handled, then verify the uploaded size and sharing state before reporting success.
 
+## Handle a secret the scanner missed
+
+- Treat a plaintext secret found in a verbatim transcript, log or exported chat as a scanner false negative, not as a clean file. On 2026-12-28 a push secret sat in a connection transcript under a Chinese label the scan patterns did not match, so the weekly backup packed and uploaded it before anyone noticed.
+
+- Check where that backup already went and whether it is shared, and report paths and sharing state only. Deleting the local copy does not undo an uploaded one, so the remedy is rotating the secret, not just removing the file.
+
+- Extend the scan pattern to the label language and format that slipped through, then dry scan the whole tree and confirm it hits the known file without a flood of false positives before trusting it. Report hit paths and counts only.
+
+- Coordinate rotation across every holder before switching any of them, and verify each holder still works after the switch. Ask each holder only whether it has rotated and whether its function still verifies, never for the old or new value.
+
+- Add the transcript to the allow list only after rotation is confirmed and the old value is dead, if that is what the user chose. Until then a gate hit on that file blocking the next backup is the scanner working, so do not allow list early just to unblock the schedule, and tell the user the block is expected.
+
 ## Available connectors
 
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.

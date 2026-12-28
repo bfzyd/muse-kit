@@ -6,26 +6,52 @@
 # (data/LOGIN_BLOCKED): never force-starts the daemon in those states.
 set -uo pipefail
 
-SETUP_DIR="/home/hatch/workspace/autoapprove-setup"
-REPO="/home/hatch/workspace/muse-team-kit"
+SETUP_DIR="/home/<user>/workspace/autoapprove-setup"
+REPO="/home/<user>/workspace/muse-team-kit"
 DATA_DIR="$REPO/data"
 UNITS=(muse-mihomo.service muse-auto-approve.service)
 changed=0
 fail=0
 
+# Permanent-exit backoff: daemon exit 2 (no credentials) / 75 (login blocked)
+# will not fix itself in 100s; retry at most every 30min instead of looping.
+perm_fail_backoff() {
+  local status stamp now last
+  status="$(systemctl show muse-auto-approve -p ExecMainStatus --value 2>/dev/null)"
+  [ "$status" = "2" ] || [ "$status" = "75" ] || return 1
+  stamp="${TMPDIR:-/tmp}/muse-heal-permfail.ts"
+  now="$(date +%s)"; last="$(cat "$stamp" 2>/dev/null || echo 0)"
+  if [ $((now - last)) -lt 1800 ]; then return 0; fi
+  echo "$now" > "$stamp"; return 1
+}
+
+# Serialize concurrent heal runs (boot hook + watchdog can overlap).
+exec 9>"${TMPDIR:-/tmp}/muse-heal.lock"
+flock -w 30 9 || exit 0
+
 # 1) Restore unit files if missing or different.
 for u in "${UNITS[@]}"; do
   if ! cmp -s "$SETUP_DIR/$u" "/etc/systemd/system/$u" 2>/dev/null; then
-    cp "$SETUP_DIR/$u" "/etc/systemd/system/$u" && changed=1
-    echo "heal: restored unit $u"
+    if cp "$SETUP_DIR/$u" "/etc/systemd/system/$u"; then
+      changed=1
+      echo "heal: restored unit $u"
+    else
+      echo "heal: FAILED to restore unit $u"
+      fail=1
+    fi
   fi
 done
 if [ "$changed" = 1 ]; then
-  systemctl daemon-reload
+  systemctl daemon-reload || fail=1
 fi
 for u in "${UNITS[@]}"; do
   if [ "$(systemctl is-enabled "$u" 2>/dev/null)" != "enabled" ]; then
-    systemctl enable "$u" >/dev/null 2>&1 && echo "heal: enabled $u"
+    if systemctl enable "$u" >/dev/null 2>&1; then
+      echo "heal: enabled $u"
+    else
+      echo "heal: FAILED to enable $u"
+      fail=1
+    fi
   fi
 done
 
@@ -36,9 +62,9 @@ fi
 # Wait for the controller, then switch GLOBAL -> PROXY and verify.
 global_now=""
 for _ in 1 2 3 4 5 6 7 8 9 10; do
-  if curl -fsS -m 3 -X PUT -H 'Content-Type: application/json' \
+  if curl -fsS --noproxy '*' -m 3 -X PUT -H 'Content-Type: application/json' \
        -d '{"name":"PROXY"}' http://127.0.0.1:9090/proxies/GLOBAL >/dev/null 2>&1; then
-    global_now="$(curl -fsS -m 3 http://127.0.0.1:9090/proxies/GLOBAL 2>/dev/null \
+    global_now="$(curl -fsS --noproxy '*' -m 3 http://127.0.0.1:9090/proxies/GLOBAL 2>/dev/null \
       | python3 -c 'import json,sys; print(json.load(sys.stdin).get("now",""))' 2>/dev/null)"
     [ "$global_now" = "PROXY" ] && break
   fi
@@ -52,7 +78,11 @@ else
 fi
 
 # 3) Start auto-approve unless manually stopped or login-blocked.
-if [ -e "$DATA_DIR/muse-daemon.stop" ]; then
+# Never start it while GLOBAL is not verified PROXY: it would connect
+# through the wrong egress. (An already-running daemon is left alone.)
+if [ "$global_now" != "PROXY" ]; then
+  echo "heal: GLOBAL not PROXY, not starting muse-auto-approve"
+elif [ -e "$DATA_DIR/muse-daemon.stop" ]; then
   echo "heal: muse-daemon.stop present (manual stop), not starting muse-auto-approve"
 elif [ -e "$DATA_DIR/LOGIN_BLOCKED" ]; then
   echo "heal: LOGIN_BLOCKED present (login circuit breaker), not starting muse-auto-approve"
@@ -68,7 +98,13 @@ else
         rm -f "$pid_file" && echo "heal: removed stale muse-daemon.pid (pid $old_pid is not the daemon)"
       fi
     fi
-    systemctl start muse-auto-approve && echo "heal: started muse-auto-approve"
+    if [ -e "$DATA_DIR/muse-daemon.stop" ] || [ -e "$DATA_DIR/LOGIN_BLOCKED" ]; then
+      echo "heal: stop/blocked flag appeared, not starting muse-auto-approve"
+    elif perm_fail_backoff; then
+      echo "heal: last exit was permanent (2/75), backing off retries to 30min"
+    else
+      systemctl start muse-auto-approve && echo "heal: started muse-auto-approve"
+    fi
     sleep 5
   fi
 fi
@@ -78,6 +114,12 @@ echo "heal: muse-mihomo=$(systemctl is-active muse-mihomo 2>/dev/null) muse-auto
 if [ "$(systemctl is-active muse-mihomo 2>/dev/null)" != "active" ]; then fail=1; fi
 if [ ! -e "$DATA_DIR/muse-daemon.stop" ] && [ ! -e "$DATA_DIR/LOGIN_BLOCKED" ] \
    && [ "$(systemctl is-active muse-auto-approve 2>/dev/null)" != "active" ]; then
+  fail=1
+fi
+global_final="$(curl -fsS --noproxy '*' -m 3 http://127.0.0.1:9090/proxies/GLOBAL 2>/dev/null \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin).get("now",""))' 2>/dev/null)"
+if [ "$global_final" != "PROXY" ]; then
+  echo "heal: GLOBAL final check failed (now=${global_final:-unknown})"
   fail=1
 fi
 exit "$fail"

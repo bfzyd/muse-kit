@@ -2,14 +2,14 @@
 set -uo pipefail
 source "$HATCH_HOOK_RUNTIME"
 
-REPO="/home/hatch/workspace/muse-team-kit"
-HEAL="/home/hatch/workspace/autoapprove-setup/heal.sh"
+REPO="/home/<user>/workspace/muse-team-kit"
+HEAL="/home/<user>/workspace/autoapprove-setup/heal.sh"
 STATE_FILE="$HATCH_HOOK_STATE_DIR/last_fail_wake"
 mkdir -p "$HATCH_HOOK_STATE_DIR"
 
 # 每次巡检结束（任何退出路径）把状态推给 status-relay 中转，供状态空间拉取。
 # 纯脚本推送零额度；失败不影响看门狗原有逻辑。
-trap 'python3 /home/hatch/workspace/autoapprove-setup/push-status.py >/dev/null 2>&1 || true' EXIT
+trap 'python3 /home/<user>/workspace/autoapprove-setup/push-status.py >/dev/null 2>&1 || true' EXIT
 
 # 健康检查五项：mihomo 进程 / 守护进程 / GLOBAL=PROXY / 任一节点 alive /
 # 守护真连接（日志心跳新鲜）。节点名单动态读 PROXY 组员，不写死名字，

@@ -65,3 +65,4 @@ python3 ~/workspace/custom-connectors/custom.25ch-muse/bin/client.py call-tool -
 ## 相关技能
 
 - 用 `muse.skill_search` 找其他技能，用 `muse.connector_search` 找其他连接器。
+- 删除前确认：`delete_post` 前展示目标帖并取得用户明确确认，只删自己的帖。拆连接器时如需清理已发帖，先删帖再撤销 Token，撤销后无法再调用 delete_post。

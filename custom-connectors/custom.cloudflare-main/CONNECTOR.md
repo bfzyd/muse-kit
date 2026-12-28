@@ -1,8 +1,8 @@
 # Cloudflare Main
 
-- `custom.cloudflare-main` connects Muse to the user's main Cloudflare account (<your-email@example.com>) through the Cloudflare REST API at `api.cloudflare.com`. It authenticates with the stored Global API Key and calls only `api.cloudflare.com`.
+- `custom.cloudflare-main` connects Muse to the user's main Cloudflare account (<your-account>@icloud.com) through the Cloudflare REST API at `api.cloudflare.com`. It authenticates with the stored Global API Key and calls only `api.cloudflare.com`.
 
-- This is a different account from `custom.cloudflare` (<your-email@example.com> / <your-email@example.com>'s Account). Never use one account's helper for the other account's projects.
+- This is a different account from `custom.cloudflare` (<other-account>@gmail.com / the other account). Never use one account's helper for the other account's projects.
 
 - Helpers live in `~/workspace/custom-connectors/custom.cloudflare-main/bin/`. The helper `cf.py` calls any API path with the stored key and prints the response.
 
@@ -19,7 +19,7 @@
 }
 ```
 
-- Cloudflare key auth also needs the account email header. The helper sends `X-Auth-Email` with <your-email@example.com> because it is an identifier and not a secret. Never record the key itself.
+- Cloudflare key auth also needs the account email header. The helper sends `X-Auth-Email` with <your-account>@icloud.com because it is an identifier and not a secret. Never record the key itself.
 
 - Before the first change in a conversation, prove access with a harmless read:
 

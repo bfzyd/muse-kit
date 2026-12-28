@@ -7,6 +7,7 @@ never appears in this file, arguments, or logs).
 """
 import argparse
 import base64
+import binascii
 import json
 import pathlib
 import random
@@ -41,6 +42,8 @@ def api_request(path, payload=None, timeout=180):
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", "replace")[:2000]
         raise SystemExit(f"Moark API error HTTP {e.code}: {body}")
+    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as e:
+        raise SystemExit(f"Moark request failed: {e}; a timeout may still have consumed a generation, check before retrying")
 
 
 def find_image(obj):
@@ -100,11 +103,25 @@ def cmd_generate(args):
     out = pathlib.Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     if kind == "b64":
-        out.write_bytes(base64.b64decode(value))
+        try:
+            raw = base64.b64decode(value, validate=True)
+        except (binascii.Error, ValueError) as e:
+            raise SystemExit(f"invalid b64 image in Moark response: {e}")
     else:
+        # Image URL comes from the API response; only fetch https, no redirects.
+        if not value.startswith("https://"):
+            raise SystemExit("refusing non-https image URL from Moark response")
         request = urllib.request.Request(value, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(request, timeout=120) as response:
-            out.write_bytes(response.read())
+        try:
+            with urllib.request.build_opener(NoRedirect()).open(request, timeout=120) as response:
+                raw = response.read()
+        except (urllib.error.URLError, TimeoutError, RuntimeError) as e:
+            raise SystemExit(f"image download failed: {e}")
+    if not raw:
+        raise SystemExit("empty image data from Moark response")
+    tmp = out.with_suffix(out.suffix + ".tmp")
+    tmp.write_bytes(raw)
+    tmp.replace(out)
     print(json.dumps({"output": str(out), "bytes": out.stat().st_size,
                       "seed": payload["seed"], "model": args.model}))
 

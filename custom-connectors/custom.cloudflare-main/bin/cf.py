@@ -8,11 +8,11 @@ it is never printed, stored in a file, or passed on the command line.
 
 Usage:
   python3 cf.py GET /client/v4/accounts
-  python3 cf.py GET /client/v4/accounts/<id>/workers/scripts/<your-worker>
-  python3 cf.py PUT /client/v4/accounts/<id>/workers/scripts/<your-worker>/content \
-      --file ~/workspace/<your-worker>/worker.js --metadata '{"main_module":"worker.js"}'
+  python3 cf.py GET /client/v4/accounts/<id>/workers/scripts/<script>
+  python3 cf.py PUT /client/v4/accounts/<id>/workers/scripts/<script>/content \
+      --file ~/workspace/<script>/worker.js --metadata '{"main_module":"worker.js"}'
   python3 cf.py POST /client/v4/zones/<zone_id>/workers/routes \
-      --json '{"pattern":"sub.example.com/*","script":"<your-worker>"}'
+      --json '{"pattern":"<host>/*","script":"<script>"}'
 
 Prints the response body (JSON when possible). Exits non-zero on HTTP error.
 """
@@ -27,7 +27,7 @@ sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
 from dynamic_credentials import add_surrogate_to_request
 
 BASE = "https://api.cloudflare.com"
-AUTH_EMAIL = "<your-email@example.com>"  # Cloudflare account email (identifier, not a secret)
+AUTH_EMAIL = "<your-account>@icloud.com"  # Cloudflare account email (identifier, not a secret)
 ALLOWED_HOSTS = ["api.cloudflare.com"]
 
 
@@ -74,11 +74,20 @@ def main():
                         help="JSON metadata for multipart upload")
     args = parser.parse_args()
 
+    if not args.path.startswith("/") or args.path.startswith("//"):
+        parser.error("path must start with a single /")
+    if args.file and args.json_body is not None:
+        parser.error("--file and --json are mutually exclusive")
+    if args.metadata and not args.file:
+        parser.error("--metadata requires --file")
     url = BASE + args.path
     body = None
     headers = {"X-Auth-Email": AUTH_EMAIL}
     if args.file:
-        metadata = json.loads(args.metadata or "{}")
+        try:
+            metadata = json.loads(args.metadata or "{}")
+        except ValueError as e:
+            parser.error(f"invalid --metadata JSON: {e}")
         body, ctype = build_multipart(metadata, args.file)
         headers["Content-Type"] = ctype
     elif args.json_body is not None:
@@ -96,6 +105,12 @@ def main():
         raw = e.read()
         sys.stderr.write(f"HTTP {e.code}\n")
         sys.stdout.write(raw.decode("utf-8", errors="replace"))
+        return 1
+    except (urllib.error.URLError, TimeoutError, RuntimeError) as e:
+        sys.stderr.write(f"request failed: {e}; if this timed out, read current state before retrying a write\n")
+        return 1
+    if not raw.strip():
+        sys.stderr.write("empty response body\n")
         return 1
     try:
         print(json.dumps(json.loads(raw), indent=2, ensure_ascii=False))

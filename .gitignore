@@ -1,8 +1,10 @@
 # Never commit credentials, subscriptions or node configs
 .env
 *.env
-*secret*
-*credentials*
+*.secret
+*secret*.json
+*credentials*.json
+credentials/
 cookies.json
 subscription.yaml
 state.json
@@ -11,3 +13,12 @@ __pycache__/
 .write-lock
 *.muse-github-snapshot-sync.json
 *.muse-github-snapshot-sync.json.tmp-*
+USER.md
+MEMORY.md
+*.pem
+*.key
+id_rsa*
+*.token
+auth.json
+*.log
+.DS_Store

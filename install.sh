@@ -27,6 +27,9 @@ copy_tree "$SRC/scripts/autoapprove-setup" "$HOME/workspace/autoapprove-setup"
 copy_tree "$SRC/scripts/hooks/scripts" "$HOME/hooks/scripts"
 copy_tree "$SRC/scripts/hooks/definitions" "$HOME/hooks/definitions"
 copy_tree "$SRC/scripts/backup" "$HOME/workspace/backup"
+if [ -e "$HOME/init.sh" ] && ! cmp -s "$SRC/scripts/init.sh" "$HOME/init.sh"; then
+  cp -p "$HOME/init.sh" "$BACKUP/init.sh"
+fi
 cp -p "$SRC/scripts/init.sh" "$HOME/init.sh"; chmod 700 "$HOME/init.sh"
 
 if [ "$SKIP_PROMPTS" = "0" ]; then
@@ -38,15 +41,22 @@ if [ "$SKIP_PROMPTS" = "0" ]; then
   done
 fi
 # USER.md / MEMORY.md are never overwritten; template is left for reference.
+if [ -e "$HOME/workspace/USER.template.md" ] && ! cmp -s "$SRC/prompts/USER.template.md" "$HOME/workspace/USER.template.md"; then
+  mkdir -p "$BACKUP/workspace"; cp -p "$HOME/workspace/USER.template.md" "$BACKUP/workspace/USER.template.md"
+fi
 cp -p "$SRC/prompts/USER.template.md" "$HOME/workspace/USER.template.md"
+if [ -e "$HOME/workspace/craft-card-prompt.md" ] && ! cmp -s "$SRC/prompts/craft-card-prompt.md" "$HOME/workspace/craft-card-prompt.md"; then
+  mkdir -p "$BACKUP/workspace"; cp -p "$HOME/workspace/craft-card-prompt.md" "$BACKUP/workspace/craft-card-prompt.md"
+fi
+cp -p "$SRC/prompts/craft-card-prompt.md" "$HOME/workspace/craft-card-prompt.md"
 
 find "$HOME/workspace/custom-skills" "$HOME/workspace/custom-connectors" \
-  "$HOME/workspace/autoapprove-setup" "$HOME/hooks/scripts" \
-  -name '*.sh' -o -path '*/bin/*.py' | xargs -r chmod +x
+  "$HOME/workspace/autoapprove-setup" "$HOME/hooks/scripts" "$HOME/workspace/backup" \
+  -type f \( -name '*.sh' -o -path '*/bin/*.py' -o -name 'make_backup.py' -o -name 'push-status.py' \) -print0 | xargs -0 -r chmod +x
 
 echo "muse-kit installed. Overwritten files backed up to: $BACKUP"
 echo "Next steps:"
-echo " 1. Register API keys via Muse secure storage: Moark, Fish Audio, Tavily, dl.new, Telegram, Cloudflare."
+echo " 1. Register API keys via Muse secure storage: Moark, Fish Audio, Tavily, dl.new, wanai8, Telegram, Cloudflare; QQ mail auth code and 25ch credential per their CONNECTOR.md."
 echo " 2. Cloudflare template connectors: replace <your-email@example.com> and <ACCOUNT_OR_ZONE_ID> placeholders."
 echo " 3. Auto-approve daemon itself: install per he1pu/muse-team-kit start.md (this repo only ships heal/watchdog scripts)."
 echo " 4. Fill ~/workspace/USER.template.md into ~/USER.md if needed."

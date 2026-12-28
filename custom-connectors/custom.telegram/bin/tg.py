@@ -14,7 +14,9 @@ never in this file. The token is sent only as a surrogate in the URL path
 (/bot<token>/METHOD), which is where the Bot API reads it.
 """
 import json
+import re
 import sys
+import urllib.error
 import urllib.request
 
 sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
@@ -45,7 +47,14 @@ def main():
         print("usage: tg.py <method> [json-body]", file=sys.stderr)
         return 2
     method = sys.argv[1]
-    body = json.loads(sys.argv[2]) if len(sys.argv) > 2 else None
+    if not re.fullmatch(r"[A-Za-z]+", method):
+        print("invalid method name", file=sys.stderr)
+        return 2
+    try:
+        body = json.loads(sys.argv[2]) if len(sys.argv) > 2 else None
+    except ValueError as e:
+        print(f"invalid JSON body: {e}", file=sys.stderr)
+        return 2
     url = bot_url(method)
     data = json.dumps(body).encode() if body is not None else None
     request = urllib.request.Request(url, data=data, method="POST")
@@ -53,9 +62,20 @@ def main():
         request.add_header("Content-Type", "application/json")
     # The surrogate is already in the URL path; do not call
     # add_surrogate_to_request for url_path_segment credentials.
-    with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
-        print(json.dumps(read_json_response(response), ensure_ascii=False))
-    return 0
+    timeout = 30
+    if isinstance(body, dict) and isinstance(body.get("timeout"), (int, float)):
+        timeout = max(30, int(body["timeout"]) + 10)
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(request, timeout=timeout) as response:
+            result = read_json_response(response)
+    except urllib.error.HTTPError as e:
+        print(json.dumps({"ok": False, "status": e.code, "error": e.read().decode("utf-8", "replace")[:500]}, ensure_ascii=False))
+        return 1
+    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as e:
+        print(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False))
+        return 1
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if not isinstance(result, dict) or result.get("ok", True) else 1
 
 
 if __name__ == "__main__":

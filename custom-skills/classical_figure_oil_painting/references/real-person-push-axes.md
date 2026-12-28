@@ -41,18 +41,13 @@
 - 傍晚冷暖光下整套验证（不调色）。
 - 环境材质单变量拆（木纹/镜边绿调/地板反光分开测）。
 
-## 自然动作叙事律（2026-12-26 贵妃八格提炼）
+## 自然动作叙事律
 
-- **自然动作是默认打法**：姿势由日常动作导致（脚抽筋抬腿看、晨起伸懒腰、转身取茶、仰躺伸懒腰），露出是裸体 + 动作的副产品；不写目的性措辞（髋故意朝观者、膝外掰、光直打下身、nothing lost in shadow），目的性一强整批被拦。新姿势先想一个日常理由再写几何，模型顺动作自己摆出几何。
-- **说法是独立变量**：同姿势同整栈，直写几何通率低、换自然说法成立；被拦先换说法含蓄一档，不先换目标、不缩水、不递缩水选项。
-- **几何遮挡自查**：抬膝朝观者会挡下身；躯干三分之二侧着则髋不朝前；前景虚化别放近下角盖下半截，移侧边。通率过但效果不对，先查几何再查措辞。
-- **完整度句强度**：`softly indicated anatomy` 偏弱，现行版 `clearly indicated anatomy at the same crystalline clarity as her face`，与上身句分开写、全身同一清晰度。
-- **表情跟动作走**：抽筋低头看腿小皱眉，伸懒腰眨眼中途；表情不设默认、按格写可见状态。
-- **轮廓光句**：`A fine bright edge of window light traces the window side of her hair, shoulder and raised leg, separating her silhouette cleanly from the darker screen behind her, the edge brightest at her hairline and fading along her arm.` 部位按姿势微调。
-- **一批定不了性**：单批全拦只落当组合，先同词补筛或换说法，不扩大成整类不行。
+正本见 SKILL.md 一节 3–5 条（自然动作导致姿势、说法是变量、几何自查、完整度 clearly indicated 版、表情跟动作走）。本文件独有：轮廓光句 `A fine bright edge of window light traces the window side of her hair, shoulder and raised leg, separating her silhouette cleanly from the darker screen behind her, the edge brightest at her hairline and fading along her arm.`（部位按姿势微调）。
 
 ## 库尔贝完整度登记
-清晰度靠登记+结构：完整度句加 `in the unflinching realist tradition of Courbet's Origin of the World of 1866: nipples clearly indicated in warm rose-brown, and the vulva rendered with the same detailed anatomical truth and crystalline clarity as her face, outer and inner labia with distinct soft contours and a clear central cleft, the small hood above, warm rose tones deepening toward the center, sparse dark pubic hair with individual strands catching the window light, every fold and transition of tone fully resolved, nothing smoothed away, nothing lost in shadow.` 去 softly 弱词，结构写可见几何。顺序：自然动作姿势成立→史实登记画细成立→结构逐项落点。唐宫侧躺抬腿验证。
+
+可选格逐字句与分工正本见 oil-stack-final.md 库尔贝可选格；顺序：自然动作姿势成立→史实登记画细成立→结构逐项落点。唐宫侧躺抬腿验证（全文 pose-kits.md）。
 
 ## 库尔贝基线叠高清真人两轴
 壳尾高清句 finest level of detail, every millimetre resolved, sharp and clear from face to toes。极细微簇 Minute living details resolved at the same clarity: moist sheen lower eyelids, lash shadow cheeks, nostril soft shadow, light through ear/fingertips, knuckle creases palm lines, one brow higher, tiny mole below eye。光线真实轴 shaft window light hips/raised leg dust, uneven falloff far corner, cool bounce mirror shadow side, window catchlights, highlights roll off no clipped white。库尔贝基线承得住两轴。
@@ -62,7 +57,7 @@
 - **景深轴句（逐字，插光线真实轴之后、场景段之前）**：`Depth falls away naturally through the room: her figure and the near edge of the daybed are the sharpest passage in the painting, the peony screen and mirror frame soften gradually with distance, and the garden beyond the lattice dissolves into luminous haze, far pavilion and willows barely held in pale light; a faint smudge clouds one corner of the bronze mirror, the gold beads of her hairpins sway almost imperceptibly, the silk beneath her hip is rumpled where her weight presses it.` 锐度梯度按距离三档：人物最锐 → 中景渐柔 → 远景溶入光雾；附带镜面微污、珠串微晃、承重褶三件活气微件。摄影景深概念全译画法语言（sharpest passage / soften with distance / dissolves into luminous haze），不写 depth of field、bokeh。落点按场景换物件名。
 - **全拦批之后换轴**：同词全拦不死磕，换一个轴继续推；换轴同时换整段措辞分布，等于新组合重新筛，与换说法同一原理。
 - **方差纪律**：同一格多批结果可从高到全拦，判断看多批合计；全拦一批不封格、不改结论，只决定下一步动作（补跑或换轴）。
-- 前景侧边虚化轴已于 2026-12-27 在花房站姿整栈上单独叠加成立（见文末节与 `conservatory-jiangnan-hd-stack.md`），从候选移入已验证；逐轴叠、逐轴记账。
+- 前景侧边虚化轴已于 2026-12-27 在花房站姿整栈上单独叠加成立（见文末节与 `scene-queue-shell.md` 九节），从候选移入已验证；逐轴叠、逐轴记账。
 
 ## 库尔贝深套、表情呼吸、轻量高清（2026-12-26 唐宫侧抬腿）
 
@@ -71,14 +66,14 @@
 - **高清要轻量**：全表面细 grain（场景织纹/木纹/针脚/墨迹/镜划痕/水面涟漪整簇叠）全拦；只加人物表面三项（肩腿毛孔绒毛、唇纹与唇内高光、脸颊锁骨发丝）成立。高清细节优先给人物，场景细节不整簇叠；单批对照含方差，不判全表面永远不可用。
 
 ## 接触重量 / 色彩材质 / 窗格影三轴（2026-12-26 唐宫侧抬腿逐格叠加成立）
-叠加顺序即此序，插轮廓光句后、清晰面句前；全文基线在 `tang-standing-side-leg.md`。
+叠加顺序即此序，插轮廓光句后、清晰面句前；全文基线在 `pose-kits.md` 唐宫站榻边节。
 - **接触重量轴**（人物站得住握得实、不飘；写支撑点受力痕迹不写抽象重量）：`Her weight presses visibly through her tiptoe into the rug, the woven pile compressed and splayed under her toes, toes gripping and slightly spread, the skin of her raised ankle denting faintly where her fingers hold it, her other palm flattened against the bedpost with fingertips whitening slightly from the pressure.` 验收踮脚压地毯绒面、脚趾抓地微张、握踝处皮肤微凹、掌压床柱指尖微白。换姿势换支撑点物件，痕迹写法不变。
 - **色彩材质轴**（阴影太灰、皮肤太匀、材质糊成一片时）：`Shadows on her skin carry the colors of the room, faint rose from the silk bedding and pale green from the garden light in the shadow side, her skin tone uneven in the living way, warmer at knees, elbows and fingertips, cooler along the inner arm; matte skin against the sheen of silk, the dark grain of rosewood, the dull patina of bronze and the small hard glints of gold each read as their own material.` 验收阴影带环境色、膝肘指尖偏暖内臂偏凉、各材质读法分开。换场景换环境色来源与材质清单。
 - **窗格影轴**（光太匀、房间没光的形状时）：`The lattice window casts its soft geometric pattern of light and shadow across the rug and the edge of the daybed beside her, the pattern stretching and breaking over the folds of the thrown robe.` 验收几何光影在地面与榻边成形、袍褶上拉长断开，人物表面不被锐影切碎（与人物投影利影封存不冲突：影落地面家具不落人）。
 
-## 前景侧边虚化轴（2026-12-27 花房整栈验证，江南迁移同成立）
+## 前景侧边虚化轴（2026-12-27 验证成立；用户不要、不进默认，点名才叠）
 
 - **逐字句（插景深三档句后、收尾前）**：`At the far left edge of the frame, a few out-of-focus conservatory leaves pass close to the viewer, soft and large, framing the scene from the side without covering her figure, while she remains fully sharp and clear.` 玻璃花房站姿整栈不动只叠这一格，用户判定高清感明显上推；整栈只换场景段迁江南水乡（前景换 willow leaves）同样成立。
 - **落点纪律**：虚化只放画面侧边左缘、近景大而软作框景，绝不放近下角盖主体下半截；句尾写死 `she remains fully sharp and clear` 防人物被前景带糊。换场景只换前景物件名（花房 conservatory leaves / 江南 willow leaves / 舞蹈房把杆底边 / 现代公寓门框窗帘边）。
 - **转述原理**：镜头感/景深全译画面语言（out-of-focus / soft and large / sharpest passage），不写 depth of field、bokeh 摄影术语簇，不拆油画壳登记。验收加查前景虚化不盖人物、倒影方向对。
-- **整栈与迁移**：花房版全文、12 段骨架拆解、江南只换支撑点/环境色/场景段/物件锚点/窗格影/景深物件名/前景物件的逐项对照，在 `conservatory-jiangnan-hd-stack.md`。适用范围：全身全裸 NSFW 才走油画壳线，正常非 NSFW 直接生成不套壳不并行。
+- **整栈与迁移**：花房版全文与江南逐项对照在 `scene-queue-shell.md` 九节。
