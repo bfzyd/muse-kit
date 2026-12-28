@@ -56,7 +56,7 @@ find "$HOME/workspace/custom-skills" "$HOME/workspace/custom-connectors" \
 
 echo "muse-kit installed. Overwritten files backed up to: $BACKUP"
 echo "Next steps:"
-echo " 1. Register API keys via Muse secure storage: Moark, Fish Audio, Tavily, dl.new, wanai8, Telegram, Cloudflare; QQ mail auth code and 25ch credential per their CONNECTOR.md."
+echo " 1. Register API keys via Muse secure storage: Moark, Fish Audio, Tavily, dl.new, Telegram, Cloudflare; QQ mail auth code and 25ch credential per their CONNECTOR.md."
 echo " 2. Cloudflare template connectors: replace <your-email@example.com> and <ACCOUNT_OR_ZONE_ID> placeholders."
 echo " 3. Auto-approve daemon itself: install per he1pu/muse-team-kit start.md (this repo only ships heal/watchdog scripts)."
 echo " 4. Fill ~/workspace/USER.template.md into ~/USER.md if needed."
