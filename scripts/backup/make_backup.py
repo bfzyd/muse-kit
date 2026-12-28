@@ -64,6 +64,10 @@ SECRET_PATTERNS = {
         rb"\s*[:=]\s*[\"'][^\"']{12,}[\"']"),
     "url_with_token_param": re.compile(
         rb"https?://[^\s\"'<>]+[?&](?:token|key|secret|password)=[^\s\"'&<>]{8,}"),
+    # Chinese-labelled secret followed by a long token-like value
+    # (e.g. a push key pasted into a chat transcript; missed 2026-12-28)
+    "cn_labelled_secret": re.compile(
+        r"(?:推送密钥|密钥|令牌)[^\n]{0,12}[A-Za-z0-9._\-]{24,}".encode()),
     # proxy-node credential fields in yaml configs (uuid/password/psk with a value)
     "yaml_credential_field": re.compile(
         rb"(?m)^\s*-?\s*(?:uuid|password|psk)\s*:\s*[\"']?[0-9a-fA-F-]{8,}"),

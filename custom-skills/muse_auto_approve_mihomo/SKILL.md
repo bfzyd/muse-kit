@@ -68,7 +68,7 @@
 
 - Keep unit copies and an idempotent heal script in the workspace. The script restores missing or changed units, reloads systemd, enables them, starts mihomo first, switches GLOBAL to PROXY and verifies, then starts the daemon.
 
-- Respect stop markers. When a manual stop or login blocked marker exists, do not force the daemon up and do not delete the marker. Whether it wakes the user follows the watchdog rules below.
+- Respect stop markers. When a manual stop or login blocked marker exists, do not force the daemon up, and do not delete the marker to get it started. A login blocked marker comes off only after a successful login, as the recovery section below describes. Whether it wakes the user follows the watchdog rules below.
 
 - Add an `ExecStartPost` step to the mihomo unit that switches GLOBAL to PROXY through the controller with retries, so a lone mihomo restart does not fall back to DIRECT.
 
@@ -77,6 +77,22 @@
 - Run the watchdog at the interval the user set, checking both services, GLOBAL and at least one alive node. Stay silent while healthy and when self healing succeeds, with no wake up and no report. Wake and report only to the destination the user named when healing fails, the login is dead, every exit is down, or the user has to act. The user set this silent rule across all three accounts on 2026-12-23 and verified it with dry runs.
 
 - Treat a login blocked marker as its own wake condition, throttled so it cannot repeat more often than the interval the user set, and never wake for a manual stop. Dry run the watchdog after changing any of these rules and report the decision it returns, silent or wake, before trusting it.
+
+## Recover a dead login
+
+- Treat a token 401 with a login blocked marker and a healthy mihomo as a login layer failure, not a node failure. Do not swap nodes or force the heal script past the marker. On 2026-12-27 all three accounts stopped this way the same morning while their proxies and exits were fine.
+
+- Check that the local auth script handles a two factor step before asking the user for any code. The stock `auth.cjs` observed that day errored on `two_factor_required` after the email code passed and saved no state, which wasted the code and forced a resend. Patch first, back up the original file, and verify with `node --check` before the user fetches anything.
+
+- Patch the OTP finish path so a `two_factor_required` response, or a registration state of the same name, saves the offered methods, the step, the CSRF token and the cookie jar into the OTP state file instead of failing. Prefer a method whose type matches totp, authenticator or app, return the two factor status, and have the CLI print it as JSON the way it prints a completion required status.
+
+- Submit the authenticator code to `/api/auth/native/two-factor` with the CSRF header and a body carrying `code`, `security_code` with the same value, the chosen `method_id`, `remember_device` and `security_key_related_origins` set true. A body with only `code` or `totp_code` returned 400 in the 2026-12-27 recovery on another account, while the body above completed the login.
+
+- Ask for the codes in order, never both at once. Take the email code first and submit it, and only when the server asks for the second factor ask the user for a freshly rolled authenticator code, since that code lives about 30 seconds. Pass codes through stdin.
+
+- After a successful login, delete the login blocked marker, restart through the heal script, and verify the daemon log shows connected and subscribed to approval pushes, both services are active and GLOBAL is PROXY before reporting recovery.
+
+- Sync the patch method to the user's other accounts as instructions only, with no codes and no login attempt. Each account backs up its own auth script, applies the same patch, verifies with `node --check` and waits for the user to supply that account's own email and authenticator codes in the same order.
 
 ## Publish a zero quota status page
 
