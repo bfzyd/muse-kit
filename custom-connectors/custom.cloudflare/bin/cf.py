@@ -17,10 +17,12 @@ Usage:
 Prints the response body (JSON when possible). Exits non-zero on HTTP error.
 """
 import argparse
+import http.client
 import json
+import os
+import secrets
 import sys
 import urllib.error
-import urllib.parse
 import urllib.request
 
 sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
@@ -37,7 +39,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def build_multipart(metadata, file_path):
-    boundary = "----cfmultipart7d4a3f9b2c1e"
+    boundary = "----cfmultipart" + secrets.token_hex(12)
     parts = []
     parts.append(
         b"--" + boundary.encode() + b"\r\n"
@@ -52,10 +54,11 @@ def build_multipart(metadata, file_path):
     # typed application/javascript+module. Any other type fails validation
     # with "Main module must be an ES module".
     ctype = "application/javascript+module"
+    module = str(metadata.get("main_module") or "worker.js")
     parts.append(
         b"--" + boundary.encode() + b"\r\n"
-        b'Content-Disposition: form-data; name="worker.js"; filename="worker.js"\r\n'
-        b"Content-Type: " + ctype.encode() + b"\r\n\r\n"
+        + f'Content-Disposition: form-data; name="{module}"; filename="{os.path.basename(file_path)}"\r\n'.encode()
+        + b"Content-Type: " + ctype.encode() + b"\r\n\r\n"
         + data + b"\r\n"
     )
     parts.append(b"--" + boundary.encode() + b"--\r\n")
@@ -88,7 +91,10 @@ def main():
             metadata = json.loads(args.metadata or "{}")
         except ValueError as e:
             parser.error(f"invalid --metadata JSON: {e}")
-        body, ctype = build_multipart(metadata, args.file)
+        try:
+            body, ctype = build_multipart(metadata, args.file)
+        except OSError as e:
+            parser.error(f"cannot read --file: {e}")
         headers["Content-Type"] = ctype
     elif args.json_body is not None:
         body = args.json_body.encode()
@@ -96,9 +102,9 @@ def main():
 
     request = urllib.request.Request(url, data=body, method=args.method.upper(),
                                      headers=headers)
-    add_surrogate_to_request(request, "custom.cloudflare",
-                             allowed_hosts=ALLOWED_HOSTS)
     try:
+        add_surrogate_to_request(request, "custom.cloudflare",
+                                 allowed_hosts=ALLOWED_HOSTS)
         with urllib.request.build_opener(NoRedirect()).open(request, timeout=60) as r:
             raw = r.read()
     except urllib.error.HTTPError as e:
@@ -106,14 +112,16 @@ def main():
         sys.stderr.write(f"HTTP {e.code}\n")
         sys.stdout.write(raw.decode("utf-8", errors="replace"))
         return 1
-    except (urllib.error.URLError, TimeoutError, RuntimeError) as e:
+    except (urllib.error.URLError, TimeoutError, RuntimeError, OSError, http.client.HTTPException) as e:
         sys.stderr.write(f"request failed: {e}; if this timed out, read current state before retrying a write\n")
         return 1
     if not raw.strip():
-        sys.stderr.write("empty response body\n")
-        return 1
+        return 0  # 2xx empty body (e.g. 204 DELETE) is success
     try:
-        print(json.dumps(json.loads(raw), indent=2, ensure_ascii=False))
+        parsed = json.loads(raw)
+        print(json.dumps(parsed, indent=2, ensure_ascii=False))
+        if isinstance(parsed, dict) and parsed.get("success") is False:
+            return 1
     except ValueError:
         sys.stdout.write(raw.decode("utf-8", errors="replace"))
     return 0

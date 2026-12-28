@@ -13,6 +13,7 @@ The bot token lives in the registered connection custom.telegram and is
 never in this file. The token is sent only as a surrogate in the URL path
 (/bot<token>/METHOD), which is where the Bot API reads it.
 """
+import http.client
 import json
 import re
 import sys
@@ -55,7 +56,11 @@ def main():
     except ValueError as e:
         print(f"invalid JSON body: {e}", file=sys.stderr)
         return 2
-    url = bot_url(method)
+    try:
+        url = bot_url(method)
+    except Exception as e:
+        print(json.dumps({"ok": False, "error": f"credential unavailable: {e}"}, ensure_ascii=False))
+        return 1
     data = json.dumps(body).encode() if body is not None else None
     request = urllib.request.Request(url, data=data, method="POST")
     if data is not None:
@@ -71,7 +76,7 @@ def main():
     except urllib.error.HTTPError as e:
         print(json.dumps({"ok": False, "status": e.code, "error": e.read().decode("utf-8", "replace")[:500]}, ensure_ascii=False))
         return 1
-    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as e:
+    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError, OSError, http.client.HTTPException) as e:
         print(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False))
         return 1
     print(json.dumps(result, ensure_ascii=False))

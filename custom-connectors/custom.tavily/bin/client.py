@@ -76,9 +76,10 @@ class Client:
                     raise McpError("MCP server did not accept the initialization notification")
                 return self.read_result(response, request_id)
         except urllib.error.HTTPError as error:
-            raise McpError(f"MCP returned HTTP {error.code}; the operation was not replayed") from None
+            detail = error.read(2000).decode("utf-8", "replace")
+            raise McpError(f"MCP returned HTTP {error.code}: {detail}; the operation was not replayed") from None
         except (urllib.error.URLError, TimeoutError, OSError):
-            raise McpError("MCP request did not complete; check any write before retrying") from None
+            raise McpError("MCP request did not complete; Tavily is read-only, check quota/results before retrying") from None
 
     @staticmethod
     def decode(payload, request_id):
@@ -107,6 +108,10 @@ class Client:
         while True:
             line = response.readline()
             if not line:
+                if data:
+                    result = cls.decode(b"\n".join(data), request_id)
+                    if result is not None:
+                        return result
                 raise McpError("MCP event stream ended before the matching result")
             line = line.rstrip(b"\r\n")
             if line.startswith(b"data:"):

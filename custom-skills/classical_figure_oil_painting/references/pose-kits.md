@@ -1,6 +1,6 @@
 # 姿势套件合集（唐宫两套 + 酒店晨光 + 向上劈叉，2026-12-28 合并）
 
-各套件全文逐字保留；通用交付/调色/验收见 SKILL.md，轴句正本见 real-person-push-axes.md。
+各套件全文为档案原文逐字保留（默认装配按 SKILL.md/oil-stack-final.md 现行口径取用，Venus/前景虚化/远景雾化等旧句点名才保留）；通用交付/调色/验收见 SKILL.md，轴句正本见 real-person-push-axes.md。
 
 ## 唐宫侧躺抬腿·景深格
 

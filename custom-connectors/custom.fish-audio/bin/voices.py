@@ -50,14 +50,19 @@ def main():
 
     url = "https://api.fish.audio/model?" + urllib.parse.urlencode(params)
     request = urllib.request.Request(url, method="GET")
-    add_surrogate_to_request(request, "custom.fish-audio", allowed_hosts=["api.fish.audio"])
-
     try:
+        add_surrogate_to_request(request, "custom.fish-audio", allowed_hosts=["api.fish.audio"])
         with urllib.request.build_opener(NoRedirect()).open(request, timeout=60) as response:
             data = read_json_response(response)
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:500]
         print(json.dumps({"ok": False, "status": exc.code, "error": detail}, ensure_ascii=False))
+        return 1
+    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError, OSError) as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
+        return 1
+    if not isinstance(data, dict):
+        print(json.dumps({"ok": False, "error": "unexpected non-object response"}, ensure_ascii=False))
         return 1
 
     items = []

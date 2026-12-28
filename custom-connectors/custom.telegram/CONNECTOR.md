@@ -55,7 +55,7 @@ python3 ~/workspace/custom-connectors/custom.telegram/bin/tg.py sendMessage '{"c
 
 - The bridge only serves the user chat id stored in `~/workspace/telegram-bridge/state.json` as `allowed_chat_id`. Messages from any other chat are ignored and never answered. The bot also receives spam from strangers, so never widen this filter without the user asking.
 
-- `poll.py` fetches new updates, prints only the allowed chat messages as JSON and advances the stored offset past every update it saw. Run it once to drain a backlog before the cron starts.
+- `poll.py` fetches new updates, prints only the allowed chat messages as JSON and advances the stored offset past every update it saw (drain semantics: non-allowed/spam updates are confirmed away; allowed messages are printed for the caller to handle, so handle the printed output before the next poll). Run it once to drain a backlog before the cron starts.
 
 ```text
 python3 ~/workspace/telegram-bridge/poll.py

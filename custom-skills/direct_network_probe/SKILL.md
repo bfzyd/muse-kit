@@ -58,7 +58,7 @@ def udp(host, port, payload, timeout=5):
 
 - Cross check a surprising failure against a known good target with the same method before declaring a protocol disabled or a target dead.
 
-- Avoid judging UDP by NTP on port 123. It timed out repeatedly on 2026-12-18 while DNS and STUN over UDP worked, so that port appears filtered on its own.
+- Avoid judging UDP by NTP on port 123. It timed out repeatedly on 2026-12-18 while DNS and STUN over UDP worked that day, so that port appears filtered on its own. Note plain UDP port 53 to some resolvers timed out on 2026-12-20 (see muse_auto_approve_mihomo) — UDP reachability is target/date dependent, retest before concluding.
 
 - Report one short line per target with the verified result, and label timeouts and UDP silence as inconclusive rather than dead.
 

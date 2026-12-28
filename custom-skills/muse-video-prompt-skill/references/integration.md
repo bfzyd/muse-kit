@@ -1,5 +1,7 @@
 # CueShot 链路集成
 
+> 本地对应：cinematic-shot-design = cueshot-shot-designer-starter，ai-director-video-review = cueshot-review-room-starter（同一工具的完整版/本地 starter 名）。
+
 本 skill 与 Mason 自研的两个 CueShot skill 组成完整链路：
 
 ```

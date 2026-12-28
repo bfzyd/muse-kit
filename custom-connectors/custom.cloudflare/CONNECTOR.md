@@ -75,7 +75,7 @@ python3 ~/workspace/custom-connectors/custom.cloudflare/bin/cf.py POST /client/v
 python3 ~/workspace/custom-connectors/custom.cloudflare/bin/cf.py POST /client/v4/zones/<ACCOUNT_OR_ZONE_ID>/dns_records --json '{"type":"A","name":"sub","content":"192.0.2.1","proxied":true,"ttl":1,"comment":"<your-worker> 订阅 Worker"}'
 ```
 
-- Read `success` and the returned record id from each response. Then verify the hostname answers before reporting success.
+- Read `success` and the returned id (route id / DNS record id) from each response. Then verify the hostname answers before reporting success.
 
 ## Recover from errors
 

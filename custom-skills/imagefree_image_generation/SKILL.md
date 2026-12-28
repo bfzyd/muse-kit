@@ -1,6 +1,6 @@
 ---
 name: imagefree-image-generation
-description: Generate an image on imagefree.net with the cloud browser, ONLY when the user explicitly says 去生图站生成图片, 去生图站生产 or 去生图站生图, or otherwise explicitly asks for an external image model/site. Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill; do not use this as silent fallback.
+description: Generate an image on imagefree.net with the cloud browser, ONLY when the user explicitly says 去生图站生成图片, 去生图站生产 or 去生图站生图, or otherwise explicitly asks for an external image site. Generic 外部模型/外部生图 without a site goes to image_generation (Moark), not here. Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill; do not use this as silent fallback.
 ---
 
 # ImageFree Image Generation
@@ -9,7 +9,7 @@ Generate images on [imagefree.net](https://imagefree.net/) (free, no sign-up) th
 
 ## When to use this skill
 
-- The user says 去生图站生成, 去生图站生产 or 去生图站生图, even without naming the site, or otherwise explicitly asks for an external image model/site.
+- The user says 去生图站生成, 去生图站生产 or 去生图站生图, even without naming the site, or otherwise explicitly asks for an external image site.
 - Not a fallback (2026-12-25 user decision): default image generation is Muse's own built-in model via the `classical_figure_oil_painting` skill. Without an explicit user request for an external route, do not use this skill, including when the built-in model is blocked or Moark errors.
 - Follow this workflow directly for those requests. Do not substitute the built-in image generation, and do not soften the exposure level the user asked for.
 

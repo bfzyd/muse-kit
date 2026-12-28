@@ -44,7 +44,7 @@ bash ~/workspace/muse-kit/install.sh
 
 ```bash
 ls ~/workspace/custom-skills | wc -l        # 应为 16
-ls ~/workspace/custom-connectors | wc -l    # 应为 10
+ls ~/workspace/custom-connectors | wc -l    # 应为 9
 ls ~/AGENTS.md ~/SOUL.md ~/init.sh          # 提示词与 init 就位
 ls ~/workspace/autoapprove-setup ~/hooks/scripts ~/workspace/backup/make_backup.py
 ```

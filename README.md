@@ -23,7 +23,7 @@ bash ~/workspace/muse-kit/install.sh            # 全装（含 AGENTS.md / SOUL.
 bash ~/workspace/muse-kit/install.sh --skip-prompts   # 不覆盖现有提示词
 ```
 
-验收：`ls ~/workspace/custom-skills | wc -l` 应为 16，`ls ~/workspace/custom-connectors | wc -l` 应为 10。被覆盖的旧文件备份在 `~/workspace/muse-kit-backup-<时间戳>/`，`~/USER.md` / `~/MEMORY.md` 永不被覆盖。
+验收：`ls ~/workspace/custom-skills | wc -l` 应为 16，`ls ~/workspace/custom-connectors | wc -l` 应为 9。被覆盖的旧文件备份在 `~/workspace/muse-kit-backup-<时间戳>/`，`~/USER.md` / `~/MEMORY.md` 永不被覆盖。
 
 更新：
 

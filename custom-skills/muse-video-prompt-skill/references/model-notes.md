@@ -12,7 +12,7 @@
 - prompt 里用 `{kind: image}` + `{kind: text}` 有序传入；图在前、文在后。
 
 ## 一致性
-- `resume_from_snapshot_id` 可接续同一生成上下文，用于多段长片保连贯。
+- `resume_from_snapshot_id` 可接续同一生成上下文，用于多段长片延续上下文/风格，不保证人物一致。
 - 内置视频人物锁脸弱：即使加显式强锁脸指令，参考图人物仍可能不像（以晴实验）。
 - 需要锁脸 → 走 Seedance 第三方，本 skill 不承诺。
 

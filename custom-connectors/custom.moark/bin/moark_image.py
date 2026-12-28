@@ -68,16 +68,25 @@ def find_image(obj):
 
 def cmd_models(args):
     result = api_request("/models", timeout=60)
-    data = result.get("data", []) if isinstance(result, dict) else []
+    if not isinstance(result, dict) or not isinstance(result.get("data"), list):
+        raise SystemExit("unexpected /models response: " + json.dumps(result)[:500])
+    data = result["data"]
     ids = [m.get("id") for m in data if isinstance(m, dict)]
     print(json.dumps({"count": len(ids), "z-image-turbo": "z-image-turbo" in ids,
                       "sample": ids[:20]}, ensure_ascii=False))
 
 
 def cmd_generate(args):
+    if args.prompt and args.prompt_file:
+        raise SystemExit("pass only one of --prompt / --prompt-file")
+    if not (8 <= args.width <= 2048 and 8 <= args.height <= 2048):
+        raise SystemExit("width/height must be within 8-2048")
     prompt = args.prompt
     if args.prompt_file:
-        prompt = pathlib.Path(args.prompt_file).read_text(encoding="utf-8").strip()
+        try:
+            prompt = pathlib.Path(args.prompt_file).read_text(encoding="utf-8").strip()
+        except OSError as e:
+            raise SystemExit(f"unreadable prompt file: {e}")
     if not prompt:
         raise SystemExit("empty prompt")
     payload = {

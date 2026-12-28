@@ -45,7 +45,7 @@ python3 ~/workspace/custom-connectors/custom.moark/bin/moark_image.py models
 python3 ~/workspace/custom-connectors/custom.moark/bin/moark_image.py generate --prompt-file <prompt.txt> --width 1024 --height 1536 --size "" --steps 9 --negative-prompt "<negative prompt>" --output <output.png>
 ```
 
-- Pass the crafted prompt with `--prompt-file`, or a short prompt with `--prompt`. Width and height each accept 8 to 2048. Portrait defaults to 1024 by 1536, landscape to 1536 by 1024, square to 2048 by 2048.
+- Pass the crafted prompt with `--prompt-file`, or a short prompt with `--prompt`. Width and height each accept 8 to 2048. Use width/height 1024 by 1536 for portrait or 1536 by 1024 for landscape (both need `--size ""`); the helper default `--size 2048x2048` is square and overrides width/height.
 
 - Pass `--size ""` for non-square output. Sending a `size` value overrides width and height and forces that shape, so the helper default of `2048x2048` must be cleared for portrait or landscape work.
 
@@ -57,7 +57,7 @@ python3 ~/workspace/custom-connectors/custom.moark/bin/moark_image.py generate -
 
 - An HTTP error prints the status code and the response body. Read the body before retrying, and do not resend the same request unchanged after a 401 or 403.
 
-- After a failed or timed-out generation, check whether the output file exists before retrying, because the request may have completed and spent quota.
+- After a failed or timed-out generation, a missing output file does not prove quota was not spent (the helper only writes on success); check the error/balance before retrying.
 
 - Repeated errors, quota or balance errors, or signs the free activity has ended mean the caller should fall back to the ImageFree skill and say so briefly.
 

@@ -55,7 +55,7 @@ python3 ~/workspace/custom-connectors/custom.tavily/bin/client.py call-tool --na
 
 ## Recover from errors
 
-- A 401 or 403 after the credential was attached means the key was rejected. Ask the user to reconnect with a fresh key instead of retrying unchanged.
+- A 401 or 403 after the credential was attached means the key was rejected. Call `credentials.request_api_access` with `"reconnect": true` for a fresh key instead of retrying unchanged.
 
 - The client retries nothing and follows no redirects. A timeout leaves the outcome unknown, so check credit usage in the Tavily dashboard before repeating a costly call.
 

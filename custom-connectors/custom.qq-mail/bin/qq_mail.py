@@ -19,6 +19,8 @@ PROXY = ("127.0.0.1", 7890)
 def load_cred():
     if not os.path.exists(SECRET):
         sys.exit(json.dumps({"ok": False, "error": "qq-mail.secret not found; authorization code not set up yet"}))
+    if os.stat(SECRET).st_mode & 0o077:
+        sys.exit(json.dumps({"ok": False, "error": "qq-mail.secret permissions too open; chmod 600 it"}))
     try:
         with open(SECRET, encoding="utf-8") as f:
             c = json.load(f)
@@ -36,7 +38,8 @@ def proxied_tls(host, port):
         if not chunk:
             break
         resp += chunk
-    if b" 200 " not in resp.split(b"\r\n")[0]:
+    first = resp.split(b"\r\n")[0].split()
+    if len(first) < 2 or first[1] != b"200":
         raise RuntimeError(f"proxy CONNECT failed: {resp[:120]!r}")
     ctx = ssl.create_default_context()
     return ctx.wrap_socket(s, server_hostname=host)
@@ -90,7 +93,9 @@ def summarize(raw):
 
 
 def fetch_list(m, folder, limit, criteria="ALL"):
-    m.select(f'"{folder}"', readonly=True)
+    typ, _ = m.select(f'"{folder}"', readonly=True)
+    if typ != "OK":
+        return {"ok": False, "error": f"cannot select folder {folder}", "folder": folder, "total": 0, "messages": []}
     typ, data = m.uid("search", None, criteria)
     uids = data[0].split() if data and data[0] else []
     out = []
@@ -155,7 +160,9 @@ def main():
             res["messages"] = hits[:max(0, a.limit)]
             print(json.dumps(res, ensure_ascii=False))
         elif a.cmd == "get":
-            m.select(f'"{a.folder}"', readonly=True)
+            typ, _ = m.select(f'"{a.folder}"', readonly=True)
+            if typ != "OK":
+                print(json.dumps({"ok": False, "error": f"cannot select folder {a.folder}"}, ensure_ascii=False)); return
             typ, d = m.uid("fetch", a.uid, "(BODY.PEEK[])")
             if typ != "OK" or not d or not isinstance(d[0], tuple):
                 print(json.dumps({"ok": False, "error": f"uid {a.uid} not found in {a.folder}"}, ensure_ascii=False)); return
@@ -163,11 +170,17 @@ def main():
             msg = email.message_from_bytes(raw)
             body = ""
             if msg.is_multipart():
+                html = ""
                 for part in msg.walk():
-                    if part.get_content_type() == "text/plain":
-                        body = part.get_payload(decode=True).decode(
+                    if part.get_content_disposition() == "attachment":
+                        continue
+                    if part.get_content_type() in ("text/plain", "text/html"):
+                        text = (part.get_payload(decode=True) or b"").decode(
                             part.get_content_charset() or "utf-8", errors="replace")
-                        break
+                        if part.get_content_type() == "text/plain":
+                            body = text; break
+                        html = html or text
+                body = body or html
             else:
                 payload = msg.get_payload(decode=True)
                 body = payload.decode(msg.get_content_charset() or "utf-8", errors="replace") if payload else ""
@@ -176,7 +189,9 @@ def main():
         elif a.cmd in ("trash", "move"):
             dest = "Deleted Messages" if a.cmd == "trash" else a.dest
             uids = a.uid if isinstance(a.uid, list) else [a.uid]
-            m.select(f'"{a.folder}"')
+            typ, _ = m.select(f'"{a.folder}"')
+            if typ != "OK":
+                print(json.dumps({"ok": False, "error": f"cannot select folder {a.folder}"}, ensure_ascii=False)); return
             failed = []
             for uid in uids:
                 typ, _ = m.uid("copy", uid, f'"{dest}"')
@@ -187,10 +202,13 @@ def main():
                         if typ == "OK":
                             dest = alt; break
                 if typ == "OK":
-                    m.uid("store", uid, "+FLAGS", "\\Deleted")
+                    typ, _ = m.uid("store", uid, "+FLAGS", "\\Deleted")
+                    if typ != "OK":
+                        failed.append(uid)
                 else:
                     failed.append(uid)
-            m.expunge()
+            if len(failed) < len(uids):
+                m.expunge()
             print(json.dumps({"ok": not failed, "moved_to": dest, "uids": uids, "failed": failed}, ensure_ascii=False))
     finally:
         try:

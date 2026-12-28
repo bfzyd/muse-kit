@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
-from dynamic_credentials import add_surrogate_to_request, read_json_response
+from dynamic_credentials import DynamicCredentialError, add_surrogate_to_request, read_json_response
 
 PROVIDER = "custom.dl-new"
 HOST = "api.dl.new"
@@ -25,16 +25,20 @@ def call(method, path, payload=None):
     if data:
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
-    add_surrogate_to_request(request, PROVIDER, allowed_hosts=[HOST])
     try:
+        add_surrogate_to_request(request, PROVIDER, allowed_hosts=[HOST])
         with urllib.request.build_opener(NoRedirect()).open(request, timeout=120) as response:
             return read_json_response(response)
     except urllib.error.HTTPError as error:
-        body = error.read().decode("utf-8", "replace")[:2000]
+        body = error.read(2000).decode("utf-8", "replace")
         print(json.dumps({"error": error.code, "body": body}, ensure_ascii=False))
         sys.exit(1)
-    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as error:
-        print(json.dumps({"error": "request_failed", "detail": str(error), "hint": "timeout may still have consumed quota; check before retrying"}, ensure_ascii=False))
+    except DynamicCredentialError as error:
+        print(json.dumps({"error": "credential", "detail": str(error)}, ensure_ascii=False))
+        sys.exit(1)
+    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError, OSError) as error:
+        hint = "timeout may still have consumed quota; check before retrying" if isinstance(error, TimeoutError) else "request did not complete; check before retrying"
+        print(json.dumps({"error": "request_failed", "detail": str(error), "hint": hint}, ensure_ascii=False))
         sys.exit(1)
 
 
@@ -48,6 +52,8 @@ def main():
     chat.add_argument("--system", default="")
     chat.add_argument("--max-tokens", type=int, default=2000)
     args = parser.parse_args()
+    if getattr(args, "max_tokens", 1) < 1:
+        parser.error("--max-tokens must be positive")
 
     if args.command == "models":
         print(json.dumps(call("GET", "/models"), ensure_ascii=False))

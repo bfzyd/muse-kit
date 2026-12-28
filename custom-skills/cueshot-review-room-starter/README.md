@@ -5,7 +5,7 @@ Free starter version for AI video QC.
 ## What it does
 
 ```text
-video/keyframes + goal → visible-evidence review → Hold/Ship decision → basic repair prompt
+video/keyframes + goal → visible-evidence review → Ship/Post-fix/Regenerate/Reject decision → basic repair prompt
 ```
 
 ## Best for

@@ -81,7 +81,7 @@ python3 ~/workspace/custom-connectors/custom.cloudflare-main/bin/cf.py PUT /clie
 - Read a zone's records before changing any of them.
 
 ```text
-python3 ~/workspace/custom-connectors/custom.cloudflare-main/bin/cf.py GET '/client/v4/zones/<zone_id>/dns_records?per_page=100'
+python3 ~/workspace/custom-connectors/custom.cloudflare-main/bin/cf.py GET '/client/v4/zones/<zone_id>/dns_records?per_page=100'  # paginate via result_info.total_pages if >100 records
 ```
 
 - Read `type`, `name`, `content`, `proxied` and `ttl` from each result. DNS changes default to example.org when the user names no zone.

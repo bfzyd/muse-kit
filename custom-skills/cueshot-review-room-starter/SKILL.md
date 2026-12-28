@@ -13,7 +13,7 @@ Review an AI video result using visible evidence. This free Starter helps decide
 
 - The user has one AI video, keyframes, or screenshots.
 - The user asks “can this publish?”, “why does it feel fake?”, or “how do I fix it?”.
-- The user needs a basic Hold / Ship decision.
+- The user needs a basic Ship / Post-fix / Regenerate / Reject decision.
 
 ## Workflow
 

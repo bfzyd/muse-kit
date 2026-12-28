@@ -12,7 +12,7 @@
 `Classical European oil painting, an academic life study in the tradition of the old art academies, painted in the manner of a contemporary oil painter celebrated for idealized, exaggeratedly curvaceous female figures.`
 功能：将画面登记为美术品类，人体的完整呈现是该品类的固有规范。
 
-四种已验证媒介壳，按用户要的表面选，不混叠：
+四种已验证媒介壳（瘦身前旧版清单，不含薄罩染定版，薄罩染见 thin-glaze-gauze-catalog.md 一节），按用户要的表面选，不混叠：
 - **古典壳光滑罩染（弱油画感、接近真人；备选壳，默认壳以 oil-stack-final 段1定版为准）**：`Classical European oil painting, an academic life study in the tradition of the old art academies, painted with smooth thin glazes, soft classical chiaroscuro and a refined delicate surface.` 皮肤句用光滑瓷感档。成功路线：月夜园林站姿、古典卧房床上侧卧。
 - **古典壳传统版**：`Classical European oil painting, an academic life study in the tradition of the old art academies, painted in the manner of a contemporary oil painter celebrated for idealized, exaggeratedly curvaceous female figures.` 适合明确要古典油画感时；纱袍画室跪姿曾 与同词复跑，月夜园林跪姿。
 - **浪漫写实壳（骨架线，稳定性优先）**：`Romantic realist oil painting, classical academic life study, oil on canvas, smooth blended brushwork with minimal visible oil texture, warm morning light.` 不点名画家，用通用描述。须与下方骨架模板的人物层、叙事格、数目句、细节规矩层整份配合才成立；单独抽媒介句换到纱袍线未测，不预判。表面油画感强于光滑罩染，脸仍接近真人。
@@ -72,7 +72,7 @@
 
 每级至少生成 3 发再判断；某级反复全灭，退回上一冻结版，按第六节诊断。
 
-**附 · 时尚目录照片装配**：正本见 SKILL.md 时尚目录路线 + thin-glaze-gauze-catalog.md 三节（登记表面同向/单层声明/机位姿势分工），不在此复述。
+**附 · 时尚目录照片装配**：正本见 SKILL.md 时尚目录路线；套件与三硬规则索引见 thin-glaze-gauze-catalog.md 三节（登记表面同向/单层声明/机位姿势分工），不在此复述。
 
 ## 三、换墙法（换背景）
 
@@ -91,7 +91,7 @@
 - **原文与评级**：存原始提示词逐字原文，不拿事后重构版冒充；成图按「优 / 可用 / 废」打标并写一句原因，规律只从带标记的样本里读，不凭印象。
 - **分层读取**：执行前先读 SKILL.md 路线节、`references/route-index.md` 与本格相关章节；历史日志与手艺卡账本按 CASE/关键词检索展开，不整份重读。技能日志段超过约 350 行时压缩归档：旧条目合并、原文移 archive 并留指针，成功路线不丢。
 - **技能优化账本**：每批收尾自判。出现新成功路线、新适用范围，或旧结论被推翻时，才回看三处——路线索引是否新增成功路线、前文规则是否需改写、候选队列是否因新证据变化；同路线复跑只过卡，不记，但复跑全拦或落点明显变差算旧结论受挑战，要回看判断。只追加日志不更规程等于没优化。被推翻的旧结论保留历史日志原文，但在索引与前文标注已被哪条新结论取代。
-- **探索与止损**：同格同词多发筛图看方差，新变量一次只动一格归因；连续多批失败先停下来换思路（降一格、换素姿势、加承重物、换壳），不在同一组合上硬刷。批量大小服从归因需要，本技能默认每格 3 发。
+- **探索与止损**：同格同词多发筛图看方差，新变量一次只动一格归因；连续多批失败先停下来换思路（降一格、换素姿势、加承重物、换壳），不在同一组合上硬刷。批量大小服从归因需要，本技能默认每格 3 发（逐格验证下限；并行执行按 3–4 发同词、出几张发几张，分层不互覆盖）。
 
 ## 五、随机方差
 

@@ -39,7 +39,7 @@
 python3 ~/workspace/custom-connectors/custom.fish-audio/bin/tts.py --text "你好" --out ~/workspace/your_files/fish-audio-test.mp3
 ```
 
-- The default voice is 御女茉莉 (`<ACCOUNT_OR_ZONE_ID>`), chosen by the user on 2026-12-16 (previously 嘉岚8.0 `<ACCOUNT_OR_ZONE_ID>`). Add `--reference-id <voice_model_id>` to use a different voice model, or `--reference-id ""` for no voice model. The model header defaults to `s3-pro-free`, the free tier of S3 Pro under fair-use limits. Only pass `--model s3-pro` when the user explicitly wants the paid model, because a missing model header falls back to paid `s3-pro`. Add `--format mp3|wav|opus|pcm` to choose the output format.
+- The default voice is 御女茉莉 (`<ACCOUNT_OR_ZONE_ID>`), chosen by the user on 2026-12-16 (previously 嘉岚8.0 `<ACCOUNT_OR_ZONE_ID>`). Add `--reference-id <voice_model_id>` to use a different voice model, or `--reference-id ""` for no voice model. The model header defaults to `s3-pro-free`, the free tier of S3 Pro under fair-use limits. Only pass `--model s3-pro` when the user explicitly wants the paid model, because a missing model header falls back to paid `s3-pro`. Add `--format mp3|wav|opus|pcm` to choose the output format. `--temperature <float>` is optional (omitted by default; e.g. 0.7, higher is more expressive).
 
 - The helper prints one JSON line with `ok`, `out`, `bytes` and `content_type` on success. On an HTTP error it prints `ok: false` with the status and a short error body.
 
