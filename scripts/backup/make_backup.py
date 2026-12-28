@@ -210,6 +210,9 @@ def refresh_mail():
             print(f"mail refresh failed: bad response: {e}", file=sys.stderr)
             return None
         for msg in msgs:
+            if msg.get("id") in (None, ""):
+                print("mail refresh failed: message without id", file=sys.stderr)
+                return None
             mid = str(msg.get("id"))
             if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", mid) or ".." in mid:
                 print("mail refresh failed: unsafe message id", file=sys.stderr)
@@ -226,6 +229,11 @@ def refresh_mail():
             print("mail refresh failed: cursor not advancing", file=sys.stderr)
             return None
         seen_cursors.add(after)
+    if seen == 0 and any(n.endswith(".json") for n in os.listdir(MAIL_DIR)):
+        # empty first page against non-empty staging is likelier a server/
+        # auth hiccup than a truly emptied mailbox; fail closed, keep staging
+        print("mail refresh failed: empty result, staging kept", file=sys.stderr)
+        return None
     # drop staging for messages deleted server-side since last refresh
     for name in os.listdir(MAIL_DIR):
         if name.endswith(".json") and name not in written:
@@ -268,6 +276,11 @@ def secret_scan(entries, state):
                     hits.update(name for name, pat in SECRET_PATTERNS.items()
                                 if pat.search(blob))
                     tail = blob[-8192:]
+                    start = len(blob) - len(tail)
+                    if tail and start > 0 and blob[start-1:start] != b"\n":
+                        # tail begins mid-line; prefix a non-space char so
+                        # (?m)^ patterns cannot false-positive at position 0
+                        tail = b"x" + tail
         except OSError:
             blocking.append((arc, ["unreadable"]))
             continue
@@ -284,6 +297,14 @@ def secret_scan(entries, state):
         else:
             blocking.append((arc, hits))
     return blocking, excluded, allowed
+
+
+def safe_label(arc):
+    """Path for manifest/stdout: redact if the filename itself matches a
+    secret pattern, so an excluded secret-in-filename never leaks via logs."""
+    if any(pat.search(arc.encode()) for pat in SECRET_PATTERNS.values()):
+        return "<redacted:" + hashlib.sha256(arc.encode()).hexdigest()[:12] + ">"
+    return arc
 
 
 def _write_zip(zip_path, restore, manifest, conversation_txt,
@@ -326,7 +347,7 @@ def main():
         print("SECRET_GATE: plaintext-secret patterns found, no zip written:",
               file=sys.stderr)
         for arc, hits in blocking:
-            print(f"  {arc}  [{','.join(hits)}]", file=sys.stderr)
+            print(f"  {safe_label(arc)}  [{','.join(hits)}]", file=sys.stderr)
         print("Resolve via state.json secret_exclude_paths / "
               "secret_allow_paths after user decision.", file=sys.stderr)
         return 2
@@ -346,6 +367,8 @@ def main():
         for name in sorted(os.listdir(CONV_DIR)):
             if not name.endswith(".txt"):
                 continue
+            if os.path.islink(os.path.join(CONV_DIR, name)):
+                continue  # collect() skips symlinks; aggregate must too
             if f"conversations/{name}" in excluded_arcs:
                 continue  # secret-excluded: keep out of the aggregate too
             chat_id = name[:-4]
@@ -397,8 +420,8 @@ def main():
         "exclusions": {
             "dirs": sorted(EXCLUDE_DIRS),
             "workspace_prefixes": list(EXCLUDE_WS_PREFIXES),
-            "secret_excluded": [a for a, _ in excluded],
-            "secret_allowed_by_user": [a for a, _ in allowed],
+            "secret_excluded": [safe_label(a) for a, _ in excluded],
+            "secret_allowed_by_user": [safe_label(a) for a, _ in allowed],
         },
         "notes": [
             "Superset of the official export: adds home/ memory+persona files,",
@@ -447,8 +470,8 @@ def main():
     print(json.dumps({"zip_path": zip_path, "zip_name": zip_name,
                       "size": size, "file_count": len(names),
                       "mail_count": mail_count,
-                      "secret_excluded": [a for a, _ in excluded],
-                      "secret_allowed": [a for a, _ in allowed]},
+                      "secret_excluded": [safe_label(a) for a, _ in excluded],
+                      "secret_allowed": [safe_label(a) for a, _ in allowed]},
                      ensure_ascii=False))
     return 0
 
