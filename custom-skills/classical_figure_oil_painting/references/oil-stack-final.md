@@ -45,6 +45,13 @@
 - 闺房侧面劈叉：`Fully nude, she stands in profile in an imperial boudoir in a dancer's standing split seen from the side: one bare foot planted flat on the patterned rug bearing all her weight, the other leg raised high behind her in one long vertical line with the knee straight and toes pointed toward the ceiling, torso leaning gently forward in a graceful curve, one hand reaching back to hold the raised ankle, the other arm extended forward for balance, head turned toward the viewer, deep contact shadow beneath the standing foot.` + `Peony-painted screen, carved rosewood furniture, porcelain vase with peonies, lattice window onto a garden pavilion and lake, clear champagne daylight, dust motes in light shafts, near and far equally clear, clear distant view without haze.`（后半段 2026-12-28 按侧面劈叉几何补全，用户确认不用复制原文）
 
 
+## 画家工作室侧躺（2026-12-29 吸收，推写真感路线）
+
+卡点：油画壳往写真照推，场景太纯古风容易带油画感、写真感不够。换哪一格：只换姿势段+场景段，整栈其余段不动（叠库尔贝格同理）。怎么成：画架上她本人的肖像+高镜映背两个带生活痕迹的物件锚点把画面往写真照推，窗外屋顶远景清透不雾化压油感，侧躺抬膝骨盆朝向镜头的几何让完整度落点正。原理：要油画壳里最像写真照，优先画家工作室这类有镜面和画中画物件的场景，物件锚点推写真感比改皮肤说法管用；整栈不动只换两段。白天图交付冷白平衡同 SKILL.md 调色条。
+
+- 姿势段逐字：`Fully nude, she reclines sideways on a couch in a painter's studio, head resting on her folded arm, one knee raised high and fallen naturally outward with that bare foot flat on the cushion, the other leg extended long along the couch, pelvis turned toward the viewer, exactly two legs, anatomically accurate hands with exactly five fingers each, anatomically accurate feet with exactly five toes each`（拼装时按段8补躺姿接触阴影句）
+- 场景段逐字：`Painter's studio with an easel holding her portrait, a tall mirror reflecting her back, rooftops beyond the window, dust motes in the light, near and far equally clear, clear distant view without haze`（侧躺收尾横版变体）
+
 ## 白描骨架定姿势（2026-12-28 吸收）
 
 六句均为画室（painter's studio）场景变体：场景段同步换画室、段5贵妃身份标签去留按当次场景（画室版可去 consort 标签靠脸段定脸）；接触阴影不在六句内，拼装时必须按落点补段8对应阴影句（掌压墙/站脚压地/臀腿压垫）。新姿势先看白描图定骨架——手脚落点、重心在哪条腿、视角高低、头朝哪——再翻成生活叙事说法（晨起伸展/舞者热身/懒散坐姿）写进姿势段，其余整栈一字不动；白描图只读骨架、不传进生成。视角格照白描图写（low viewpoint looking up / high viewpoint looking down / rear three-quarter angle），接触阴影格跟着手脚落点换（掌压墙面/站立脚压地面/臀腿压坐垫）。已跑通六姿势逐字句：
