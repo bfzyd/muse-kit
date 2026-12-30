@@ -1,0 +1,11 @@
+name: adult_image_search_direct
+title: Adult Image Search Direct
+description: Supplement to image_search for adult image requests (搜色图, 来组白虎, 搜成人图片): English query wording, result selection, and direct-link delivery in chat.
+category: Media
+include_in_prompt: true
+amends:
+  skill: image_search
+  reviewed_revision: e97c55656563305e3a71ff9e1db2882ef41b099833b01f7f13d9e9393871ea11
+skill_improvement:
+  managed: true
+  status: active

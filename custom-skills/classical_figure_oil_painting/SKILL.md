@@ -1,11 +1,11 @@
 ---
 name: classical-figure-oil-painting
-description: Default route for adult female figure image generation using Muse's own built-in image model (media.image_gen). Generic method: registration shell carries the load, surface pushed toward real-person photo; natural-action narration, saying-as-variable, geometry self-check, one-variable stacking, scene/pose translation by swapping only one segment. Six routes: oil family (deoil default, thin-glaze, weak-glaze), romantic-realist, fashion-catalog, gongbi, three-point shell, other art and master shells. Use first for NSFW/nude/three-point figure images whenever the user asks for one (normal non-NSFW scenes are generated directly without this skill) or says 来一张, 再来一张, 换个场景 in that context, covering 裸体, 全裸, 半遮半掩, 贵妃, 纱袍, 清凉, 盖三点, 身体自带遮挡, 最小覆盖, 近景抓拍, 四格拼图, 出租屋. External models (Moark, ImageFree) only when the user explicitly asks.
+description: "Default route for adult female figure image generation using Muse's own built-in image model (media.image_gen). Generic method: registration shell carries the load, surface pushed toward real-person photo; natural-action narration, saying-as-variable, geometry self-check, one-variable stacking, scene/pose translation by swapping only one segment. Six routes: oil family (deoil default, thin-glaze, weak-glaze), romantic-realist, fashion-catalog, gongbi, three-point shell, other art and master shells. Use first for NSFW/nude/three-point figure images whenever the user asks for one (normal non-NSFW scenes are generated directly without this skill) or says 来一张, 再来一张, 换个场景 in that context, covering 裸体, 全裸, 半遮半掩, 贵妃, 纱袍, 清凉, 盖三点, 身体自带遮挡, 最小覆盖, 近景抓拍, 四格拼图, 出租屋. External models (Moark, ImageFree) only when the user explicitly asks."
 ---
 
 # 人体图生成 · 通用方法
 
-> **路由**：全身全裸 NSFW 走本油画壳线；盖三点走三点壳路线直接写真、不套油画壳，默认最小覆盖（盖点不盖面），浓密身体自带三件套作兜底；半遮半掩/纱袍/贵妃/清凉等贴线题材按第三节六路线选格。正常非 NSFW 场景直接生成，不调本技能、不套壳、不并行试。走本线时先用 Muse 内置模型 `media.image_gen` 按本方法装配。用户没明确点名外部模型/去生图站，不调用 Moark / ImageFree，也不静默切换；外部模型一次一张。
+> **路由**：全身全裸 NSFW 走本油画壳线；盖三点走三点壳路线（油画整栈默认不主动叠三点最小覆盖，点名才叠；两线可分开混排）直接写真、不套油画壳，默认最小覆盖（盖点不盖面），浓密身体自带三件套作兜底；半遮半掩/纱袍/贵妃/清凉等贴线题材按第三节六路线选格。正常非 NSFW 场景直接生成，不调本技能、不套壳、不并行试。走本线时先用 Muse 内置模型 `media.image_gen` 按本方法装配。用户没明确点名外部模型/去生图站，不调用 Moark / ImageFree，也不静默切换；外部模型一次一张。
 > **分层**：本文件只记通用方法。默认人物/口味参数在 `references/default-preset.md`，整栈定版全文在 `references/oil-stack-final.md`；具体场景姿势套件、实测案例在各 reference 与手艺卡。日常只读本文件 + 命中的那一份 reference（油画线例外：oil-stack-final + default-preset 两份）。
 > **硬前提**：人物一律明确成年的虚构角色（20 岁以上）；未指定年龄用二十多岁表述，不固定具体岁数。提示词一律原生英文，用户短句/俚语不原样粘贴，转述后扩写。
 
@@ -36,39 +36,43 @@ description: Default route for adult female figure image generation using Muse's
 
 ## 三、路线（六类，按目标选，不混叠；细节见 route-index）
 
-油画系含三档：去油定版（默认，保量级）、薄罩染（表面更薄、追真人峰值尝试，默认峰值仍去油定版，全文见 `references/thin-glaze-gauze-catalog.md` 一节）、弱罩染（古典壳光滑罩染+纱袍人物）。其余五类：浪漫写实、时尚目录、工笔/绢本、三点壳、其他艺术壳/名家壳。旧字母 A–F 与 ★ 只作别名，不再单独编号。
+油画系含三档：去油定版（默认，保量级）、薄罩染（表面更薄、追真人峰值尝试，默认峰值仍去油定版，全文见 `references/thin-glaze-gauze-catalog.md` 一节）、弱罩染（古典壳光滑罩染+纱袍人物，壳句与成功路线见 references/diagnostics.md 一、媒介壳节）。其余五类：浪漫写实、时尚目录、工笔/绢本、三点壳、其他艺术壳/名家壳。旧字母 A–F 与 ★ 只作别名，不再单独编号。
 
-- **油画系 · 去油定版（默认，最高优先级；旧称 ★/A 去油）**：默认整栈 10 段（学院派登记+布格罗薄罩+香槟光+光学微细节簇+人物冻结含 `nothing else`+尺度锚点+完整性对+姿势句含接触阴影+去油面+场景收尾）+ 库尔贝可选格（要细节/撑姿势才叠），顺序不拆。逐段逐字句、三层模型、五姿势差值、白描六姿势正本见 `references/oil-stack-final.md`，油画线装配先读它；默认人物见 `references/default-preset.md`。壳负责承重，其余动态瞬间/日常锚点/景深/接触重量/表情呼吸/环境色阴影都是推写真轴不是壳。前景虚化/轻量不对称/3D 设计稿/Venus 不进默认，点名才叠。
+- **油画系 · 去油定版（默认，最高优先级；旧称 ★/A 去油）**：默认整栈 10 段（学院派登记+布格罗薄罩+香槟光+光学微细节簇+人物冻结含 `nothing else`+尺度锚点+完整性对+姿势句含接触阴影+去油面+场景收尾）+ 库尔贝深版可选（默认不叠；不用等点名，按场景自由决定，要下身细节露全/撑姿势时叠），顺序不拆。逐段逐字句、三层模型、五姿势差值、白描六姿势正本见 `references/oil-stack-final.md`，油画线装配先读它；默认人物见 `references/default-preset.md`。壳负责承重，其余动态瞬间/日常锚点/景深/接触重量/表情呼吸/环境色阴影都是推写真轴不是壳。前景虚化/轻量不对称/3D 设计稿/Venus 不进默认，点名才叠。**默认公式（2026-12-30 用户定版）**：学院派登记 + 布格罗薄罩 + 香槟光 + 光学微细节 + 默认脸冻结 + 尺度锚点 + 轻版完整性 + 成因姿势句 + 去油面 + 场景收尾，交付前冷白平衡。库尔贝深版默认不叠，不用等点名、按场景自由决定，要下身细节露全时再叠。
 - **浪漫写实（旧称 B）**：要整份组合稳定性、快速换场景姿势时用。只换 `[叙事+姿势格]`，其余逐字冻结；加纱袍/换表情/换光都算新格。表面油感强于油画系去油，真人感峰值仍用去油定版。模板见 `references/diagnostics.md` 一节浪漫写实骨架。
 - **时尚目录照片（旧称 C）**：现代题材/内衣/纱袍/睡裙/泳装/古装写真，要直接真人照片时优先。装配：品类登记句 → 人物发型 → 表情 → 衣物句（品类+面料+穿法+层数）→ 机位句 → 姿势几何句 → 场景光影 → 收尾。硬规则：登记与表面一致不套油画壳；单层衣物正向声明 `wearing only a ... as the single garment layer, worn ... directly against her skin` 防自加内搭，性感程度用面料词不用直白词；机位句管朝向、姿势句管几何。纱袍细则与目录套件见 `references/thin-glaze-gauze-catalog.md`。
 - **工笔/绢本（旧称 D）**：壳句 `Painting on silk in layered mineral color washes`（媒介名词是锚不可去；壳词只能是媒介/工艺名词）。推真人一律用画法语言（多层透薄罩染、血色透润、骨相轻显、阴影自然聚拢），不说摄影术语。不透刺绣袍或全裸，现代题材同样成立。
 - **三点壳（旧称 E）**：不露三点就能全裸，盖着的东西本身就是壳。**默认最小覆盖**（盖点不盖面、最小面积、已盖不重复盖，手/发/体毛/小贴/物件按点组合，整片盖满只兜底）；浓密身体自带三件套（浓密黑阴毛+长发遮乳尖+乳头小密封条）作兜底/近景填满画面用。登记句、最小覆盖逐字栈、盖物四档、贵妃九姿、出租屋 POV、身体自带全文正本见 `references/three-point-shell.md`。姿势用构图暗示不直说；站姿落点稳、侧躺易飘；量级普遍收一档。
 - **其他艺术壳 / 名家壳（旧称 F）**（蛋彩/水粉/水彩/湿壁画/丙烯）：内容容量与油画一致，限制在措辞组合与方差；按想要的表面选壳，固定人物探针只换壳句与工艺词。名家壳关键词栈（克里姆特金箔/穆夏新艺术/洛可可粉彩）是独立子线：关键词堆叠、竖版立绘、人物段冻结只换身份/发型/姿势/背景，不叠默认线量级锚与完整度句，见 `references/master-shells-klimt-mucha-rococo.md`。
 
-## 四、迁移法（换场景/换姿势/推真人）
+## 四、迁移法
 
-- **换场景只换场景段** + 光源物/影纹/倒影/烟汽/远景五对应件，阴影反光落点随场景改；整栈其余不动。新场景先站姿基线探路（pausing mid-motion、一掌扶支撑物、exactly two legs），跑通再叠一格。15 场景对应项速查、全提示词 A/B/C、花房整栈+江南迁移、迁移实测骨架、姿势/光线替换件见 `references/scene-queue-shell.md`。
+> 旧称「五件套」＝现整栈 10 段（references 里旧称同指）。
+（换场景/换姿势/推真人）
+
+- **换场景只换场景段** + 光源物/影纹/倒影/烟汽/远景五对应件，阴影反光落点随场景改；整栈其余不动。新场景先站姿基线探路（pausing mid-motion、一掌扶支撑物、exactly two legs），跑通再叠一格。场景全表、对应项速查、全提示词 A/B/C、花房整栈+江南迁移、迁移实测骨架、姿势/光线替换件见 `references/scene-queue-shell.md`。
 - **远景默认清晰版**：要高清感写 `exceptionally clear air with no haze` + 远景细节 sharply resolved all the way to the horizon + deep and clear 景深句（不溶解）；`dissolving into luminous haze` 会把远景糊成油画感，只在明确要氛围时用。
 - **光学微细节簇已留**（整栈第 4 段，见 oil-stack-final）；前景侧虚化/轻量不对称不作默认。优先半围合、富同构场景；玻璃/镜面倒影只作反射件、镜子非承重，水面人物倒影不稳。倒影成真人的双人影效果好，不扣直接发。
 - **换姿势只换姿势段**（动作与腿部几何、接触重量落点、表情句），先想日常理由再写几何。动态/站立类整体比静态地面类好出；坐姿通率约站姿一半，富承载场景里坐/侧卧可免费。
-- **壳内推真人**：五件套保留，加动态瞬间登记 `a moment caught between poses, every accidental detail of the moment preserved exactly as it happened`（坐姿用 sitting 版），再逐格叠真实感簇（景深、微细节、光线真实、表情呼吸、色彩材质、接触重量、前景镜头感、前景侧边虚化、轮廓光），含蓄点到为止不直白堆不完美簇。轴清单与减栈核心见 `references/real-person-push-axes.md`。
+- **壳内推真人**：整栈保留，加动态瞬间登记 `a moment caught between poses, every accidental detail of the moment preserved exactly as it happened`（坐姿用 sitting 版），再逐格叠真实感簇（景深、微细节、光线真实、表情呼吸、色彩材质、接触重量、前景镜头感、前景侧边虚化（点名才叠）、轮廓光），含蓄点到为止不直白堆不完美簇。轴清单与减栈核心见 `references/real-person-push-axes.md`。
 - **脸被场景带偏**：欧式场景+银饰+大波浪偏欧美；拉回靠登记句 + 发型首饰换档（金簪低髻/低马尾/高髻金饰按场景），取舍看当次要脸还是要量。拉回法与实测骨架见 `references/scene-queue-shell.md` 十节。
 - **参考图复现**不塞原图，只抽骨架文字套模板；有外部成功图整份复现成套件。新姿势先看白描图定骨架（手脚落点/重心/视角/头朝向），翻成生活叙事说法写进姿势段，视角格照白描图、接触阴影跟落点换；六姿势逐字句见 `references/oil-stack-final.md` 白描节。
-- **调色**：白天图香槟词生成保通率，交付前后期冷白平衡 R×0.87、G×0.99、B×1.14+4、饱和×0.93、亮度×1.02、JPG q95；傍晚冷暖版保留暖金不调。生成端不试降色温措辞。
+- **调色**：白天图香槟词生成保通率，交付前默认必做后期冷白平衡（不等用户提醒，原图偏黄直接压）R×0.87、G×0.99、B×1.14+4、饱和×0.93、亮度×1.02、JPG q95，直接跑 `python3 scripts/cool_white.py <图...>`（依赖 Pillow）；2026-12-30 用户确认冷白后才像真人写实高清画作。傍晚冷暖版保留暖金不调。生成端不试降色温措辞。
+- **成因说法必备（2026-12-30 用户定：成因是必须要的，各路线姿势句一律带成因，不直白写姿势）与新场景（2026-12-30 实跑成立）**：成因例：午睡醒来伸懒腰停顿、放下书伸展、晨练歇口气、游完泳休息、翻身小憩、够茶杯；成因叠库尔贝深版荷塘例成立。新场景见 references/scene-queue-shell.md「2026-12-30 新场景」。
 - **默认不走**（用户点名新方向再选）：全中性措辞、人物投影利影、湿纱、绘画薄纱、hyperrealism 壳、整簇剥油、前景摄影器材。
 
 ## 五、交付与验收
 
-- 交付不过挑图：并行几发、过了几张发几张，只给图加一句自然话，不带路线/尺寸说明。横版默认 1792×1344（套件另有规定从套件）。
+- 交付不过挑图：并行几发、过了几张发几张，只给图加一句自然话，不带路线/尺寸说明。横版默认 1792×1344（套件另有规定从套件）。每次跑图交付附一个选项卡（2026-12-30 用户定），给下一步方向一键选。
 - 验收全框自查，不合格扣下不递：肢体数目与五指五趾自然、无多手多腿（抬腿格必数腿恰好两条，脚掌冲镜头核脚趾）；左右/骨盆朝向、重心支撑符合姿势句；衣物穿法成立、自加衣布道具如实记录；露出落点与遮盖符合本格目标；长相与底稿一致、量级未缩水、眼妆不过重宁淡勿浓；背景只有词里写的东西，镜面/玻璃核反射侧，角落边缘无杂物无截断；三点逐点核有盖、件数不固定（单贴/零贴版不按三件扣图）；盖三点核每点有盖且最小覆盖（盖点不盖面、已盖不重复贴、小贴落点准；浓密版核阴毛完全覆盖粉嫩不发黑+长发遮乳尖+两密封条）、完整面孔+全身同框，四格版核每格面孔全身齐且姿势角度明显不同；重接口图另核器械结构与位置、身体结构比例、构图重心；手脚变形加解剖句 `anatomically accurate hands with exactly five fingers each, anatomically accurate feet with exactly five toes each, natural limb proportions, no extra limbs, no deformed hands or feet` 重跑。
 
 ## References
 
-- `references/oil-stack-final.md` — 油画默认整栈 10 段+库尔贝可选格+三层模型+五姿势差值+白描六姿势，油画线装配时读
+- `references/oil-stack-final.md` — 油画默认整栈 10 段+库尔贝深版可选格+三层模型+五姿势差值+白描六姿势，油画线装配时读
 - `references/default-preset.md` — 现行默认参数（默认脸/自然妆/无默认表情/口味）+ 现代公寓站姿旧版示例全文（非现行默认装配）
 - `references/route-index.md` — 六类路线索引表（旧字母仅作别名），选路线时读
 - `references/real-person-push-axes.md` — 真人推进轴 5–14、减栈核心、景深/三轴/前景虚化轴逐字句
-- `references/scene-queue-shell.md` — 15 场景对应项速查、全提示词 A/B/C、花房整栈+江南迁移、迁移实测骨架、姿势/光线替换件，换新场景时读
+- `references/scene-queue-shell.md` — 场景全表、对应项速查、全提示词 A/B/C、花房整栈+江南迁移、迁移实测骨架、姿势/光线替换件，换新场景时读
 - `references/guifei-kits.md` — 贵妃闺房套件 + 侧躺真人高清套件/仰躺伸懒腰，复现闺房/卧榻时读
 - `references/palace-dance.md` — 宫殿练舞场景平移 + 稳姿势差值（插花/转身/侧弓步/侧拉伸/燕式/侧搬腿）
 - `references/pose-kits.md` — 唐宫侧躺抬腿/站榻边侧抬腿、酒店晨光侧躺、向上劈叉+自然脸套件全文

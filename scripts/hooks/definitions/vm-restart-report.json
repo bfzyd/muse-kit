@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "vm-restart-report",
+  "enabled": false,
+  "script_path": "~/hooks/scripts/vm-restart-report.sh",
+  "prompt": "用户刚要求重启虚拟机，这是重启恢复汇报。读 ~/workspace/vm-restart-test/marker.txt（重启前 boot_id、start_epoch、start_time），核对当前 /proc/sys/kernel/random/boot_id 已变化；读 systemctl status 的 Since 与 systemd-analyze，算 reboot 到 running、到首次检测（wake payload 的 detected_epoch）、到能汇报的耗时；检查 muse-auto-approve 与 muse-mihomo 服务是否 active、mihomo GLOBAL 是否为 PROXY，不健康先跑 ~/workspace/autoapprove-setup/heal.sh 自愈再复查。把结果简短汇报回主聊天（中文，结果+验证状态）。只重启这一次，不要再重启。汇报后删除 vm-restart-report 这个 hook，marker 保留。",
+  "poll_interval_secs": 5,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "main"
+  },
+  "presentation_locale": "zh-CN",
+  "created_at_ms": 1798576900282,
+  "updated_at_ms": 1798579085568
+}

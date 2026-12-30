@@ -54,7 +54,7 @@ skin surface continuous and uninterrupted with no draped cloth,
 vertical composition, full figure in frame, clean background, no text, no watermark
 ```
 
-补齐壳的默认规矩（图谱就要有模型、量具、同姿势素描稿）；每个物件、液体、衣物状态都要有可见来源；避开镜子用窗户（手镜作检查道具且不反射主体时例外）。油画版把媒介层换成浪漫写实油画登记、叙事层换画室/把杆/画架同姿势素描，其余不变。
+补齐壳的默认规矩（图谱就要有模型、量具、同姿势素描稿）；每个物件、液体、衣物状态都要有可见来源；图谱壳内避开镜子用窗户（手镜作检查道具且不反射主体时例外）。油画版把媒介层换成浪漫写实油画登记、叙事层换画室/把杆/画架同姿势素描，其余不变。
 
 ## 验收补充
 

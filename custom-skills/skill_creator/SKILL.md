@@ -8,7 +8,7 @@ Adapted for Muse from Anthropic's official skill-creator (anthropics/claude-plug
 - Route a new service API or MCP connection to the custom_connector_setup skill instead. A skill teaches a reusable method, a connector doc teaches how to operate one service.
 - Extract what the current conversation already settled before asking anything. Pull out the tools used, the step order, the corrections the user made and the input and output shapes that worked.
 - Ask only for the gaps that change the design. Cover what the skill enables, the phrases and contexts that should trigger it, the expected output, the edge cases, the dependencies and what success looks like.
-- Decide the evaluation style from the output type. Objectively verifiable work such as file transforms, config edits, syncs and probes earns test cases with assertions. Subjective work such as image taste or writing style earns qualitative review against the user's judgment, with denominators recorded per batch.
+- Decide the evaluation style from the output type. Objectively verifiable work such as file transforms, config edits, syncs and probes earns test cases with assertions. Subjective work such as image taste or writing style earns qualitative review against the user's judgment.
 - Skip the heavy loop when the user only wants a quick capture. Draft the skill, verify it is findable, and offer the eval round as a follow-up instead of forcing it.
 
 ## Draft the skill in Muse format
@@ -30,7 +30,7 @@ Adapted for Muse from Anthropic's official skill-creator (anthropics/claude-plug
 - Tell the baseline agent explicitly not to read the skill under test, and tell the with-skill agent the exact skill path to read first. Muse subagents inherit conversation context, so an unlabelled baseline can quietly use the method it was meant to lack, and that contamination goes in the report when it cannot be ruled out.
 - Keep every test run free of outside effects. Use harmless reads, local files, dry runs or mocks. Never send a message, place an order, delete data or change a live config just to test a skill.
 - Draft assertions while the runs are in flight. Good assertions are objectively checkable and named so a reader knows what passed, such as branch position read back or exit verified. Check them by script where a script can decide, and grade the rest inline or with a grader subagent.
-- Record results with denominators, such as 2 of 3 passed, and repeat a flaky case before concluding anything from it. One run proves that run, not the category, and a single failure is variance until a repeat says otherwise.
+- Note which checks passed in this run and repeat a flaky case before concluding anything from it. One run proves that run, not the category, and a single miss is variance until a repeat says otherwise. Pass rates and miss reasons stay out of the saved record, since they read as a standing boundary later.
 - Present the outputs and the scores to the user in chat and ask for the judgment only the user can give. Empty feedback means it looked fine, and specific complaints drive the next iteration.
 
 ## Improve from feedback without overfitting
@@ -51,10 +51,10 @@ Adapted for Muse from Anthropic's official skill-creator (anthropics/claude-plug
 ## Ship it and record the batch
 
 - Verify the finished skill is findable with `muse.skill_search` using a phrase the user would say, and read back the yaml and body you saved. A skill that search cannot find is not installed, whatever the files say.
-- Record the batch in the craft card at `~/workspace/notes/craft-card.md` in its failure to change to success chain format with denominators, and sync the backup hash the way the card header describes. The skill holds the formula, the card holds the experience.
+- When a batch brings a new working route, a wider scope, or overturns an older conclusion, note it in the craft card at `~/workspace/notes/craft-card.md` as the sticking point, the one element changed, and how it then worked, and sync the backup hash the way the card header describes. A rerun of a known route needs no new entry. The skill holds the formula, the card holds the experience.
 - Leave muse-kit syncing to its daily run unless the user asks to push now. The new or changed skill rides the next scheduled sync, and the report says so instead of implying it is already pushed.
 - Update memory only when a durable default changed, such as a new route becoming the default. Routine skill edits do not earn a memory entry.
-- Report briefly in the user's language. Say what was created or changed, the eval result with its denominator, what remains untested, and where the skill now lives.
+- Report briefly in the user's language. Say what was created or changed, how the checks came out, what remains untested, and where the skill now lives.
 
 ## Available connectors
 

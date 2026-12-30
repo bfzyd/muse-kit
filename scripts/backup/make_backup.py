@@ -154,6 +154,9 @@ def collect():
             entries.append((f"home/{name}", p))
     for name in HOME_DIRS:
         add_tree(os.path.join(HOME, name), f"home/{name}")
+    # user decision 2026-12-30: plaintext secrets included for instant
+    # revive (private Drive); SSH keys live outside workspace
+    add_tree(os.path.join(HOME, ".ssh"), "home/.ssh")
     add_tree(WS, "workspace", skip_prefixes=EXCLUDE_WS_PREFIXES)
     # conversations + mail staging live under workspace/backup; they are
     # re-added at zip root below, so drop the workspace copies to avoid dupes
@@ -245,6 +248,7 @@ def secret_scan(entries, state):
     """Return (blocking_hits, excluded, allowed). Paths only, never values."""
     exclude = set(state.get("secret_exclude_paths", []))
     allow = set(state.get("secret_allow_paths", []))
+    allow_all = bool(state.get("secret_allow_all"))
     blocking, excluded, allowed = [], [], []
     for arc, path in entries:
         hits = set()
@@ -291,7 +295,7 @@ def secret_scan(entries, state):
         if any(rel_home == p or rel_home.startswith(p + "/")
                or arc == p or arc.startswith(p + "/") for p in exclude):
             excluded.append((arc, hits))
-        elif any(rel_home == p or rel_home.startswith(p + "/")
+        elif allow_all or any(rel_home == p or rel_home.startswith(p + "/")
                  or arc == p or arc.startswith(p + "/") for p in allow):
             allowed.append((arc, hits))
         else:
@@ -426,8 +430,10 @@ def main():
         "notes": [
             "Superset of the official export: adds home/ memory+persona files,",
             "goal data, custom connector/skill config and generated media under",
-            "workspace/. Secrets live in the Secure Vault and are not in files;",
-            "any plaintext-secret hit blocks packaging (see secret gate).",
+            "workspace/. Per user decision 2026-12-30 plaintext secret files are",
+            "included for instant revive (private Drive, never share this zip);",
+            "connector API keys/OAuth/Secure Vault logins are platform-side and",
+            "still need re-entry. Secret gate is allow-all per user decision.",
             "files/ holds an index; file content is under workspace/your_files",
             "and workspace/user to avoid duplicating bytes.",
             "space_data: workspace/spaces is included when present; sidebar app",

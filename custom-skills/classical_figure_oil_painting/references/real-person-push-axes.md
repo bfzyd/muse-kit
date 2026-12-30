@@ -37,8 +37,6 @@
 ## 还没推的轴（候选）
 
 - 双人构图、半身腰上近景、接触层细节。
-- 贵妃闺房横版、园林水榭整套迁移高清版。
-- 傍晚冷暖光下整套验证（不调色）。
 - 环境材质单变量拆（木纹/镜边绿调/地板反光分开测）。
 
 ## 自然动作叙事律
@@ -72,6 +70,8 @@
 - **窗格影轴**（光太匀、房间没光的形状时）：`The lattice window casts its soft geometric pattern of light and shadow across the rug and the edge of the daybed beside her, the pattern stretching and breaking over the folds of the thrown robe.` 验收几何光影在地面与榻边成形、袍褶上拉长断开，人物表面不被锐影切碎（与人物投影利影封存不冲突：影落地面家具不落人）。
 
 ## 前景侧边虚化轴（2026-12-27 验证成立；用户不要、不进默认，点名才叠）
+
+贵妃线「前景镜头感轴」可落近下角（仅 guifei-kits.md 套件内；默认油画整栈仍不叠，点名才用）；本轴侧边虚化只落侧边左缘、绝不下角，两条纪律别混用。
 
 - **逐字句（插景深三档句后、收尾前）**：`At the far left edge of the frame, a few out-of-focus conservatory leaves pass close to the viewer, soft and large, framing the scene from the side without covering her figure, while she remains fully sharp and clear.` 玻璃花房站姿整栈不动只叠这一格，用户判定高清感明显上推；整栈只换场景段迁江南水乡（前景换 willow leaves）同样成立。
 - **落点纪律**：虚化只放画面侧边左缘、近景大而软作框景，绝不放近下角盖主体下半截；句尾写死 `she remains fully sharp and clear` 防人物被前景带糊。换场景只换前景物件名（花房 conservatory leaves / 江南 willow leaves / 舞蹈房把杆底边 / 现代公寓门框窗帘边）。

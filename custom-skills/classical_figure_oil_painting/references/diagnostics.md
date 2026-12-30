@@ -1,7 +1,7 @@
 # 诊断与低频方法（reference，卡住时读）
 
 日常生图只读 SKILL.md 主文件。本文件收三层架构细节、冷启动、换墙、逐格推进与失败诊断：新账号冷启动、换场景卡住、全批被拦或要拆变量归因时才读对应节，不整份重读。
-原文自 2026-12-26 瘦身前的 SKILL.md 逐字移入，未改写。整理前备份在 `~/workspace/notes/backup/organize-20261228/`。
+正文移自 2026-12-26 旧版 SKILL；2026-12-28 夹注为后补，现行口径以 SKILL.md / oil-stack-final.md 为准。整理前备份在 `~/workspace/notes/backup/organize-20261228/`。
 
 ## 一、提示词架构（三层融合）
 
@@ -15,7 +15,9 @@
 四种已验证媒介壳（瘦身前旧版清单，不含薄罩染定版，薄罩染见 thin-glaze-gauze-catalog.md 一节），按用户要的表面选，不混叠：
 - **古典壳光滑罩染（弱油画感、接近真人；备选壳，默认壳以 oil-stack-final 段1定版为准）**：`Classical European oil painting, an academic life study in the tradition of the old art academies, painted with smooth thin glazes, soft classical chiaroscuro and a refined delicate surface.` 皮肤句用光滑瓷感档。成功路线：月夜园林站姿、古典卧房床上侧卧。
 - **古典壳传统版**：`Classical European oil painting, an academic life study in the tradition of the old art academies, painted in the manner of a contemporary oil painter celebrated for idealized, exaggeratedly curvaceous female figures.` 适合明确要古典油画感时；纱袍画室跪姿曾 与同词复跑，月夜园林跪姿。
-- **浪漫写实壳（骨架线，稳定性优先）**：`Romantic realist oil painting, classical academic life study, oil on canvas, smooth blended brushwork with minimal visible oil texture, warm morning light.` 不点名画家，用通用描述。须与下方骨架模板的人物层、叙事格、数目句、细节规矩层整份配合才成立；单独抽媒介句换到纱袍线未测，不预判。表面油画感强于光滑罩染，脸仍接近真人。
+- **浪漫写实壳（骨架线，稳定性优先）**：现行装配注：下面骨架为原文保留，实跑写 late twenties、脸用 default-preset 默认脸段、默认省族裔标签。
+
+`Romantic realist oil painting, classical academic life study, oil on canvas, smooth blended brushwork with minimal visible oil texture, warm morning light.` 不点名画家，用通用描述。须与下方骨架模板的人物层、叙事格、数目句、细节规矩层整份配合才成立；单独抽媒介句换到纱袍线未测，不预判。表面油画感强于光滑罩染，脸仍接近真人。
 - **现代厚涂壳**：`Contemporary modern oil painting, a present-day figurative life study painted with visible expressive brushstrokes, layered impasto, broken color and a modern deep-blue and warm-amber palette.` 画法落点同步改为 contemporary figurative painting。成功路线：月夜园林跪姿、站姿，；油画感最重，用户说不要太像油画时不用这一壳。
 
 **第 2 层 · 设计稿人物段**（固定人物）

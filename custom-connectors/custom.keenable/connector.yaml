@@ -1,0 +1,5 @@
+id: "custom.keenable"
+title: "Keenable"
+description: "Search the live web and fetch page content through the Keenable MCP server, with billing and balance checks."
+include_in_prompt: true
+require_auth: true

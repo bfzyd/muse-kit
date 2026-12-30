@@ -124,13 +124,25 @@
 
 - Diagnose a stale account section from its push history before touching the page. A lagging section on 2026-12-22 traced to that account's VM and daemon having stopped and its patrol not running, and it recovered with a manual push plus the hourly schedule resuming, with no page change needed.
 
+- Read an anomaly entry together with its fallback result before calling it a fault. On 2026-12-29 the status page showed a run of errors that were only the first step of the fallback. The daemon tried a permanent allow on card types that offer no such option, the server returned an internal error, and the allow once fallback then approved every card. Check the log for the fallback approval before alarming the user or changing the daemon.
+
+## Apply audit fixes without reversing settled choices
+
+- Check every audit or outside model suggestion against the user's settled approval choices before applying it. A suggestion that sounds safer is not automatically an improvement for this daemon, whose job is to keep approvals moving without the user.
+
+- Keep the decision failure fallback at allow once, whatever the intended decision was. On 2026-12-29 an audit change made a failed deny stay denied, and the user reversed it the same evening and said to allow directly. This fallback covers the daemon only and does not waive the user's own confirmation for payment or irreversible deletion.
+
+- Keep a corrupt policy file on the default policy and keep running. The same audit made the daemon abort on a corrupt policy file, and the user reversed that too and said to run on the default. Do not reintroduce either reversal from a later audit without asking the user first.
+
+- Put any other hardening suggestion that changes who gets approved, or that stops the daemon instead of letting it run, to the user in plain words before applying it. Apply the rest of an audit normally and verify each fix.
+
 ## Accept and report
 
 - Confirm the daemon with its own checks in order, a config check, a dry run that connects, then the resident log showing connected and subscribed to approval pushes.
 
-- Prove approval with a real external TCP connection that raises an approval request and watch the log move from `pending_found` to `decided` with an approved result. A direct muse.ai attempt returns the hard 403 and raises no request, so it cannot serve as the acceptance test.
+- Prove approval with a real card when the user asks to test approval. A health check alone does not answer that ask, as the user corrected on 2026-12-29. Raise a request with a harmless action such as an external TCP connection, watch the log move from `pending_found` to `decided` with an approved result, and clean up any test artifact the action created. A direct muse.ai attempt returns the hard 403 and raises no request, so it cannot serve as the test.
 
-- Report briefly what changed, each node state, the current fallback exit and its location, whether muse.ai returned 200, and whether both services are active.
+- Report in plain words first and briefly. Say what changed, whether it affects the user's own use, and whether it is actually better, then each node state, the current fallback exit and its location, whether muse.ai returned 200, and whether both services are active. Keep mechanism and jargon for after that or for when the user asks. On 2026-12-29 a jargon dense list of watchdog fixes drew a round of what is this and does it affect me questions, one item at a time.
 
 ## Available connectors
 

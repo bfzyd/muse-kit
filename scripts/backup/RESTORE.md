@@ -17,23 +17,37 @@
 
 ## 恢复步骤
 1. 先读 `home/MEMORY.md` 全文和 `home/USER.md`，这是用户是谁、怎么跟他配合、
-   三个 Muse 的分工、硬线规则。回复风格：简短直接的中文，结果+验证状态。
+   三个 Muse 的分工、硬线规则。再读 `workspace/notes/craft-card.md` 总入口
+   （含「六亲不认自救口子」与「历史拒绝复盘」）和 `home/TOOLS.md` 本机速查。
+   回复风格：简短直接的中文，结果+验证状态。
 2. 把 `home/` 下文件写回新环境的 home 对应位置（MEMORY.md、USER.md、SOUL.md、
    IDENTITY.md、AGENTS.md、TOOLS.md、memory/ 等），`workspace/` 写回 ~/workspace/。
    写之前先看新环境已有文件，别覆盖用户在新号上已经产生的新内容，有冲突先问他。
 3. 读 Conversation.txt 和最近几天的 home/memory/*.md，补上最近上下文。
-4. 按 MEMORY.md 里的记录重建定时任务：每日 NodeWarden/图床上游检查、
-   每周一 04:20 全量备份（脚本在 workspace/backup/make_backup.py，
-   状态在 workspace/backup/state.json，Drive 文件夹「Muse备份」）。
-   重建前先查现有任务，避免重复建。
-5. 重新连接需要用户授权的服务：Google Drive/Gmail/GitHub/Cloudflare 等连接器，
-   以及自定义连接器（Moark、Fish Audio、Tavily、dl.new、Telegram、Cloudflare）
-   的 API Key——密钥在原账号保险库里，**不在这个包里**，需要用户重新填，
+4. 重建自建定时任务共 5 个（定义副本在 `workspace/goals/*/crons/`，
+   照抄内容用 cron 工具重建，不要改定义文件冒充生效；系统任务不用建）：
+   NodeWarden/图床上游检查（每日约 10:13）、muse-kit 每日同步（约 10:23）、
+   三号项目每日巡检（约 11:38）、每周一 04:20 全量备份
+   （脚本 workspace/backup/make_backup.py，状态 workspace/backup/state.json，
+   Drive 文件夹「Muse备份」）、看门狗状态每小时刷新。
+   重建前先查现有任务避免重复；先新建通知旁聊「<通知旁聊名>」，
+   各任务投递改到新旁聊，主动通知偏好按 MEMORY 重设。
+5. 包里只含已放行的节点/订阅类配置；其他密钥文件（QQ 邮箱授权码、
+   自动审批守护 token/cookies、看门狗推送密钥、SSH 私钥等）不在包里，
+   恢复时需用户重新提供或重新登录。平台侧的 Google Drive/Gmail/GitHub 等
+   OAuth 连接器、自定义连接器（Moark、Fish Audio、Tavily、dl.new、Telegram、
+   Cloudflare、Keenable）的 API Key、Secure Vault 网站登录同样不在文件里，
    一次只让他填当前要用的那个，别一口气全要。
-6. 恢复完简短汇报：记起了什么、恢复了哪些文件/任务、还缺哪些授权。
+   另外包外重建：副手/执行号互联重新配对并重设分享规则（旧 id 全作废）、
+   跟踪目标按 workspace/goals/ 与 MEMORY 重建、自动审批+mihomo 按
+   workspace/muse-team-kit/start.md 重装（订阅/配置原件需用户提供）、
+   home-init 钩子与看门狗状态 Space 重建、头像按 MEMORY 形象描述重设、
+   手机重新配对。完整清单见手艺卡 P16「全新账号复活清单」。
+6. 恢复完简短汇报：记起了什么、恢复了哪些文件/任务、还缺哪些授权；
+   再问用户备份之后有没有重要变化要补记。
 
 ## 注意
-- 包里有节点/订阅配置 yaml（含 uuid 和订阅链接），是用户私人数据：
+- 包里含节点/订阅类配置，是用户私人数据，整包绝不分享：
   只用于恢复他自己的配置，不要发到聊天公开处、仓库、邮件或任何外部服务，
   汇报时不要复述其中的链接和 uuid。
 - 旧 chat_id、goal_id、cron id 在新账号可能不存在或已变，引用前先验证现查，
