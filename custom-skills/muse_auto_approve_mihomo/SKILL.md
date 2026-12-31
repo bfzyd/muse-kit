@@ -82,6 +82,8 @@
 
 - Treat a token 401 with a login blocked marker and a healthy mihomo as a login layer failure, not a node failure. Do not swap nodes or force the heal script past the marker. On 2026-12-27 all three accounts stopped this way the same morning while their proxies and exits were fine.
 
+- Take the login email from memory or local config before sending any code, and distinguish it from any alias or forwarding address recorded for the account. If the auth flow answers with a registration or completion step instead of a login step, stop at once, since that response means the address is not the login email. On 2026-12-30 a code sent to a recorded alias returned registration, and the user had to supply the real login email.
+
 - Check that the local auth script handles a two factor step before asking the user for any code. The stock `auth.cjs` observed that day errored on `two_factor_required` after the email code passed and saved no state, which wasted the code and forced a resend. Patch first, back up the original file, and verify with `node --check` before the user fetches anything.
 
 - Patch the OTP finish path so a `two_factor_required` response, or a registration state of the same name, saves the offered methods, the step, the CSRF token and the cookie jar into the OTP state file instead of failing. Prefer a method whose type matches totp, authenticator or app, return the two factor status, and have the CLI print it as JSON the way it prints a completion required status.
@@ -92,7 +94,7 @@
 
 - After a successful login, delete the login blocked marker, restart through the heal script, and verify the daemon log shows connected and subscribed to approval pushes, both services are active and GLOBAL is PROXY before reporting recovery.
 
-- Sync the patch method to the user's other accounts as instructions only, with no codes and no login attempt. Each account backs up its own auth script, applies the same patch, verifies with `node --check` and waits for the user to supply that account's own email and authenticator codes in the same order.
+- Sync the patch method to the user's other accounts as instructions only, with no codes and no login attempt. Each account backs up its own auth script, applies the same patch, verifies with `node --check` and takes that account's login email from its own memory and waits for the user to supply its codes in the same order.
 
 ## Publish a zero quota status page
 
@@ -124,6 +126,8 @@
 
 - Diagnose a stale account section from its push history before touching the page. A lagging section on 2026-12-22 traced to that account's VM and daemon having stopped and its patrol not running, and it recovered with a manual push plus the hourly schedule resuming, with no page change needed.
 
+- Retest and push again before reporting nodes down from a status page seen right after a VM restart. The first health check round after a restart can mark working nodes not alive and leave the page showing a whole group down, as it did on 2026-12-30 when every Taiwan node showed down while all nine nodes then tested through.
+
 - Read an anomaly entry together with its fallback result before calling it a fault. On 2026-12-29 the status page showed a run of errors that were only the first step of the fallback. The daemon tried a permanent allow on card types that offer no such option, the server returned an internal error, and the allow once fallback then approved every card. Check the log for the fallback approval before alarming the user or changing the daemon.
 
 ## Apply audit fixes without reversing settled choices
@@ -142,7 +146,7 @@
 
 - Prove approval with a real card when the user asks to test approval. A health check alone does not answer that ask, as the user corrected on 2026-12-29. Raise a request with a harmless action such as an external TCP connection, watch the log move from `pending_found` to `decided` with an approved result, and clean up any test artifact the action created. A direct muse.ai attempt returns the hard 403 and raises no request, so it cannot serve as the test.
 
-- Report in plain words first and briefly. Say what changed, whether it affects the user's own use, and whether it is actually better, then each node state, the current fallback exit and its location, whether muse.ai returned 200, and whether both services are active. Keep mechanism and jargon for after that or for when the user asks. On 2026-12-29 a jargon dense list of watchdog fixes drew a round of what is this and does it affect me questions, one item at a time.
+- Report in plain words first and briefly. Say what changed, whether it affects the user's own use, and whether it is actually better, then each node state, the current fallback exit and its location, whether muse.ai returned 200, and whether both services are active. Keep mechanism and jargon for after that or for when the user asks, and translate raw English status values instead of dropping them into the report as field and value pairs. Jargon dense reports drew what is this questions on both 2026-12-29 and 2026-12-30.
 
 ## Available connectors
 

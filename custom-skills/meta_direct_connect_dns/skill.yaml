@@ -1,0 +1,8 @@
+name: meta_direct_connect_dns
+title: Meta Direct Connect DNS
+description: Maintain and troubleshoot the Cloudflare Gateway DNS override that lets Meta and Muse apps connect directly over HTTP/3, used when the user asks about Meta 直连, 维护这个 DNS, H3 直连, 直连断了 or TCP 超时报错.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
