@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "core-files-marker-patrol",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/core-files-marker-patrol.sh",
+  "prompt": "核心文件巡检发现稳定文件（AGENTS/SOUL/IDENTITY/USER/TOOLS/HEARTBEAT）标记或指纹异常。先实查：运行 python3 ~/workspace/core-files-marker/marker.py verify --stable，对照 ~/workspace/core-files-marker/baseline.json 和巡检留下的快照，确认哪个文件、标记在不在/锚点对不对/指纹差多少。不要自动更新标记或基线，不要改核心文件。用简短大白话中文报告到本聊天：哪个文件异常、可能是什么改动、快照在哪、等用户确认是正常改动后再重新嵌标记。没变化或误报就安静。",
+  "poll_interval_secs": 60,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "<NOTIFY_CHAT_ID>"
+  },
+  "presentation_locale": "zh-CN",
+  "created_at_ms": 1798779559182,
+  "updated_at_ms": 1798780712605
+}
