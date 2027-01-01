@@ -1,5 +1,0 @@
-name: seek_vault_universal
-title: SeekVault Universal (resource lookup)
-description: "Browser lookup of software, tools, patches, plugins, drivers, models, courses, games, fonts, papers and other resources: individual posts, release pages, direct file links and cloud shares, with version and hash checks. Use when the user says 找资源, 搜资源, 全网搜, 帮我网上找, 直接打开浏览器查, 在这个网站找下载帖子, 提取这页的下载地址, 这几个分别给我原帖, 哪里可以下载, 只给直链, 网盘分享页, 历史版本, 有没有旧版, 查 GGUF 量化, 下哪个, 继续找, 还有吗, 换个来源, 破解, 激活工具, 注册机, 绿色免安装版, 汉化补丁, 官方安装包, find this release, which build or verify this download. Not for image search, which is image_search, and not for ordinary news or information search."
-category: "Work and knowledge"
-include_in_prompt: true
