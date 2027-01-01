@@ -1,6 +1,6 @@
 name: adult_image_search_direct
 title: Adult Image Search Direct
-description: Supplement to image_search for adult image requests (搜色图, 来组白虎, 搜成人图片): English query wording, result selection, and direct-link delivery in chat.
+description: "Supplement to image_search for adult image requests (搜色图, 来组白虎, 搜成人图片): English query wording, result selection, and direct-link delivery in chat. Search/find/send existing images only, not generation (生成成人图走 classical_figure_oil_painting) and not reverse image search; ordinary non-adult image queries stay with image_search."
 category: Media
 include_in_prompt: true
 amends:

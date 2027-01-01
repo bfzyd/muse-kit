@@ -1,6 +1,6 @@
 ---
 name: image-generation
-description: External image generation via the Moark z-image-turbo API. Use ONLY when the user explicitly asks for Moark, 调用外部模型, 外部生图 or an external image model. Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill; do not use this skill as default or silent fallback.
+description: External image generation via the Moark z-image-turbo API. Use ONLY when the user explicitly asks for Moark, 调用外部模型生图, 外部生图 or an external image model. Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill; do not use this skill as default or silent fallback. If the user names a site/URL （生图站）, that is imagefree_image_generation instead.
 ---
 
 # Image Generation (Moark, external — only when the user asks)
@@ -37,7 +37,7 @@ Unless the user supplies a complete, detailed prompt and explicitly asks to use 
 Use the helper `~/workspace/custom-connectors/custom.moark/bin/moark_image.py generate` with `--prompt-file` for crafted prompts.
 
 - **Orientation:** portrait of a person defaults to `--width 1024 --height 1536`; landscape `1536x1024`; square `2048x2048`. Width and height each accept 8–2048; 2048 is the hard maximum per side.
-- **Omit `size` for non-square output:** pass `--size ""`. Sending `size=2048x2048` overrides width/height and forces a square image even when width/height say portrait. This is the single easiest mistake to make on this API.
+- **Explicit `size` overrides width/height:** sending `--size 2048x2048` forces a square image even when width/height say portrait. The helper only defaults to that square size when neither `--size` nor `--width`/`--height` is given, so explicit width/height is safe; `--size ""` omits size explicitly. This is the single easiest mistake to make on this API.
 - **Steps:** `--steps 9` (8 also fine). It is a distilled turbo model; more steps only slow it down (13 was noticeably slower with no quality gain). Range is 1–50.
 - **Seed:** vary the seed between retries; a fixed seed with the same prompt reproduces near-identical composition, including its mistakes.
 - **Negative prompt (English):** always include the generic set `blurry, low quality, deformed, distorted anatomy, extra fingers, missing fingers, bad hands, watermark, garbled text, oversaturated, noisy`, plus `child, teenager` for adult subjects, plus route-specific exclusions for the current ask (e.g. `clothing, dress, bra, underwear, covered, censored, crossed legs, closed legs` for explicit frontal nude). Note the turbo model follows negative prompts weakly; the positive prompt must carry the real instruction.

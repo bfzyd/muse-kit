@@ -50,12 +50,13 @@ python3 ~/workspace/custom-connectors/custom.telegram/bin/tg.py sendMessage '{"c
 - `getMe` returns the bot id, name and username. `getUpdates` returns queued updates with `update_id`, `message.chat.id` and `message.text`. `sendMessage` returns the sent message with its `message_id`.
 
 - Pass `offset` to `getUpdates` to confirm updates and stop them coming back. The bridge state file keeps the offset. Never confirm an update before its message is handled.
+- Manual `tg.py getUpdates` and the bridge poller share the same bot update queue: never run them concurrently, and a manual call with an `offset` confirms/steals updates the bridge has not handled. If a webhook is set on the bot, `getUpdates` returns 409 until the webhook is deleted.
 
 ## Relay messages from the user
 
 - The bridge only serves the user chat id stored in `~/workspace/telegram-bridge/state.json` as `allowed_chat_id`. Messages from any other chat are ignored and never answered. The bot also receives spam from strangers, so never widen this filter without the user asking.
 
-- `poll.py` fetches new updates, prints only the allowed chat messages as JSON and advances the stored offset past every update it saw (drain semantics: non-allowed/spam updates are confirmed away; allowed messages are printed for the caller to handle, so handle the printed output before the next poll). Run it once to drain a backlog before the cron starts.
+- `poll.py` fetches new updates and prints only the allowed chat messages as JSON. Allowed messages are first persisted to `pending` in the bridge state file, then the offset advances (non-allowed/spam updates are confirmed away immediately). Every run re-prints all unacked pending messages, so after handling a message the caller must run `poll.py --ack <update_id> ...`; unacked messages replay next run instead of being lost. Run it once to drain a backlog before the cron starts, then ack what it printed. A lock file makes overlapping polls fail instead of racing the state; if the state file is corrupt, poll exits with an error and does not advance anything.
 
 ```text
 python3 ~/workspace/telegram-bridge/poll.py
@@ -65,13 +66,12 @@ python3 ~/workspace/telegram-bridge/poll.py
 
 ## Recover from errors
 
-- 401 means the token is wrong or revoked. Reconnect with the details above and prove access with `getMe` before retrying.
-
-- 404 on a method call means the URL path is wrong. Check that the surrogate stayed unencoded and that the method name is a real Bot API method.
+- 401 usually means the token is wrong or revoked, but a bad token can also surface as 404. Check the surrogate stayed unencoded, the method name is a real Bot API method, and the placement, then reconnect with the details above and prove access with `getMe` before retrying.
+- 429 carries `retry_after` in the response body: wait that long, do not retry immediately. 400 usually means chat not found or message too long; 403 means the bot was blocked or lacks permission in that chat; 409 means a webhook is set or another `getUpdates` consumer is running. None of these is fixed by reconnecting.
 
 - A dropped connection or a truncated response from Telegram means the server is briefly unreachable. Retry the same read. It is safe to retry `getUpdates` and `getMe`.
 
-- After a failed or timed-out change, check the current state with a read before trying again, because the first request may have completed.
+- After a failed or timed-out `sendMessage`, the outcome is unknown: Bot API has no read-back for sent messages. Only resend when a duplicate is acceptable, and prefer checking whether a `message_id` was returned or the user already saw it. The helper exits non-zero unless the response is a dict with `ok: true`.
 
 ## Limits
 

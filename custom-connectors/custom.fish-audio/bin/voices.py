@@ -8,6 +8,7 @@ Usage:
   python3 voices.py --title "少女"
 """
 import argparse
+import http.client
 import json
 import sys
 import urllib.error
@@ -15,7 +16,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
-from dynamic_credentials import add_surrogate_to_request, read_json_response
+from dynamic_credentials import DynamicCredentialError, add_surrogate_to_request, read_json_response
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -33,6 +34,8 @@ def main():
     parser.add_argument("--sort-by", default="score", choices=["score", "task_count", "created_at"])
     parser.add_argument("--self", action="store_true", help="Only models owned by the account")
     args = parser.parse_args()
+    if args.page_size < 1 or args.page_number < 1:
+        parser.error("--page-size and --page-number must be positive")
 
     params = {
         "page_size": args.page_size,
@@ -55,22 +58,29 @@ def main():
         with urllib.request.build_opener(NoRedirect()).open(request, timeout=60) as response:
             data = read_json_response(response)
     except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", "replace")[:500]
+        detail = exc.read(4096).decode("utf-8", "replace")[:500]
         print(json.dumps({"ok": False, "status": exc.code, "error": detail}, ensure_ascii=False))
         return 1
-    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError, OSError) as exc:
+    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError, OSError,
+            http.client.HTTPException, DynamicCredentialError) as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
         return 1
     if not isinstance(data, dict):
         print(json.dumps({"ok": False, "error": "unexpected non-object response"}, ensure_ascii=False))
         return 1
 
+    raw_items = data.get("items") or []
+    if not isinstance(raw_items, list):
+        print(json.dumps({"ok": False, "error": "unexpected items type in response"}, ensure_ascii=False))
+        return 1
     items = []
-    for item in data.get("items", []):
+    for item in raw_items:
+        if not isinstance(item, dict):
+            continue
         items.append({
             "id": item.get("_id"),
             "title": item.get("title"),
-            "description": (item.get("description") or "")[:120],
+            "description": str(item.get("description") or "")[:120],
             "languages": item.get("languages"),
             "tags": item.get("tags"),
             "task_count": item.get("task_count"),

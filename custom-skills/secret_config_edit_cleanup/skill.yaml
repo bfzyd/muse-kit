@@ -1,6 +1,6 @@
 name: secret_config_edit_cleanup
 title: Secret Config Edit Cleanup
-description: Edit and deploy configs that carry subscription links or node credentials without leaving scratch copies that block the workspace backup, used when changing a Mihomo or <your-worker-2> 配置, cleaning 配置备份副本, when 备份被密钥扫描拦截 with SECRET_GATE, or when 明文密钥漏检进了备份或转录 and rotation must come before any allow list entry.
+description: Edit and deploy configs that carry subscription links or node credentials without leaving scratch copies that block the workspace backup, used when changing a Mihomo or <your-worker-2> 配置, cleaning 配置备份副本, when 备份被密钥扫描拦截 with SECRET_GATE, or when 明文密钥漏检进了备份或转录 and rotation must come before any allow list entry. Not for auto-approve mihomo config itself (muse_auto_approve_mihomo) or ordinary backup packing.
 category: Work and knowledge
 include_in_prompt: true
 skill_improvement:

@@ -1,12 +1,15 @@
 # 宫殿练舞（场景平移 + 稳姿势套件）
 
 > 全文为档案原文逐字保留；默认装配按 SKILL.md/oil-stack-final.md 现行口径，Venus/前景虚化/远景雾化/旧脸妆/族裔标签点名才保留。
+> 注（2027-01-01 标注）：双轨读法：档案复现按基准全文+差值原样；默认装配以 `oil-stack-final.md` 10 段为骨、只取差值中的姿势/场景等件，Venus、前景虚化、远景雾化、旧脸妆、族裔标签、横版均点名才保留。差值句号无显式编号锚点，套用前逐句核对；五份差值的公共替换块逐字重复，改一处须同步五处。
 
 场景整体平移只换场景段：现代舞蹈室 → 古代皇宫，把杆换雕花红木栏杆、镜墙换一排高椭圆镜、抛光深木地板保留柔倒影、红漆高柱雕梁彩绘天花、牡丹屏风、瓷瓶牡丹、格窗园亭湖面、香烟、边桌丝带茶盏、帘角微掀；人物登记 `a palace dancer`，发型 `neat dancer's bun` + 金花簪垂珠，表情加运动呼吸与微汗光泽 `lips parted in a quiet breath from exertion, a faint sheen of warmth on her skin`；阴影反光随场景改红木与金暖反光、镜与花园冷调、柳绿入窗边。其余整栈（壳、香槟光、脸妆、量级锚、完整度、真人轴）全不动。
+> 注（2027-01-01 标注）：「现代舞蹈室」为来源叙事，基准全文实际为贵妃踮脚插花闺房版；本套件差值实际含人物登记、发型、表情、阴影反光与场景平移，非只换场景段。`palace dancer` 人物登记与 `oil-stack-final.md` 段 5 的 consort 登记二选一整段替换，勿双拼双身份/双发型。
 
 练舞动作自带自然理由：压腿、前屈、转身、侧弓步、下腰、侧拉伸、燕式平衡都是排练/热身动作，几何由动作导致，不用目的性措辞。较稳：转身、侧拉伸、燕式平衡、侧弓步、踮脚插花；偏贵：压腿、前屈、跪姿下腰；仰躺拉腿当组合全拦，只落当组合。样本小，不把单格结果说成姿势固有属性。只记成功路线，不记分母、不分来源。
 
 横版 1792×1344；交付/调色见 SKILL.md。
+> 注（2027-01-01 标注）：横版为本练舞套件例外，`oil-stack-final.md` 段 10 未登记此例外；站/坐姿默认仍竖版，点名本套件才用横版。
 
 
 ## 贵妃踮脚插花全文（逐字）
@@ -36,6 +39,7 @@ Classical oil painting, an academic life study in the tradition of the old art a
 - 替换第 17–19 句为：A fine bright edge of window light traces the window side of her hair, shoulder and arm, separating her cleanly from the darker hall behind, individual flyaway strands catching the light along that edge. Grand ancient palace dance hall with tall red lacquered columns, carved beams and painted ceiling, a row of tall oval mirrors along one wall reflecting her back, peony-painted screens, carved rosewood railing, porcelain vases with peonies and a soft glaze sheen, polished dark wood floor with soft reflections, lattice windows onto a garden pavilion and lake in clear pale champagne daylight, incense smoke curling upward, silk ribbons and a teacup on a side table, one corner of the sheer curtain lifted by a faint breeze. At the far side edge a soft out-of-focus corner of sheer curtain drifts blurred across the foreground, while she stays at the sharpest clarity and the columns, mirrors and garden beyond soften gently with distance, the far pavilion and willows dissolving into a soft luminous haze, a faint smudge on the mirror glass, the four corners of the hall darkening very gently toward the edges.
 
 ## 宫殿练舞侧拉伸差值（相对基准全文）
+> 注（2027-01-01 标注）：本节姿势句内 `exactly five toes` 重复为已验证原句保留，勿手工去重。
 
 以「贵妃踮脚插花全文（逐字）」为底（句序按该全文逐句编号），只作以下替换，其余逐字不动：
 

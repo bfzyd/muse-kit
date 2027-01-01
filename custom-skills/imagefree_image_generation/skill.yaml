@@ -1,5 +1,5 @@
 name: imagefree_image_generation
 title: ImageFree Image Generation (external - only when user asks)
-description: Generate an image on imagefree.net with the cloud browser, ONLY when the user explicitly says 去生图站生成图片, 去生图站生产 or 去生图站生图, or otherwise explicitly asks for an external image model/site. Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill; do not use this as silent fallback.
+description: Generate an image on imagefree.net with the cloud browser, ONLY when the user explicitly says 去生图站生成, 去生图站生成图片, 去生图站生产 or 去生图站生图, or otherwise explicitly asks for an external image model/site. Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill; do not use this as silent fallback.
 category: "Creation"
 include_in_prompt: true

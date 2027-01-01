@@ -8,6 +8,8 @@
 
 ## Connect
 
+- Before the first TTS generation in a conversation, prove the key works with the read-only voice list (no generation cost): `python3 ~/workspace/custom-connectors/custom.fish-audio/bin/voices.py --page-size 1`.
+
 - The connection was registered with `credentials.request_api_access` and these details. Reuse them to reconnect:
 
 ```json
@@ -43,13 +45,14 @@ python3 ~/workspace/custom-connectors/custom.fish-audio/bin/tts.py --text "ä½ å¥
 
 - The helper prints one JSON line with `ok`, `out`, `bytes` and `content_type` on success. On an HTTP error it prints `ok: false` with the status and a short error body.
 
-- Verified on 2026-12-15 with the default `s3-pro-free` model and no reference ID. The test returned a 49737 byte MP3 at 128 kbps and 44.1 kHz. An earlier stored key returned HTTP 401 `Invalid Token` and was replaced through the reconnect flow.
+- Verified on 2026-12-15 with the default `s3-pro-free` model and no reference ID (that predates the 2026-12-16 default-voice change above, so it does not verify the current default voice; the helper default `--reference-id` is the current default voice and `--reference-id ""` means no voice model). The test returned a 49737 byte MP3 at 128 kbps and 44.1 kHz. An earlier stored key returned HTTP 401 `Invalid Token` and was replaced through the reconnect flow.
 
 ## Recover from errors
 
-- HTTP 401 `Invalid Token` means Fish Audio rejected the stored key. Check the placement is `bearer_header` and the host is `api.fish.audio`, then ask the user to re-enter the key with the reconnect flow.
+- HTTP 401 `Invalid Token` means Fish Audio rejected the stored key. Check the placement is `bearer_header` and the host is `api.fish.audio`, then reconnect through `credentials.request_api_access` with the Connect details and `"reconnect": true` (the secure re-entry flow; never ask for the key in chat).
 
-- TTS has no state-read endpoint; after a failure or timeout, re-check the text/parameters before retrying to avoid duplicate charges. Empty `--model ""` is rejected by the helper because a missing model header falls back to paid `s3-pro`.
+- TTS has no state-read endpoint, so after a failure or timeout the charge outcome is unknown and re-checking parameters cannot prove whether it billed. Check usage in the Fish Audio console if it matters, otherwise retry only when a duplicate charge is acceptable. The helper writes output atomically and refuses non-audio 200 responses.
+- On 403/429/5xx or a network error the helper prints `ok: false` with the status/body and exits 1; 429 means wait, not reconnect. Empty `--model ""` is rejected by the helper: the helper default is `s3-pro-free`, but a request sent without any model header falls back server-side to paid `s3-pro`.
 
 ## Limits
 

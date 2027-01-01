@@ -1,8 +1,10 @@
 # 名家壳关键词栈 · 克里姆特 / 穆夏 / 洛可可
+> 注（2027-01-01 标注）：本线为未复跑候选线，证据等级低于已验逐字句，引用时勿与已验基线同级。
 
 整份提示词套件。与默认油画去油的整句装配不同，这条线是**关键词堆叠栈**：壳名在前、人物段冻结、只换身份/发型/姿势/背景四格，竖版 medium full-body、character splash art 登记收尾。整份组合照用，不拆单句归因；本机未逐格复跑，落点以当批实跑为准。
 
 ## 栈顺序（冻结）
+> 注（2027-01-01 标注）：登记词 `character splash art` 位于姿势段之前、非全文收尾；三个壳句三选一，选定壳后冻结。
 
 壳句 → `textbook anatomy` → 皮肤真实簇（matte natural realistic skin visible pores fine lines joint folds no plastic no doll）→ `medium full-body one [人物变体]` → 脸段 → 量级（F-cup enormous full bust natural soft pink nipples and areolae harmonizing with fair skin）→ 身份名分 → 发型首饰 → slim waist long legs fully nude nothing covering → 道具簇（ribbons armlets ankle bells）→ `character splash art` → 姿势 → 背景/氛围（petals gold sparks）→ `vertical no text`。
 

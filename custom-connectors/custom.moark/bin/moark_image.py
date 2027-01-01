@@ -7,16 +7,19 @@ never appears in this file, arguments, or logs).
 """
 import argparse
 import base64
+import http.client
+import os
 import binascii
 import json
 import pathlib
 import random
+import re
 import sys
 import urllib.error
 import urllib.request
 
 sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
-from dynamic_credentials import add_surrogate_to_request, read_json_response
+from dynamic_credentials import DynamicCredentialError, add_surrogate_to_request, read_json_response
 
 BASE = "https://api.moark.com/v1"
 HOSTS = ["api.moark.com"]
@@ -32,17 +35,21 @@ def api_request(path, payload=None, timeout=180):
     request = urllib.request.Request(
         BASE + path,
         data=data,
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "Accept": "application/json",
+                 "User-Agent": "Muse-Moark-Helper/1.0"},
         method="POST" if payload is not None else "GET",
     )
-    add_surrogate_to_request(request, "custom.moark", allowed_hosts=HOSTS)
     try:
+        add_surrogate_to_request(request, "custom.moark", allowed_hosts=HOSTS)
         with urllib.request.build_opener(NoRedirect()).open(request, timeout=timeout) as response:
             return read_json_response(response)
     except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", "replace")[:2000]
+        body = e.read(8192).decode("utf-8", "replace")[:2000]
         raise SystemExit(f"Moark API error HTTP {e.code}: {body}")
-    except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as e:
+    except ValueError as e:
+        raise SystemExit(f"Moark returned invalid JSON: {e}; quota may still have been spent, check before retrying")
+    except (urllib.error.URLError, TimeoutError, RuntimeError, OSError,
+            http.client.HTTPException, DynamicCredentialError) as e:
         raise SystemExit(f"Moark request failed: {e}; a timeout may still have consumed a generation, check before retrying")
 
 
@@ -79,12 +86,23 @@ def cmd_models(args):
 def cmd_generate(args):
     if args.prompt and args.prompt_file:
         raise SystemExit("pass only one of --prompt / --prompt-file")
-    if not (8 <= args.width <= 2048 and 8 <= args.height <= 2048):
+    width = args.width if args.width is not None else 1024
+    height = args.height if args.height is not None else 1536
+    if not (8 <= width <= 2048 and 8 <= height <= 2048):
         raise SystemExit("width/height must be within 8-2048")
+    if args.steps < 1:
+        raise SystemExit("--steps must be positive")
+    # Default square size only when the caller gave neither size nor
+    # width/height; explicit width/height must not be silently overridden.
+    size = args.size
+    if size is None and args.width is None and args.height is None:
+        size = "2048x2048"
+    if size and not re.fullmatch(r"\d+x\d+", size):
+        raise SystemExit('--size must look like 1024x1024 or be "" to omit')
     prompt = args.prompt
     if args.prompt_file:
         try:
-            prompt = pathlib.Path(args.prompt_file).read_text(encoding="utf-8").strip()
+            prompt = pathlib.Path(args.prompt_file).expanduser().read_text(encoding="utf-8").strip()
         except OSError as e:
             raise SystemExit(f"unreadable prompt file: {e}")
     if not prompt:
@@ -93,15 +111,14 @@ def cmd_generate(args):
         "model": args.model,
         "prompt": prompt,
         "n": 1,
-        "width": args.width,
-        "height": args.height,
+        "width": width,
+        "height": height,
         "steps": args.steps,
         "seed": args.seed if args.seed is not None else random.randint(0, 2**31 - 1),
     }
-    # Sending size overrides width/height and forces that shape; omit it
-    # (pass --size "") for non-square output.
-    if args.size:
-        payload["size"] = args.size
+    # Sending size overrides width/height and forces that shape.
+    if size:
+        payload["size"] = size
     if args.negative_prompt:
         payload["negative_prompt"] = args.negative_prompt
     result = api_request("/images/generations", payload)
@@ -109,28 +126,42 @@ def cmd_generate(args):
     if not found:
         raise SystemExit("no image in Moark response: " + json.dumps(result)[:1000])
     kind, value = found
-    out = pathlib.Path(args.output)
+    out = pathlib.Path(args.output).expanduser()
     out.parent.mkdir(parents=True, exist_ok=True)
     if kind == "b64":
         try:
-            raw = base64.b64decode(value, validate=True)
+            text = str(value).strip()
+            if text.startswith("data:") and "," in text:
+                text = text.split(",", 1)[1]
+            raw = base64.b64decode("".join(text.split()), validate=True)
         except (binascii.Error, ValueError) as e:
             raise SystemExit(f"invalid b64 image in Moark response: {e}")
     else:
         # Image URL comes from the API response; only fetch https, no redirects.
         if not value.startswith("https://"):
             raise SystemExit("refusing non-https image URL from Moark response")
-        request = urllib.request.Request(value, headers={"User-Agent": "Mozilla/5.0"})
         try:
+            request = urllib.request.Request(value, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.build_opener(NoRedirect()).open(request, timeout=120) as response:
-                raw = response.read()
-        except (urllib.error.URLError, TimeoutError, RuntimeError) as e:
+                ctype = (response.headers.get("Content-Type") or "").lower()
+                if ctype and not ctype.startswith(("image/", "application/octet-stream")):
+                    raise SystemExit(f"image download returned non-image content-type: {ctype}")
+                raw = response.read(64 * 1024 * 1024 + 1)
+                if len(raw) > 64 * 1024 * 1024:
+                    raise SystemExit("image download too large (>64MB)")
+        except SystemExit:
+            raise
+        except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError,
+                OSError, http.client.HTTPException) as e:
             raise SystemExit(f"image download failed: {e}")
     if not raw:
         raise SystemExit("empty image data from Moark response")
-    tmp = out.with_suffix(out.suffix + ".tmp")
-    tmp.write_bytes(raw)
-    tmp.replace(out)
+    tmp = out.with_suffix(out.suffix + f".tmp-{os.getpid()}")
+    try:
+        tmp.write_bytes(raw)
+        tmp.replace(out)
+    except OSError as e:
+        raise SystemExit(f"cannot write output {out}: {e}")
     print(json.dumps({"output": str(out), "bytes": out.stat().st_size,
                       "seed": payload["seed"], "model": args.model}))
 
@@ -143,10 +174,10 @@ def main():
     gen.add_argument("--prompt", default="")
     gen.add_argument("--prompt-file", default="")
     gen.add_argument("--model", default="z-image-turbo")
-    gen.add_argument("--width", type=int, default=1024)
-    gen.add_argument("--height", type=int, default=1536)
-    gen.add_argument("--size", default="2048x2048",
-                     help='pass --size "" to omit and use width/height')
+    gen.add_argument("--width", type=int, default=None, help="default 1024")
+    gen.add_argument("--height", type=int, default=None, help="default 1536")
+    gen.add_argument("--size", default=None,
+                     help='explicit size overrides width/height; default 2048x2048 only when neither width/height nor size is given; pass --size "" to omit')
     gen.add_argument("--steps", type=int, default=9)
     gen.add_argument("--seed", type=int, default=None)
     gen.add_argument("--negative-prompt", default="")

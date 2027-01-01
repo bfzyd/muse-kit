@@ -54,10 +54,13 @@ def build_multipart(metadata, file_path):
     # typed application/javascript+module. Any other type fails validation
     # with "Main module must be an ES module".
     ctype = "application/javascript+module"
-    module = str(metadata.get("main_module") or "worker.js")
+    module = str(metadata.get("main_module") or os.path.basename(file_path))
+    filename = os.path.basename(file_path)
+    if any(c in module + filename for c in '"\r\n'):
+        raise ValueError("main_module/filename contains quote or newline")
     parts.append(
         b"--" + boundary.encode() + b"\r\n"
-        + f'Content-Disposition: form-data; name="{module}"; filename="{os.path.basename(file_path)}"\r\n'.encode()
+        + f'Content-Disposition: form-data; name="{module}"; filename="{filename}"\r\n'.encode()
         + b"Content-Type: " + ctype.encode() + b"\r\n\r\n"
         + data + b"\r\n"
     )
@@ -77,23 +80,31 @@ def main():
                         help="JSON metadata for multipart upload")
     args = parser.parse_args()
 
-    if not args.path.startswith("/") or args.path.startswith("//"):
-        parser.error("path must start with a single /")
+    if args.method.upper() not in ("GET", "POST", "PUT", "PATCH", "DELETE"):
+        parser.error("method must be GET, POST, PUT, PATCH or DELETE")
+    if not args.path.startswith("/") or args.path.startswith("//") \
+            or any(ord(c) < 33 or c == "#" for c in args.path):
+        parser.error("path must start with a single / and contain no spaces, control characters or #")
     if args.file and args.json_body is not None:
         parser.error("--file and --json are mutually exclusive")
     if args.metadata and not args.file:
         parser.error("--metadata requires --file")
     url = BASE + args.path
     body = None
-    headers = {"X-Auth-Email": AUTH_EMAIL}
+    headers = {"X-Auth-Email": AUTH_EMAIL, "User-Agent": "Muse-CF-Helper/1.0",
+               "Accept": "application/json"}
     if args.file:
         try:
             metadata = json.loads(args.metadata or "{}")
+            if not isinstance(metadata, dict):
+                raise ValueError("--metadata must be a JSON object")
+            metadata.setdefault("main_module",
+                                os.path.basename(os.path.expanduser(args.file)))
         except ValueError as e:
             parser.error(f"invalid --metadata JSON: {e}")
         try:
-            body, ctype = build_multipart(metadata, args.file)
-        except OSError as e:
+            body, ctype = build_multipart(metadata, os.path.expanduser(args.file))
+        except (OSError, ValueError) as e:
             parser.error(f"cannot read --file: {e}")
         headers["Content-Type"] = ctype
     elif args.json_body is not None:
@@ -106,9 +117,9 @@ def main():
         add_surrogate_to_request(request, "custom.cloudflare",
                                  allowed_hosts=ALLOWED_HOSTS)
         with urllib.request.build_opener(NoRedirect()).open(request, timeout=60) as r:
-            raw = r.read()
+            raw = r.read(32 * 1024 * 1024 + 1)
     except urllib.error.HTTPError as e:
-        raw = e.read()
+        raw = e.read(65536)
         sys.stderr.write(f"HTTP {e.code}\n")
         sys.stdout.write(raw.decode("utf-8", errors="replace"))
         return 1

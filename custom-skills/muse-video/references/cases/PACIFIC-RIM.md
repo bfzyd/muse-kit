@@ -8,44 +8,44 @@ director: Guillermo del Toro
 primary_scene: sci-fi
 secondary_scene: logo-animation
 tags:
-  - 巨型机甲
-  - 怪兽设计
-  - 雨夜战斗
-  - 机械重量感
-  - 驾驶舱同步
+- 巨型机甲
+- 怪兽设计
+- 雨夜战斗
+- 机械重量感
+- 驾驶舱同步
 techniques:
   narrative:
-    - 双人共驾
-    - 怪兽分级
-    - 最后希望
-    - 同步叙事
+  - 双线并行与时空嵌套
+  - 世界观与环境叙事
+  - 情绪蓄力与延迟释放
   cinematography:
-    - 重量感运动
-    - 低角度仰拍
-    - 驾驶舱调度
-    - 雨中景深
+  - 低角度仰拍与力量感
+  - 视线高度与跟拍调度
+  - 浅景深与焦平面分离
   color:
-    - 香港霓虹雨夜
-    - 驾驶舱暖金
-    - 怪兽蓝血荧光
-    - 核反应堆蓝白
+  - 赛博霓虹与荧光夜景
+  - 暖金自然光生活色谱
+  - 冷灰反乌托邦工业色
   vfx:
-    - 机械物理模拟
-    - 雨水粒子
-    - 怪兽流体
-    - 全息 UI
-    - 城市破坏
+  - 全CG世界与宏观奇观
+  - 粒子大气与流体模拟
+  - 全息投影与数码故障
   sound:
-    - 关节机械音
-    - 怪兽吼叫
-    - 雨中层次
-    - 电吉他交响
-  creative:
-    - —
-styles: [cyberpunk-adjacent, energetic, epic, gritty]
+  - 拟音节奏化与材质音效
+  - 环境音前置与空间声景
+  - 管弦叙事与古典改编
+  creative: []
+styles:
+- cyberpunk-adjacent
+- energetic
+- epic
+- gritty
 scene_relations:
   extra_strong: []
   extra_reference: []
+evidence_tier: T3_secondary_research
+ai_replicability: 4
+director_dna_ref: denis-villeneuve
 ---
 
 

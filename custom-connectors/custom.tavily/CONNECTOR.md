@@ -39,7 +39,7 @@ python3 ~/workspace/custom-connectors/custom.tavily/bin/client.py list-tools
 
 - All five tools are read only. `tavily_search` was verified on 2026-12-14. `tavily_extract`, `tavily_crawl`, `tavily_map` and `tavily_research` are allowed but untested.
 
-- Write the arguments as one JSON object in a workspace file, then call the tool by its exact name:
+- Write the arguments as one JSON object in a temp file, then call the tool by its exact name:
 
 ```text
 python3 ~/workspace/custom-connectors/custom.tavily/bin/client.py call-tool --name tavily_search --arguments-file /tmp/tavily_args.json
@@ -56,8 +56,9 @@ python3 ~/workspace/custom-connectors/custom.tavily/bin/client.py call-tool --na
 ## Recover from errors
 
 - A 401 or 403 after the credential was attached means the key was rejected. Call `credentials.request_api_access` with `"reconnect": true` for a fresh key instead of retrying unchanged.
-
-- The client retries nothing and follows no redirects. A timeout leaves the outcome unknown, so check credit usage in the Tavily dashboard before repeating a costly call.
+- Transport success is not tool success: an `isError` result or JSON-RPC error exits 1 without replay, same as Keenable. HTTP 429/5xx and network errors also exit 1 with status/body; 429 or a credit/quota error means stop and report, not reconnect.
+- The client retries nothing and follows no redirects. A timeout leaves the outcome unknown and credits may already be spent, so check credit usage in the Tavily dashboard before repeating a costly call. The helper allows longer timeouts for `tavily_research` (300s) and `tavily_crawl`/`tavily_map` (180s) than for search/extract (45s); keep crawl/research limits small because they run long and cost more.
+- `tavily_extract` partial failure: report the `failed_results` URLs as unread, retry only those once, and do not present the successful subset as complete.
 
 ## Limits
 

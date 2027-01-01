@@ -1,6 +1,6 @@
 ---
 name: imagefree-image-generation
-description: Generate an image on imagefree.net with the cloud browser when the user explicitly says 去生图站生成图片, 去生图站生产 or 去生图站生图, or otherwise explicitly asks for an external image site. Generic 外部模型/外部生图 without a site goes to image_generation (Moark). Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill.
+description: Generate an image on imagefree.net with the cloud browser when the user explicitly says 去生图站生成, 去生图站生成图片, 去生图站生产 or 去生图站生图, or otherwise explicitly asks for an external image site. Generic 外部模型/外部生图 without a site goes to image_generation (Moark). Default image generation is Muse's own built-in model via the classical_figure_oil_painting skill.
 ---
 
 # ImageFree Image Generation

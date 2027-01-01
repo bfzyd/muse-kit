@@ -76,9 +76,15 @@ def _redact(text):
     return re.sub(r"[A-Za-z0-9._\-]{24,}", "<redacted>", str(text))
 
 def daemon_proof_age(events):
+    # Proof from before the latest daemon_start/sigterm must not count:
+    # a restarted daemon has to prove itself again.
+    last_reset = 0
     latest = 0
     for d in events:
-        if d.get("event") in PROOF:
+        if d.get("event") in ("daemon_start", "sigterm"):
+            last_reset = max(last_reset, d["ts"])
+    for d in events:
+        if d.get("event") in PROOF and d["ts"] > last_reset:
             latest = max(latest, d["ts"])
     if not latest:
         return None
@@ -122,8 +128,8 @@ def connection(events, daemon_active):
             last_connected = max(last_connected, ts)
     connected = bool(daemon_active and last_evidence > last_reset
                      and time.time() - last_evidence / 1000 < 12 * 60)
-    subscribed = bool(last_subscribed and last_subscribed >= last_reset
-                      and last_subscribed >= last_connected)
+    subscribed = bool(daemon_active and connected and last_subscribed
+                      and last_subscribed > last_reset)
     return {
         "connected": connected,
         "subscribed": subscribed,
@@ -136,17 +142,19 @@ def decision_stats(events):
     today = datetime.now(TZ8).date()
     pending = set()
     first_seen = {}
+    last_seen = {}
     last_decision_ms = None
     today_decisions = 0
     latencies = []
     for d in events:
         ev = d.get("event")
         if ev in ("daemon_start", "sigterm"):
-            pending.clear(); first_seen.clear()
+            pending.clear(); first_seen.clear(); last_seen.clear()
         elif ev == "pending_found":
             for aid in d.get("ids") or []:
                 pending.add(aid)
                 first_seen.setdefault(aid, d["ts"])
+                last_seen[aid] = d["ts"]
         elif ev in ("decided", "decided_fallback"):
             if datetime.fromtimestamp(d["ts"] / 1000, TZ8).date() != today:
                 pending.discard(d.get("approval_id"))
@@ -154,14 +162,16 @@ def decision_stats(events):
             today_decisions += 1
             aid = d.get("approval_id")
             pending.discard(aid)
-            if aid in first_seen and d["ts"] >= first_seen[aid]:
+            if aid in first_seen and d["ts"] >= first_seen[aid] \
+                    and datetime.fromtimestamp(first_seen[aid] / 1000, TZ8).date() == today:
                 ms = int(d["ts"] - first_seen[aid])
                 latencies.append(ms)
                 last_decision_ms = ms
     cutoff = time.time() * 1000 - 30 * 60 * 1000
-    pending = {a for a in pending if first_seen.get(a, 0) >= cutoff}
+    stale = {a for a in pending if last_seen.get(a, first_seen.get(a, 0)) < cutoff}
     return {
         "pending_count": len(pending),
+        "stale_pending_count": len(stale),
         "last_decision_ms": last_decision_ms,
         "today_decisions": today_decisions,
         "today_avg_decision_ms": (int(sum(latencies) / len(latencies))
@@ -238,12 +248,18 @@ def anomalies(events, limit=10):
         if not isinstance(ts, (int, float)) or not math.isfinite(ts) \
                 or not 0 < ts <= time.time() * 1000 + 60_000:
             continue
-        if outcome == "silent" and "healthy" in reason:
+        if outcome == "silent" and _is_healthy_reason(reason):
             continue
         out.append((ts, {"time": _hms(ts), "kind": "watchdog",
-                         "text": ("%s %s" % (outcome, reason)).strip()[:80]}))
+                         "text": _redact("%s %s" % (outcome, reason)).strip()[:80]}))
     out.sort(key=lambda x: x[0])
     return [item for _, item in out[-limit:]]
+
+def _is_healthy_reason(reason):
+    r = str(reason or "").strip().lower()
+    return r in ("healthy", "ok", "all healthy") or (
+        r.startswith("healthy") and "unhealthy" not in r and "not healthy" not in r)
+
 
 def _hms(ts_ms):
     return datetime.fromtimestamp(ts_ms / 1000, TZ8).strftime("%H:%M:%S")
@@ -278,6 +294,8 @@ def recent_logs(events, limit=20):
         if not isinstance(ts, (int, float)) or not math.isfinite(ts) \
                 or not 0 < ts <= time.time() * 1000 + 60_000:
             continue
+        if d.get("outcome") == "silent" and _is_healthy_reason(d.get("reason")):
+            continue
         out.append((ts, {"time": _hms(ts), "source": "巡检",
                     "text": _redact("%s %s" % (d.get("outcome", ""), d.get("reason", "")))}))
     out.sort(key=lambda x: x[0])
@@ -287,27 +305,52 @@ def build_payload():
     daemon = svc_active("muse-auto-approve")
     mihomo = svc_active("muse-mihomo")
     p = proxies()
-    global_now = (p.get("GLOBAL") or {}).get("now")
-    proxy_now = (p.get("PROXY") or {}).get("now")
-    members = (p.get("PROXY") or {}).get("all") or []
+    if not isinstance(p, dict):
+        p = {}
+    def _grp(name):
+        g = p.get(name)
+        return g if isinstance(g, dict) else {}
+    global_now = _grp("GLOBAL").get("now")
+    proxy_now = _grp("PROXY").get("now")
+    members = _grp("PROXY").get("all")
+    if not isinstance(members, list):
+        members = []
     nodes = []
     for n in members:
-        info = p.get(n) or {}
+        info = p.get(n)
+        if not isinstance(info, dict):
+            info = {}
         alive = bool(info.get("alive"))
         delay = None
-        history = info.get("history") or []
-        if alive and history and isinstance(history[-1].get("delay"), (int, float)) \
+        delay_at = None
+        history = info.get("history")
+        if alive and isinstance(history, list) and history \
+                and isinstance(history[-1], dict) \
+                and isinstance(history[-1].get("delay"), (int, float)) \
+                and not isinstance(history[-1]["delay"], bool) \
                 and history[-1]["delay"] > 0:
             delay = int(history[-1]["delay"])
-        nodes.append({"name": n, "alive": alive, "delay_ms": delay})
+            delay_at = history[-1].get("time")
+        nodes.append({"name": n, "alive": alive, "delay_ms": delay,
+                      "delay_at": delay_at if isinstance(delay_at, str) else None})
     events = daemon_events()
     age = daemon_proof_age(events)
+    conn = connection(events, daemon)
+    login_blocked = os.path.exists(
+        os.path.expanduser("~/workspace/muse-team-kit/data/LOGIN_BLOCKED"))
+    manual_stop = os.path.exists(
+        os.path.expanduser("~/workspace/muse-team-kit/data/muse-daemon.stop"))
     selected_alive = any(n["alive"] for n in nodes if n["name"] == proxy_now)
     healthy = bool(daemon and mihomo and global_now == "PROXY"
-                   and selected_alive
+                   and selected_alive and conn["connected"]
+                   and not login_blocked and not manual_stop
                    and age is not None and age < 12 * 60)
+    version = script_version()
     payload = {
-        "checked_at": datetime.now(TZ8).strftime("%Y-%m-%d %H:%M:%S"),
+        "schema_version": 2,
+        "checked_at": datetime.now(TZ8).isoformat(timespec="seconds"),
+        "login_blocked": login_blocked,
+        "manual_stop": manual_stop,
         "daemon_active": daemon,
         "mihomo_active": mihomo,
         "global_now": global_now,
@@ -316,19 +359,46 @@ def build_payload():
         "daemon_last_proof_age_sec": age,
         "healthy": healthy,
         "recent_logs": recent_logs(events),
-        "script_version": script_version(),
+        "script_version": version,
+        "daemon_repo_version": version,
         "daemon_started_at": daemon_started_at(),
-        "connection": connection(events, daemon),
+        "connection": conn,
         "muse_probe": muse_probe(),
         "anomalies": anomalies(events),
     }
-    payload["login_blocked"] = os.path.exists(
-        os.path.expanduser("~/workspace/muse-team-kit/data/LOGIN_BLOCKED"))
     payload.update(decision_stats(events))
     return payload
 
+PUSH_STATE_FILE = os.path.join(BASE, "push-failures.json")
+
+
+def _push_state():
+    try:
+        with open(PUSH_STATE_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_push_state(state):
+    try:
+        tmp = PUSH_STATE_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+        os.replace(tmp, PUSH_STATE_FILE)
+    except OSError:
+        pass
+
+
 def main():
     payload = build_payload()
+    prev = _push_state()
+    payload["push"] = {
+        "previous_consecutive_failures": int(prev.get("consecutive_failures") or 0),
+        "last_push_error": prev.get("last_error"),
+        "last_push_ok_at": prev.get("last_ok_at"),
+    }
     if "--dry-run" in sys.argv[1:]:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0
@@ -356,14 +426,38 @@ def main():
         def redirect_request(self, *a, **k):
             return None  # never forward x-push-secret to another host
     opener = urllib.request.build_opener(NoRedirect)
-    try:
-        with opener.open(req, timeout=15) as r:
-            ok = r.status == 200
-    except Exception as e:
-        print(f"push failed: {e}", file=sys.stderr)
-        return 1
-    print("pushed healthy=%s nodes=%d" % (payload["healthy"], len(payload["nodes"])))
-    return 0 if ok else 1
+    # The payload was built before "push" was attached; rebuild the body so
+    # the previous-failure info actually reaches the status page.
+    req.data = json.dumps(payload, ensure_ascii=False).encode()
+    ok = False
+    last_err = None
+    for attempt in range(3):
+        try:
+            with opener.open(req, timeout=15) as r:
+                ok = r.status == 200
+                last_err = None if ok else f"HTTP {r.status}"
+        except urllib.error.HTTPError as e:
+            last_err = f"HTTP {e.code}"
+            if e.code < 500:
+                break  # auth/client errors will not heal by retrying
+        except Exception as e:
+            last_err = _redact(str(e))[:200]
+        if ok:
+            break
+        if attempt < 2:
+            time.sleep(2 * (attempt + 1))
+    if ok:
+        _save_push_state({"consecutive_failures": 0, "last_error": None,
+                          "last_ok_at": datetime.now(TZ8).isoformat(timespec="seconds")})
+        print("pushed healthy=%s nodes=%d" % (payload["healthy"], len(payload["nodes"])))
+        return 0
+    _save_push_state({
+        "consecutive_failures": int(prev.get("consecutive_failures") or 0) + 1,
+        "last_error": last_err,
+        "last_ok_at": prev.get("last_ok_at"),
+    })
+    print(f"push failed after retries: {last_err}", file=sys.stderr)
+    return 1
 
 if __name__ == "__main__":
     sys.exit(main())

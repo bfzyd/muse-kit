@@ -1,6 +1,6 @@
 ---
 name: cueshot-review-room-starter
-description: "Review an AI video or keyframes with a lightweight director-style checklist and decide usable, repair or regenerate. Use when the user asks to 审片, 看这个视频行不行, 检查关键帧, 这条要不要重做 or review a generated clip. Not for planning shots, which is cueshot-shot-designer-starter, and not for writing generation prompts."
+description: "Review an AI video or keyframes with a lightweight director-style checklist and decide usable, repair or regenerate. Use when the user asks to 审片, 看这个视频行不行, 检查关键帧, 这条要不要重做 or review a generated clip. Not for planning shots, which is cueshot-shot-designer-starter, and not for writing initial generation/shot prompts (only a repair prompt after review)."
 version: 0.1.0
 license: MIT
 ---

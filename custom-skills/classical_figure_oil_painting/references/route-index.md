@@ -1,6 +1,7 @@
 # 路线索引（reference）
 
 选路线时读本表，与 SKILL.md 共用六类路线名（油画系一类三档 + 浪漫写实/时尚目录/工笔绢本/三点壳/其他艺术壳与名家壳），旧字母仅作别名；公式正文在 SKILL.md。只记成功路线，不记分母、不记来源、不记几发几过；单批结果不作类别结论，没跑出的记待选。
+> 注（2027-01-01 标注）：入口指针：轴句正本见 `real-person-push-axes.md`，套件全文见 `pose-kits.md`，整栈见 `oil-stack-final.md`；「轻量不对称」为轻量高清+轻不对称的合称别名，正式轴名见 `real-person-push-axes.md`；「弱罩染」无旧字母登记，勿自创。跨文件指针已核：`thin-glaze-gauze-catalog.md` 一/二/三节、`../SKILL.md` 成因说法条、`master-shells-klimt-mucha-rococo.md` 均存在。
 
 油画系三档分行；末两行为候选/否决，不计六类。
 

@@ -4,6 +4,8 @@
 
 - Helpers live in `~/workspace/custom-connectors/custom.cloudflare/bin/`. The helper `cf.py` calls any API path with the stored key and prints the response.
 
+- This is a different Cloudflare account from `custom.cloudflare-main`. Never use the main account's helper for this account's projects or vice versa.
+
 ## Connect
 
 - The connection was registered with `credentials.request_api_access` and these details. Reuse them to reconnect:
@@ -33,7 +35,7 @@ python3 ~/workspace/custom-connectors/custom.cloudflare/bin/cf.py GET /client/v4
 
 - Keep redirects disabled on authenticated requests.
 
-- On a 401 or 403, check the request first. Confirm that the helper attached the credential, that the host is registered and that the placement and scopes match.
+- On a 401 or 403, check the request first: the helper attached the credential, the host is registered, the placement is `custom_header:X-Auth-Key`, and the `X-Auth-Email` header matches this account. The Global API Key has no scopes to configure; a wrong email header also returns 403 and reconnecting the key does not fix it.
 
 - Only when a request that carried the credential is still rejected, call `credentials.request_api_access` with the details above and `"reconnect": true`.
 
@@ -63,6 +65,8 @@ python3 ~/workspace/custom-connectors/custom.cloudflare/bin/cf.py PUT /client/v4
 
 - This operation is untested through this helper. The same calls were run through the OAuth connector earlier and worked.
 
+- Before creating a route or DNS record, first GET the existing routes (`/client/v4/zones/<zone_id>/workers/routes`) and DNS records for the zone and check for an existing pattern/name; POSTing a duplicate fails or creates a conflicting record. Update or delete the existing entry instead when one already covers the hostname.
+
 - Create a route that sends a hostname to a Worker with a POST to the zone workers routes path. The zone `example.com` is `<ACCOUNT_OR_ZONE_ID>`.
 
 ```text
@@ -79,15 +83,16 @@ python3 ~/workspace/custom-connectors/custom.cloudflare/bin/cf.py POST /client/v
 
 ## Recover from errors
 
-- Error 10021 with the message Main module must be an ES module means the uploaded file part had the wrong content type. The helper already forces the correct type, so do not change it and do not resend the same request unchanged.
+- Error 10021 with the message Main module must be an ES module means the uploaded file part had the wrong content type. The helper already forces the correct type, so do not change it and do not resend the same request unchanged. If it still occurs, check that `--metadata` `main_module` matches the uploaded filename, that the file really is an ES module (top-level `export default`), and that metadata bindings were not overwritten.
 
-- A 401 or 403 means the credential did not reach the request or the key is wrong. Check the helper attached the credential and the host is registered before anything else.
+- A 401 or 403 is not automatically a wrong key: re-check the credential, host, placement and `X-Auth-Email` chain in Credentials before reconnecting.
+- The helper exits non-zero on HTTP errors and on `success: false` bodies. On 429/5xx or a read timeout, wait and retry reads; for writes, read current state first (below). A 404 usually means a wrong account/zone/script id in the path, not an auth problem.
 
 - After a failed or timed-out change, check the current state with a read before trying again, because the first request may have completed.
 
 ## Limits
 
-- The `workers.dev` subdomain does not work on this account. Even a hello world Worker returns error 1101 on `*.<your-github-user>1.workers.dev`. Serve Workers through custom domain routes instead.
+- The `workers.dev` subdomain does not work on this account. Even a hello world Worker returns error 1101 on `*.mcwk1.workers.dev`. Serve Workers through custom domain routes instead.
 
 - The Global API Key has full access to the whole Cloudflare account. Use it only for the user's Cloudflare work.
 

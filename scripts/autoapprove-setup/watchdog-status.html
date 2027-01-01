@@ -1736,7 +1736,12 @@ body[data-app-theme="dark"] .tab-btn[aria-selected="true"]{background:#28334c}
           return { kind: "empty", label: "未推送", badgeClass: "badge-muted", dotClass: "dot-muted", stale: false, ageMs: null, checkedMs: null };
         }
         var checkedMs = parseTimestampBJ(acc.checked_at);
-        var ageMs = checkedMs !== null ? Math.max(0, nowMs - checkedMs) : null;
+        var receivedMs = parseTimestampBJ(acc.received_at);
+        var recencyMs = receivedMs !== null ? receivedMs : checkedMs;
+        var ageMs = recencyMs !== null ? Math.max(0, nowMs - recencyMs) : null;
+        if (acc.manual_stop === true) return { kind: "warning", label: "人工停", badgeClass: "badge-warning", dotClass: "dot-warning", stale: false, ageMs: ageMs, checkedMs: checkedMs };
+        if (acc.login_blocked === true) return { kind: "error", label: "登录阻断", badgeClass: "badge-error", dotClass: "dot-error", stale: false, ageMs: ageMs, checkedMs: checkedMs };
+        if (recencyMs === null) return { kind: "warning", label: "时间缺失", badgeClass: "badge-warning", dotClass: "dot-warning", stale: true, ageMs: null, checkedMs: checkedMs };
         var stale = ageMs !== null && ageMs > STALE_THRESHOLD_MS;
         if (acc.healthy === false) {
           return {

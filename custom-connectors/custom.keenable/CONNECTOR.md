@@ -22,7 +22,7 @@
 - Prove access with a harmless read before relying on it:
 
 ```text
-python3 ~/workspace/custom-connectors/custom.keenable/bin/client.py call-tool --name get_billing --arguments-file <path-to-empty-json>
+python3 ~/workspace/custom-connectors/custom.keenable/bin/client.py call-tool --name get_billing --arguments-file <path-to-json-object-file>  # file must contain a JSON object, e.g. {} — not a zero-byte file
 ```
 
 ## Credentials
@@ -63,13 +63,16 @@ python3 ~/workspace/custom-connectors/custom.keenable/bin/client.py call-tool --
 
 ## Get billing
 
-- `get_billing` returns per-call prices and, with the key, the account balance and billing URL. It is free and read-only and takes no arguments.
+- `get_billing` returns per-call prices and, with the key, the account balance and billing URL. It is free and read-only and takes no tool arguments, but the helper still needs `--arguments-file` pointing at a file containing `{}`.
 
 ## Recover from errors
 
 - A transport success is not a tool success. The client exits with status 1 when the result carries `isError` and reports a JSON-RPC error without replaying the call.
 
-- After a failed or timed-out call, check state with a read before trying again, because the first request may have completed and been billed.
+- After a failed or timed-out search/fetch, there is no session state to read: run `get_billing` to check whether it was billed before retrying, because the first request may have completed.
+- Transport errors (network failure, HTTP 429/5xx, invalid JSON) exit 1 with the HTTP status/body in the message; `isError` tool results also exit 1. 429 means wait, not reconnect.
+- If a `session_id` is rejected as invalid/expired, drop it and start a fresh call without `session_id`; do not keep replaying the stale id.
+- `fetch_page_content` can partially fail across URLs: report which URLs returned content and which did not, and retry only the failed ones. Empty content or content cut at `max_chars` is a result, not an error.
 
 ## Limits
 

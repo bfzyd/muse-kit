@@ -70,6 +70,15 @@ fields:
     version_added: "0.1.0"
     breaking_change: false
 
+  - path: project.brand_kit_ref
+    type: string
+    default: ""
+    description: "品牌长期资产档案 ID（v0.42.0；引用 references/brand-kits/<id>.md，自动继承色板/默认 DNA/语气红线并接入 lint_creative.py BRAND-001/002 检查）"
+    affected_roles: [director, writer, dp, art-director, sound-designer]
+    affected_phases: [1, 2, 3, 4, 5, 6]
+    version_added: "0.42.0"
+    breaking_change: false
+
   # --- director_notes ---
   - path: director_notes.vision
     type: string
@@ -96,6 +105,15 @@ fields:
     affected_roles: [writer, dp, art-director, vfx]
     affected_phases: [2, 3, 4, 6, 7]
     version_added: "0.1.0"
+    breaking_change: false
+
+  - path: director_notes.style_dna
+    type: array<object>
+    default: []
+    description: "导演风格 DNA 档案绑定与混血权重（v0.41.0；关联 references/directors/<id>.md，支持按 borrow_roles 混搭并供 lint_creative.py 执行 DNA 合规检查）"
+    affected_roles: [director, writer, dp, art-director, editor, sound-designer, continuity-supervisor]
+    affected_phases: [1, 2, 3, 4, 5, 6, 7.5]
+    version_added: "0.41.0"
     breaking_change: false
 
   - path: director_notes.decisions
@@ -723,6 +741,15 @@ fields:
     version_added: "0.37.0"
     breaking_change: false
 
+  - path: model_compilation.execution_provider
+    type: object
+    default: { "id": "official" }
+    description: "可选下游执行通道路由配置（id / base_url / protocol / model_override；与模型方言正交，默认 official 官方直连；严禁存真实 API Key）"
+    affected_roles: [model-compiler]
+    affected_phases: [7.5]
+    version_added: "0.38.0"
+    breaking_change: false
+
   - path: model_compilation.file_registry
     type: object
     default: {}
@@ -820,6 +847,70 @@ fields:
     affected_roles: [model-compiler]
     affected_phases: [7.5]
     version_added: "0.37.0"
+    breaking_change: false
+
+  # --- v0.40.0 Crew, Continuity, Editorial & Review Council (additive) ---
+  - path: director_notes.production_feasibility
+    type: object
+    default: {}
+    description: "Phase 1 制片可行性前置（目标模型档位、槽位上限、建议拆镜数、预算级——反推拆镜预算 CAP-008）"
+    affected_roles: [director, writer, dp, model-compiler]
+    affected_phases: [1, 2, 4, 6, 7.5]
+    version_added: "0.40.0"
+    breaking_change: false
+
+  - path: visual_dev.scene_composition[].space_contract
+    type: object
+    default: {}
+    description: "空间方位与正反打合同（主光源方位、正/反打背景、出入口、固定地标、禁止互换项）"
+    affected_roles: [art-director, dp, continuity-supervisor]
+    affected_phases: [3, 4, 6]
+    version_added: "0.40.0"
+    breaking_change: false
+
+  - path: visual_dev.prop_assets
+    type: array<object>
+    default: []
+    description: "核心道具/产品资产合同（尺度参照、材质、可动状态如瓶盖开/合、文字保护区）"
+    affected_roles: [art-director, continuity-supervisor, model-compiler]
+    affected_phases: [3, 3.5, 6, 7.5]
+    version_added: "0.40.0"
+    breaking_change: false
+
+  - path: editorial
+    type: object
+    default: {}
+    description: "剪辑指导产出（节奏曲线、BPM 锚点、切镜动机 cut_plan[]、Spotting Sheet 与 AI 裁切余量策略）"
+    affected_roles: [editor, sound-designer, director]
+    affected_phases: [5, 6, 7]
+    version_added: "0.40.0"
+    breaking_change: false
+
+  - path: continuity_ledger
+    type: array<object>
+    default: []
+    description: "场记连续性台账（180° 轴线、视线方向、地标锚点、state_in/out、参考图污染隔离与 Phase 6 首帧拓扑预审）"
+    affected_roles: [continuity-supervisor, dp, director]
+    affected_phases: [4, 6, 7]
+    version_added: "0.40.0"
+    breaking_change: false
+
+  - path: review_council
+    type: array<object>
+    default: []
+    description: "多智能体四席评审团记录（lint 摘要、P0/P1/P2 意见列表、Director 冲突裁决与人机审批标识）"
+    affected_roles: [director, continuity-supervisor, dp, art-director]
+    affected_phases: [3.5, 4, 6, 7]
+    version_added: "0.40.0"
+    breaking_change: false
+
+  - path: post_production
+    type: object
+    default: {}
+    description: "Phase 8 拍片复盘、修片决策汇总与剪辑软件工程交接记录（v0.42.0；含 take_log_path / repair_summary / nle_exports）"
+    affected_roles: [director, editor, continuity-supervisor]
+    affected_phases: [8]
+    version_added: "0.42.0"
     breaking_change: false
 
   # --- tuning_notes ---

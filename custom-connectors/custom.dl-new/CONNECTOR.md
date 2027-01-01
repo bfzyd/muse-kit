@@ -31,7 +31,7 @@ python3 ~/workspace/custom-connectors/custom.dl-new/bin/client.py models
 
 - Keep redirects disabled on authenticated requests.
 
-- On a 401 or 403, check the request first. Confirm that the helper attached the credential, that the host is registered and that the placement and scopes match.
+- On a 401 or 403, check the request first: the helper attached the credential, the host is registered, the placement matches, and the client User-Agent is present. A 403 with `error code: 1010` is a Cloudflare bot block on the client signature, not a rejected key; never reconnect for 1010.
 
 - Only when a request that carried the credential is still rejected, call `credentials.request_api_access` with the details above and `"reconnect": true`.
 
@@ -63,7 +63,9 @@ python3 ~/workspace/custom-connectors/custom.dl-new/bin/client.py chat --model d
 
 - A 403 with body `error code: 1010` is a Cloudflare bot block on the client signature. The helper already sends an OpenAI client user agent to avoid it.
 
-- The client retries nothing and follows no redirects. After a timeout, check usage before repeating a costly call.
+- The client retries nothing and follows no redirects. Chat is stateless and there is no usage-check command in the helper: after a timeout the outcome is unknown and quota may already be spent. Retry only when a duplicate call's cost is acceptable, and say so.
+- If `content` is empty with `finish_reason: length`, reasoning ate the budget: raise `--max-tokens` (or shorten the prompt) and retry once.
+- On 429 or a quota/allowance error, stop retrying and report; the weekly free allowance resets on the plan's schedule. On 5xx, wait before one retry of a read (`models`); treat a timed-out `chat` as above.
 
 ## Limits
 

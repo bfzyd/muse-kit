@@ -10,6 +10,7 @@ Type=simple
 WorkingDirectory=/home/<user>/workspace/muse-team-kit
 Environment=PATH=/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ExecStart=/usr/bin/node /home/<user>/workspace/muse-team-kit/MuseAutoApprove/muse-daemon.cjs --always --fallback-once
+UMask=0077
 Restart=on-failure
 RestartSec=10
 RestartPreventExitStatus=2 75

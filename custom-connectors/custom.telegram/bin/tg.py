@@ -15,6 +15,7 @@ never in this file. The token is sent only as a surrogate in the URL path
 """
 import http.client
 import json
+import math
 import re
 import sys
 import urllib.error
@@ -40,10 +41,15 @@ def bot_url(method):
     """
     entry = dynamic_credential_entry("custom.telegram")
     surrogate = str(entry["surrogate"]).strip()
+    if not surrogate or not re.fullmatch(r"[A-Za-z0-9:_\-.~]+", surrogate):
+        raise RuntimeError("credential surrogate has unexpected characters; refusing to build URL")
     return f"https://{API_HOST}/bot{surrogate}/{method}"
 
 
 def main():
+    if len(sys.argv) > 3:
+        print("usage: tg.py <method> [json-body]", file=sys.stderr)
+        return 2
     if len(sys.argv) < 2:
         print("usage: tg.py <method> [json-body]", file=sys.stderr)
         return 2
@@ -68,19 +74,21 @@ def main():
     # The surrogate is already in the URL path; do not call
     # add_surrogate_to_request for url_path_segment credentials.
     timeout = 30
-    if isinstance(body, dict) and isinstance(body.get("timeout"), (int, float)):
-        timeout = max(30, int(body["timeout"]) + 10)
+    if isinstance(body, dict) and isinstance(body.get("timeout"), (int, float)) \
+            and math.isfinite(body["timeout"]):
+        timeout = min(3600, max(30, int(body["timeout"]) + 10))
     try:
         with urllib.request.build_opener(NoRedirect()).open(request, timeout=timeout) as response:
             result = read_json_response(response)
     except urllib.error.HTTPError as e:
-        print(json.dumps({"ok": False, "status": e.code, "error": e.read().decode("utf-8", "replace")[:500]}, ensure_ascii=False))
+        print(json.dumps({"ok": False, "status": e.code, "error": e.read(4096).decode("utf-8", "replace")[:500]}, ensure_ascii=False))
         return 1
     except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError, OSError, http.client.HTTPException) as e:
-        print(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False))
+        detail = re.sub(r'bot[^/\s]+', 'bot<redacted>', str(e))
+        print(json.dumps({"ok": False, "error": detail}, ensure_ascii=False))
         return 1
     print(json.dumps(result, ensure_ascii=False))
-    return 0 if not isinstance(result, dict) or result.get("ok", True) else 1
+    return 0 if isinstance(result, dict) and result.get("ok") is True else 1
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 ---
 name: cueshot-shot-designer-starter
-description: "Turn a rough AI video idea into a basic shot plan and model-neutral prompt. Use when the user asks for 分镜, 镜头设计, 这个镜头怎么拍, 景别机位怎么定 or a shot plan for one scene. Not for full video 策划 or 脚本, which is muse-video, and not for the built-in video generation loop."
+description: "Turn a rough AI video idea into a basic shot plan and model-neutral prompt. Use when the user asks for 分镜, 镜头设计, 这个镜头怎么拍, 景别机位怎么定 or a shot plan for one scene. Not for full video 策划 or 脚本, which is muse-video, not for the built-in video generation loop, and not for reviewing/repairing existing video (审片/修片走 cueshot-review-room-starter)."
 version: 0.1.0
 license: MIT
 ---

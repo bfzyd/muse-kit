@@ -45,9 +45,7 @@ python3 ~/workspace/custom-connectors/custom.moark/bin/moark_image.py models
 python3 ~/workspace/custom-connectors/custom.moark/bin/moark_image.py generate --prompt-file <prompt.txt> --width 1024 --height 1536 --size "" --steps 9 --negative-prompt "<negative prompt>" --output <output.png>
 ```
 
-- Pass the crafted prompt with `--prompt-file`, or a short prompt with `--prompt`. Width and height each accept 8 to 2048. Use width/height 1024 by 1536 for portrait or 1536 by 1024 for landscape (both need `--size ""`); the helper default `--size 2048x2048` is square and overrides width/height.
-
-- Pass `--size ""` for non-square output. Sending a `size` value overrides width and height and forces that shape, so the helper default of `2048x2048` must be cleared for portrait or landscape work.
+- Pass the crafted prompt with `--prompt-file`, or a short prompt with `--prompt`. Width and height each accept 8 to 2048 (defaults 1024x1536). Sending an explicit `--size` overrides width/height and forces that shape, including custom squares like `--size 1024x1024`. The helper only defaults to `--size 2048x2048` when neither `--size` nor `--width`/`--height` is given, so explicit width/height (portrait 1024x1536, landscape 1536x1024) is never silently overridden; `--size ""` also omits size explicitly.
 
 - Use `--steps 9`. More steps only slow this distilled turbo model down. Vary `--seed` between retries. Omit it for a random seed.
 
@@ -57,7 +55,8 @@ python3 ~/workspace/custom-connectors/custom.moark/bin/moark_image.py generate -
 
 - An HTTP error prints the status code and the response body. Read the body before retrying, and do not resend the same request unchanged after a 401 or 403.
 
-- After a failed or timed-out generation, a missing output file does not prove quota was not spent (the helper only writes on success); check the error/balance before retrying.
+- After a failed or timed-out generation, a missing output file does not prove quota was not spent (the helper only writes on success) and there is no balance command in this connector: judge from the error response, retry at most once, and say the quota outcome is unknown.
+- On 429/5xx/network failure the helper exits non-zero with the status/body; 429 or a quota error means stop and fall back (below), not reconnect.
 
 - Repeated errors, quota or balance errors, or signs the free activity has ended mean the caller should fall back to the ImageFree skill and say so briefly.
 

@@ -10,13 +10,13 @@
 
 ## Delete in a session that can
 
-- Delete directly in the current chat when `chat.delete` is among the loaded functions, instead of delegating the deletion to a scheduled job or subagent whose session may not expose it.
+- Delete directly in the current chat when `chat.delete` is among the loaded functions and the target is not this chat itself (a chat cannot delete itself; hand that off per below), instead of delegating the deletion to a scheduled job or subagent whose session may not expose it.
 
 - Treat a request to delete later with care. Do not schedule a cron whose body assumes `chat.delete` will be available to its worker. Either delete now with the user's agreement, or schedule only a reminder to the chat that can delete, and say plainly that the deletion itself still needs that step.
 
 - Act on a handoff that reports the worker could not delete. When the receiving chat has `chat.delete`, perform the deletion there before reporting back, within the user's original deletion request. This includes a side chat asking to delete itself, since a chat with an active message cannot delete itself, observed on 2026-12-19.
 
-- Tell the user plainly when no available session exposes `chat.delete`, and offer the fallback of deleting it themselves in the app. Do not substitute archiving when the user asked for permanent deletion.
+- Tell the user plainly when neither this session nor a known handoff session exposes `chat.delete`, and offer the fallback of deleting it themselves in the app. Do not substitute archiving when the user asked for permanent deletion.
 
 ## Verify and report
 

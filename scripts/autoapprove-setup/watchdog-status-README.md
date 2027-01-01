@@ -49,13 +49,30 @@
   "last_decision_ms": 1889,
   "today_decisions": 96,
   "today_avg_decision_ms": 1821,
-  "anomalies": [ { "time": "18:58:43", "event": "stream_reconnect", "detail": "fetch failed" } ],
-  "recent_logs": [ { "time": "19:16:25", "event": "subscribed_push" } ]
+  "schema_version": 2,
+  "login_blocked": false,
+  "manual_stop": false,
+  "stale_pending_count": 0,
+  "received_at": "2026-12-22T11:16:26.000Z",
+  "push": { "previous_consecutive_failures": 0, "last_push_error": null, "last_push_ok_at": "2026-12-22T18:16:25+08:00" },
+  "anomalies": [ { "time": "18:58:43", "kind": "stream_reconnect", "text": "stream_reconnect fetch failed" } ],
+  "recent_logs": [ { "time": "19:16:25", "source": "守护", "text": "subscribed_push" } ]
 }
 ```
 字段可能为 null（取不到就不编造），前端要能优雅显示「—」。
-账号没推送过时整段为空，要有诚实空状态。超过 65 分钟没推送标黄提醒。
+账号没推送过时整段为空，要有诚实空状态。超过 65 分钟没推送标黄提醒：
+优先用 Worker 写入的服务器时间 `received_at` 判断（不受推送机器时钟/时区影响），
+没有时才解析 `checked_at`（ISO8601 带 +08:00）。每小时一推 + 65 分钟阈值意味着
+单次推送失败就会标黄，这是预期口径；推送脚本已做 3 次重试降低误黄。
 时间按北京时间显示。节点名单每次现读推送数据，不要写死。
+`healthy` 定义：守护+mihomo active、GLOBAL=PROXY、当前节点 alive、连接证据
+在 12 分钟内、且无 LOGIN_BLOCKED/人工停止；muse_probe 单列展示、不进 healthy。
+`script_version`/`daemon_repo_version` 是 muse-team-kit 仓库 HEAD，不是推送脚本版本。
+`login_blocked`/`manual_stop` 为 true 时页面应显示阻断/人工停状态，不要只显示故障。
+GET 中转返回 `{accounts:{...}, history:{dahao:[...], fushou:[...], zhixing:[...]}}`，
+history 为每账号最近 48 次推送摘要（checked_at/received_at/healthy/proxy_now/
+delay_ms/probe_ms/pending_count），趋势图与最近 24 条记录用它，不要靠 localStorage。
+旧 legacy 数据（status.json）超过 2 小时视为无数据，与页面 65 分钟标黄是两层口径。
 
 ## 设计诉求
 - 手机优先（主要在手机上看），窄屏不溢出；同时适配桌面宽屏

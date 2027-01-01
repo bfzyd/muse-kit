@@ -35,7 +35,7 @@ python3 ~/workspace/custom-connectors/custom.cloudflare-main/bin/cf.py GET /clie
 
 - Keep redirects disabled on authenticated requests.
 
-- On a 401 or 403, check the request first. Confirm that the helper attached the credential, that the host is registered and that the placement and scopes match.
+- On a 401 or 403, check the request first: the helper attached the credential, the host is registered, the placement is `custom_header:X-Auth-Key`, and the `X-Auth-Email` header matches this account. The Global API Key has no scopes to configure; a wrong email header also returns 403 and reconnecting the key does not fix it.
 
 - Only when a request that carried the credential is still rejected, call `credentials.request_api_access` with the details above and `"reconnect": true`.
 
@@ -88,9 +88,10 @@ python3 ~/workspace/custom-connectors/custom.cloudflare-main/bin/cf.py GET '/cli
 
 ## Recover from errors
 
-- Error 10021 with the message Main module must be an ES module means the uploaded file part had the wrong content type. The helper already forces the correct type, so do not change it and do not resend the same request unchanged.
+- Error 10021 with the message Main module must be an ES module means the uploaded file part had the wrong content type. The helper already forces the correct type, so do not change it and do not resend the same request unchanged. If it still occurs, check that `--metadata` `main_module` matches the uploaded filename, that the file really is an ES module (top-level `export default`), and that metadata bindings were not overwritten.
 
-- A 401 or 403 means the credential did not reach the request or the key is wrong. Check the helper attached the credential and the host is registered before anything else.
+- A 401 or 403 is not automatically a wrong key: re-check the credential, host, placement and `X-Auth-Email` chain in Credentials before reconnecting.
+- The helper exits non-zero on HTTP errors and on `success: false` bodies. On 429/5xx or a read timeout, wait and retry reads; for writes, read current state first (below). A 404 usually means a wrong account/zone/script id in the path, not an auth problem.
 
 - After a failed or timed-out change, check the current state with a read before trying again, because the first request may have completed.
 

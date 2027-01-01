@@ -3,6 +3,7 @@
 方法：一格一变量往上叠，每格只加一个真实感簇、其余冻结；并行 3–4 发同词，过几张发几张、不过挑图。通率掉下来先减栈（精简微细节簇至核心项）再继续叠，不换目标、不缩水。姿势/动作一律含蓄转述，换说法是第一手段。只记成功路线，不记分母、不分来源。
 
 基线与轴 1–4（加密微细节+轻不对称、生活锚点+镜面倒影、现代场景迁移、舞蹈房含蓄伸展）见 SKILL.md 正文与套件 reference；本文件记轴 5–14 与减栈口径。
+> 注（2027-01-01 标注）：入口指针：套件全文见 `pose-kits.md`，路线索引见 `route-index.md`；轴 7/9/14 与下文表情呼吸、接触重量同源验证，叠用时去重、勿重复叠同一簇；候选「接触层细节」为未推项，与已验接触重量/接触真实区分。
 
 ## 舞蹈房骨架补充
 
@@ -46,6 +47,7 @@
 ## 库尔贝完整度登记
 
 可选格逐字句与分工正本见 oil-stack-final.md 库尔贝可选格；顺序：自然动作姿势成立→史实登记画细成立→结构逐项落点。唐宫侧躺抬腿验证（全文 pose-kits.md）。
+> 注（2027-01-01 标注）：「唐宫侧躺抬腿验证」指 `pose-kits.md`「唐宫侧躺抬腿·景深格」节；站榻边深套为同文件「唐宫站榻边侧抬腿·三轴基线」节，勿指错。
 
 ## 库尔贝基线叠高清真人两轴
 壳尾高清句 finest level of detail, every millimetre resolved, sharp and clear from face to toes。极细微簇 Minute living details resolved at the same clarity: moist sheen lower eyelids, lash shadow cheeks, nostril soft shadow, light through ear/fingertips, knuckle creases palm lines, one brow higher, tiny mole below eye。光线真实轴 shaft window light hips/raised leg dust, uneven falloff far corner, cool bounce mirror shadow side, window catchlights, highlights roll off no clipped white。库尔贝基线承得住两轴。
@@ -60,6 +62,7 @@
 ## 库尔贝深套、表情呼吸、轻量高清（2026-12-26 唐宫侧抬腿）
 
 - **库尔贝深套**：真实油画史登记进两处——壳名加 Courbet 现实主义登记，完整度句改 `exactly as Courbet painted... without mythological alibi and without evasion` 并结构逐项写可见形态；不用 softly indicated 弱化词，用 clearly indicated / fully resolved / nothing lost in shadow，锚到与脸同等清晰。深套通率未掉。
+> 注（2027-01-01 标注）：弱化词禁用只限库尔贝深套格；非深套旧全文中的弱化词为原文保留，不据此改写。
 - **表情呼吸是独立一轴**：呼气唇微张、眼看动作落点、单边嘴角笑、胸随呼吸、重心微移、手指收紧、支撑小腿微颤。写可见状态不写情绪标签；真人感差一截时补这一轴。
 - **高清要轻量**：全表面细 grain（场景织纹/木纹/针脚/墨迹/镜划痕/水面涟漪整簇叠）全拦；只加人物表面三项（肩腿毛孔绒毛、唇纹与唇内高光、脸颊锁骨发丝）成立。高清细节优先给人物，场景细节不整簇叠；单批对照含方差，不判全表面永远不可用。
 
@@ -75,5 +78,6 @@
 
 - **逐字句（插景深三档句后、收尾前）**：`At the far left edge of the frame, a few out-of-focus conservatory leaves pass close to the viewer, soft and large, framing the scene from the side without covering her figure, while she remains fully sharp and clear.` 玻璃花房站姿整栈不动只叠这一格，用户判定高清感明显上推；整栈只换场景段迁江南水乡（前景换 willow leaves）同样成立。
 - **落点纪律**：虚化只放画面侧边左缘、近景大而软作框景，绝不放近下角盖主体下半截；句尾写死 `she remains fully sharp and clear` 防人物被前景带糊。换场景只换前景物件名（花房 conservatory leaves / 江南 willow leaves / 舞蹈房把杆底边 / 现代公寓门框窗帘边）。
+> 注（2027-01-01 标注）：舞蹈房把杆在本轴只作左侧缘切入的前景物件名，不占底边；「把杆底边轻虚」归轴 11/镜头感转述，两条纪律勿混用。`scene-queue-shell.md` 九节指其「九、花房站姿高清整栈 + 江南迁移」节。
 - **转述原理**：镜头感/景深全译画面语言（out-of-focus / soft and large / sharpest passage），不写 depth of field、bokeh 摄影术语簇，不拆油画壳登记。验收加查前景虚化不盖人物、倒影方向对。
 - **整栈与迁移**：花房版全文与江南逐项对照在 `scene-queue-shell.md` 九节。

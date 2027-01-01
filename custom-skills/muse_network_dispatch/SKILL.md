@@ -20,6 +20,8 @@
 
 - Include the outcome, the limits, the acceptance check and what to report back, so the other Muse needs no detail from this conversation. Ask it to settle detail questions with you through the connection instead of with the user.
 
+- When the brief pauses recurring work for a day or another window, require the other Muse to enumerate every scheduled instance inside that window, including delayed retries, hold or remove each one, and verify the remaining list before reporting paused. On 2026-12-31 a pause report covered one delayed retry while a second one stayed scheduled and triggered later that morning, and only the correction afterwards named it. A report that names one removed retry is not proof the window is clear, and the standing daily job stays unless the user said to remove it.
+
 - Check the connection's sharing rules before sharing anything beyond the task itself. Dispatch material the rules already cover goes directly, personal matters stay out unless the task truly needs them, and a one time request from the user covers that share without changing the standing rule.
 
 ## Schedule dispatch through the main agent

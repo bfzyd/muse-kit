@@ -58,17 +58,39 @@
 - **场景 3**：[地点 + 氛围关键词，如：___]
 - **场景约束**：[必须出现的地点 / 禁止出现的地点 / 无限制]
 
-### 风格参考
-- **案例引用**：[___ / 无具体参考，只描述感觉]
+### 风格参考与导演 DNA 选型（支持主/副混血）
+- **案例引用**：[___ / 无具体参考，只描述感觉（可用 `docs/gallery/index.html` 灵感选片台勾选导出 Brief JSON）]
+- **导演风格 DNA（`director_notes.style_dna`）**：[单 DNA 或主/副按角色混血，如 `70% wes-anderson [dp, art-director] + 30% apple-marcom [writer, editor]`；清单见 `references/directors/INDEX.md`，按角色切片读取用 `scripts/kb_search.py --director <id> --role <role>`，严禁在生图/视频 Prompt 中直写导演姓名]
 - **视觉风格关键词**（≤5个）：[___]
 - **必须避免的风格**（≤3个）：[___]
 
-### 约束条件
-- **预算/资源**：[有预算但未定 / 0 预算（全 AI 生成）/ 有真人拍摄计划 / 不确定]
+### 约束条件与制片可行性前置（Line Producer Pre-Check）
+- **预算/资源**：[有预算但未定 / 0 预算（全 AI 生成）/ 有真人拍摄计划 / 混编（AI + HyperFrames）]
+- **目标下游模型档位（前置定边界）**：[Seedance 2.0/2.5 / Google Flow·Veo / Kling / Wan / MiniMax / MAGI-2 / WorkBuddy / 待定]
+- **拆镜预算与槽位上限**：[参考目标模型单镜离散时长（4–8s）与参考图槽位上限（如 Flow ≤3 Ingredients），先定建议总镜数（如 45s 控在 8–12 镜），见 `references/capsules/CAP-008-shot-budget-backpropagation.md`]
 - **硬性约束**：[品牌色必须用 / LOGO 必须出现 / 不能出现某元素 / 其他：___]
 - **角色需求**：[有角色 / 无角色 / 不确定]
 - **参考照片**：[有——文件清单/路径（登记至顶层 file_registry）/ 无 / 后续提供]
 ```
+
+---
+
+## 表演与镜内调度指引（Performance & In-Frame Blocking）
+
+> 有角色或动物出镜的商业广告/品牌美学片，Director 须确保人物不是“僵硬念词或蜡像站桩”。细化词库见 `references/craft/performance-blocking.md`。
+
+- **潜台词与刺激-反应（Stimulus → Reaction）**：每镜主体动作必须有明确外部或内部触发刺激（看到/听到/触碰），并用微表情/停顿/眼神转移呈现反应，杜绝无动机摆拍。
+- **起手势前置**：含精细产品/手部交互（开盖、拿起、操作）的镜头，要求在 Phase 6 首帧就摆好起手势（见 `references/capsules/CAP-007-complex-hand-interaction-start-pose.md`）。
+- **前景/背景活人感**：多主体或含背景人物的镜头，明确为背景人物指定轻微自然环境动作（整理、转身、注视、错峰反应），杜绝前景主角动、背景角色如蜡像静止。
+
+---
+
+## 人机审批双状态与多智能体评审团协同
+
+> 明确区分「Agent 阶段预审」与「人类导演拍板权」：
+> - `approval_status: "agent_selected"`（`approved_by: "agent_director"`）：AI 剧组完成内部自检与评审团裁决，可推进至下一策划环节；
+> - `approval_status: "human_approved" | "locked"`（`approved_by: "human"`）：**四大强制人类高杠杆拍板点**——① Phase 1 Vision 与制片约束、② Phase 3.5 风格定样与核心资产、③ Phase 6 首帧拓扑预审、④ Phase 7 最终锁定。
+> - 在 Phase 4 定稿、Phase 6 首帧出图后与 Phase 7 终审前，按 `references/pipelines/review-council.md` 启动**四席独立评审团**（支持并行 Subagent 隔离审稿）+ `scripts/lint_creative.py` 确定性初筛，由 Director 裁决跨席冲突并归并修改指令。
 
 ---
 

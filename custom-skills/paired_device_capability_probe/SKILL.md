@@ -30,6 +30,14 @@
 
 - Do not keep retesting the same refused state on your own after the boundary is established. Retest when the user changes something and asks again, and otherwise offer the working route, such as opening the app remotely and having the user send a screenshot.
 
+## Read location without trusting it blindly
+
+- Separate the three location sources in the answer: coordinates attached to the current message, the last seen coordinates, and a fresh pull from the paired device. A message with no live coordinates can still carry a stale last seen pair, and pulling the device is a different reading again.
+
+- Treat a precise accuracy figure as no proof the position is real. On 2026-12-31 the phone reported a position in another country at about twenty metres accuracy, pinned in place across repeated reads while the accuracy figure jumped between reads, even with a direct connection and local location authorised. Compare every reading against where the user says they are, and use their stated place for weather and nearby work when the two disagree.
+
+- Do not name a cause the evidence does not settle. A VPN exit, a mock location app and a platform withholding the real position were all floated that day and none was proven, so report the reading, say it does not match, and leave the mechanism open. The user decided to turn location off after that test, so do not keep retesting it unasked.
+
 ## Respect local address limits
 
 - Test a phone local address before promising to read it. The in-app browser was observed on 2026-12-21 refusing navigation to a 127.0.0.1 control port twice, while the cloud browser would reach its own machine rather than the phone.

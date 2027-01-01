@@ -1,6 +1,6 @@
 ---
 name: "muse-video-prompt-skill"
-description: "Built-in Muse video generation workflow: six-part prompt templates, generation, multi-segment stitching and frame verification. Use when the user asks for 内置视频生成, 视频提示词, 生成视频, 拼长片 or 抽帧验证. Not for video 策划, 脚本 or 分镜 planning, which is muse-video."
+description: "Built-in Muse video generation workflow: six-part prompt templates, generation, multi-segment stitching and frame verification. Use when the user asks for 内置视频生成, 内置视频提示词, 用内置生成视频, 内置拼长片 or 生成后抽帧自查. Third-party model prompts (Seedance/Kling/Veo) belong to muse-video compilation, standalone review to cueshot-review-room-starter. Not for video 策划, 脚本 or 分镜 planning, which is muse-video."
 ---
 
 # Muse Video Studio — 内置视频实战工作流

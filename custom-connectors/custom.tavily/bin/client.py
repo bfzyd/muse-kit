@@ -2,6 +2,7 @@
 """Copy and configure this CLI for one registered, header-authenticated MCP."""
 
 import argparse
+import http.client
 import json
 from pathlib import Path
 import sys
@@ -48,7 +49,7 @@ class Client:
         self.protocol = "2025-11-25"
         self.sequence = 0
 
-    def send(self, method, params, *, notification=False):
+    def send(self, method, params, *, notification=False, timeout=45):
         self.sequence += 1
         request_id = None if notification else self.sequence
         body = {"jsonrpc": "2.0", "method": method, "params": params}
@@ -59,18 +60,19 @@ class Client:
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
             "MCP-Protocol-Version": self.protocol,
+            "User-Agent": "Muse-MCP/1.0",
         }
         if self.session:
             headers["Mcp-Session-Id"] = self.session
         request = urllib.request.Request(ENDPOINT, data=encoded, headers=headers, method="POST")
         add_surrogate_to_request(request, PROVIDER, allowed_hosts=[self.host])
         try:
-            with self.opener.open(request, timeout=45) as response:
+            with self.opener.open(request, timeout=timeout) as response:
                 if session := response.headers.get("Mcp-Session-Id"):
                     if not all(33 <= ord(c) <= 126 for c in session):
                         raise McpError("MCP server returned an invalid session header")
                     self.session = session
-                if notification and response.status == 202:
+                if notification and response.status in (200, 202, 204):
                     return None
                 if notification:
                     raise McpError("MCP server did not accept the initialization notification")
@@ -78,12 +80,15 @@ class Client:
         except urllib.error.HTTPError as error:
             detail = error.read(2000).decode("utf-8", "replace")
             raise McpError(f"MCP returned HTTP {error.code}: {detail}; the operation was not replayed") from None
-        except (urllib.error.URLError, TimeoutError, OSError):
+        except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
             raise McpError("MCP request did not complete; Tavily is read-only, check quota/results before retrying") from None
 
     @staticmethod
     def decode(payload, request_id):
-        message = json.loads(payload)
+        try:
+            message = json.loads(payload)
+        except ValueError:
+            raise McpError("MCP returned invalid JSON") from None
         if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
             raise McpError("MCP returned an invalid JSON-RPC message")
         if type(message.get("id")) is not int or message["id"] != request_id:
@@ -153,7 +158,7 @@ def main():
     if args.command == "call-tool":
         if args.name not in ALLOWED_TOOLS:
             parser.error("Inspect this operation's schema and add its exact name to ALLOWED_TOOLS")
-        arguments = json.loads(args.arguments_file.read_bytes())
+        arguments = json.loads(args.arguments_file.expanduser().read_bytes())
         if not isinstance(arguments, dict):
             parser.error("arguments must be a JSON object")
     client = Client()
@@ -161,7 +166,8 @@ def main():
     if args.command == "list-tools":
         result = client.send("tools/list", {"cursor": args.cursor} if args.cursor else {})
     else:
-        result = client.send("tools/call", {"name": args.name, "arguments": arguments})
+        timeout = 300 if args.name == "tavily_research" else 180 if args.name in ("tavily_crawl", "tavily_map") else 45
+        result = client.send("tools/call", {"name": args.name, "arguments": arguments}, timeout=timeout)
     print(json.dumps(result, ensure_ascii=False))
     return 1 if result.get("isError") else 0
 
