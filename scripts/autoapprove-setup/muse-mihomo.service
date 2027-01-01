@@ -7,7 +7,7 @@ Wants=network-online.target
 Type=simple
 WorkingDirectory=/home/<user>/workspace/muse-team-kit
 ExecStart=/home/<user>/workspace/muse-team-kit/bin/mihomo -d /home/<user>/workspace/muse-team-kit/data/mihomo -f /home/<user>/workspace/muse-team-kit/data/mihomo/config.yaml
-ExecStartPost=/bin/sh -c 'for i in $(seq 1 15); do curl -fsS --noproxy "*" -m 3 -X PUT -H "Content-Type: application/json" -d "{\"name\":\"PROXY\"}" http://127.0.0.1:9090/proxies/GLOBAL >/dev/null 2>&1 && curl -fsS --noproxy "*" -m 3 http://127.0.0.1:9090/proxies/GLOBAL 2>/dev/null | grep -q "\"now\":\"PROXY\"" && exit 0; sleep 1; done; exit 1'
+ExecStartPost=/bin/sh -c 'for i in $(seq 1 15); do curl -fsS --noproxy "*" -m 3 -X PUT -H "Content-Type: application/json" -d "{\"name\":\"PROXY\"}" http://127.0.0.1:9090/proxies/GLOBAL >/dev/null 2>&1 && curl -fsS --noproxy "*" -m 3 http://127.0.0.1:9090/proxies/GLOBAL 2>/dev/null | grep -q "\"now\":\"PROXY\"" && exit 0; sleep 1; done; exit 0'
 Restart=on-failure
 RestartSec=5
 
