@@ -56,7 +56,7 @@ ls ~/workspace/autoapprove-setup ~/hooks/scripts ~/workspace/backup/make_backup.
 
 1. **注册凭据**：Moark、Fish Audio、Tavily、dl.new、Telegram、Cloudflare 的 API Key 逐个通过安全存储注册，注册一个验一个（用无害的只读调用验证）；QQ 邮箱授权码与 2.5channel 凭据按各自 CONNECTOR.md 补齐。
 2. **Cloudflare 模板占位符**：两个 Cloudflare 连接器里的 `<your-email@example.com>`、`<ACCOUNT_OR_ZONE_ID>` 等换成自己账号的值（邮箱/ID 是标识符不是密钥；Global API Key 只进安全存储）。只用一个 Cloudflare 账号的，另一个模板连接器可删。
-3. **自动审批本体**不在本仓：需要时按 https://github.com/he1pu/muse-team-kit 的 start.md 安装；本仓的 heal/看门狗/home-init 脚本先就位，不要擅自启用守护进程，等用户确认。
+3. **自动审批本体**已随仓在 `scripts/muse-team-kit/`（MuseAutoApprove/MuseClient/muse-core，源自 https://github.com/he1pu/muse-team-kit 并含本地加固）；data/（cookies/订阅/mihomo 配置/token）与日志不进仓，恢复时按其 start.md 补齐。不要擅自启用守护进程，等用户确认。
 4. **记忆与对话**不在本仓：靠每周 Drive 全量备份恢复（见 scripts/backup/RESTORE.md）。
 
 ## 更新
